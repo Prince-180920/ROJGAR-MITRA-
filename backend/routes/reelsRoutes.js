@@ -81,7 +81,7 @@ router.post('/upload-file', (req, res) => {
         skill: decodeURIComponent(String(req.query.skill || 'General Work')),
         duration: '15 sec',
         ownerPhone: decodeURIComponent(String(req.query.ownerPhone || '')).trim(),
-        videoUrl: `http://localhost:5000/uploads/reels/${fileName}`
+        videoUrl: `https://rojgar-mitra-1.onrender.com/uploads/reels/${fileName}`,
       };
 
       db.reels.unshift(newReel);

@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { getActiveUserPhone } from './JobsTab';
 
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = 'https://rojgar-mitra-1.onrender.com';
 
 const EMP_TEXT = {
   bn: {
