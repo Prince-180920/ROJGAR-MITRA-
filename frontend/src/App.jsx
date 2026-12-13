@@ -149,7 +149,6 @@ function isGenericJobRequest(queryText = '') {
     'kaj chai',
     'kaaj chai',
     'kono kaj chai',
-    'kাজ চাই',
     'কাজ চাই',
     'কাজ লাগবে',
     'কাজ খুঁজছি',
@@ -246,10 +245,10 @@ const UI_TEXT = {
     guideSpeechText: 'Tap and speak what work you want, like carpenter, electrician, delivery, laborer, or driver.',
     needJobSuggestion: (availableTitles = '') =>
       availableTitles
-        ? `You asked for work. You can look for ${availableTitles}, or say a work name and area like Kolkata carpenter.`
-        : 'You asked for work. You can look for carpenter, electrician, delivery, laborer, or driver in your area.',
+        ? `You asked for work. Suggestion: you can search for ${availableTitles}, or say a work name and area like Kolkata carpenter.`
+        : 'You asked for work. Suggestion: try carpenter, electrician, delivery, laborer, or driver in your area.',
     noMatchSuggestion: (q) =>
-      `No matching job was found for "${q}". Try saying carpenter, electrician, delivery, laborer, or driver.`,
+      `No job found for "${q}". Suggestion: try carpenter, electrician, delivery, laborer, or driver.`,
     tapToSpeak: 'Tap to Speak',
     listeningBadge: 'Listening...',
     askBtn: 'Find Jobs',
@@ -257,7 +256,7 @@ const UI_TEXT = {
     voiceBarPrefix: 'Listen on Voice',
     speakingPrefix: 'AI Speaking',
     mistakePrefix: 'Mistake found',
-    emptySearchErr: 'You did not type or speak any job or area. Say what work you want, like carpenter or Kolkata job.',
+    emptySearchErr: 'You did not type or speak any job or area. Suggestion: say carpenter, electrician, delivery, laborer, or driver.',
     missingTitleErr: 'Mistake: Please enter a job title before posting the job.',
     formatJobSpeech: (idx, total, title, location, wage) =>
       `Job ${idx} of ${total}: ${title}${location ? `, ${location}` : ''}${wage ? `, ${wage}` : ''}`,
@@ -317,10 +316,10 @@ const UI_TEXT = {
     guideSpeechText: 'আপনি কী কাজ করতে চান মুখে বলুন, যেমন কাঠমিস্ত্রি, ইলেকট্রিশিয়ান, ডেলিভারি, মজদুর বা ড্রাইভার।',
     needJobSuggestion: (availableTitles = '') =>
       availableTitles
-        ? `আপনি কাজ চেয়েছেন। আপনি ${availableTitles} কাজের জন্য খুঁজতে পারেন, অথবা কাজের নাম ও জায়গা বলুন যেমন কলকাতায় কাঠমিস্ত্রি।`
-        : 'আপনি কাজ চেয়েছেন। আপনি কাঠমিস্ত্রি, ইলেকট্রিশিয়ান, ডেলিভারি, মজদুর বা ড্রাইভার কাজের জন্য খুঁজতে পারেন।',
+        ? `আপনি কাজ চেয়েছেন। সাজেশন: আপনি ${availableTitles} কাজের জন্য খুঁজতে পারেন, অথবা কাজের নাম ও জায়গা বলুন যেমন কলকাতায় কাঠমিস্ত্রি।`
+        : 'আপনি কাজ চেয়েছেন। সাজেশন: আপনি কাঠমিস্ত্রি, ইলেকট্রিশিয়ান, ডেলিভারি, মজদুর বা ড্রাইভার কাজের জন্য খুঁজতে পারেন।',
     noMatchSuggestion: (q) =>
-      `"${q}" এর সাথে কোনো কাজ মেলেনি। আপনি কাঠমিস্ত্রি, ইলেকট্রিশিয়ান, ডেলিভারি, মজদুর বা ড্রাইভার লিখে বা বলে খুঁজতে পারেন।`,
+      `"${q}" এর জন্য কোনো কাজ পাওয়া যায়নি। সাজেশন: কাঠমিস্ত্রি, ইলেকট্রিশিয়ান, ডেলিভারি, মজদুর বা ড্রাইভার লিখে বা বলে খুঁজুন।`,
     tapToSpeak: 'ছুঁয়ে বলুন (Tap to Speak)',
     listeningBadge: 'শোনা হচ্ছে...',
     askBtn: 'কাজ খুঁজুন (Find Jobs)',
@@ -328,7 +327,7 @@ const UI_TEXT = {
     voiceBarPrefix: 'ভয়েসে শুনুন',
     speakingPrefix: 'AI বলছে',
     mistakePrefix: 'ভুল ধরা পড়েছে',
-    emptySearchErr: 'আপনি কোনো কাজের নাম বা জায়গা বলেননি বা লেখেননি। আপনি কী কাজ চান তা বলুন বা লিখুন।',
+    emptySearchErr: 'আপনি কোনো কাজের নাম বা জায়গা বলেননি বা লেখেননি। সাজেশন: কাঠমিস্ত্রি, ইলেকট্রিশিয়ান, ডেলিভারি, মজদুর বা ড্রাইভার বলুন বা লিখুন।',
     missingTitleErr: 'ভুল হয়েছে: কাজ পোস্ট করার আগে কাজের নাম লিখুন।',
     formatJobSpeech: (idx, total, title, location, wage) =>
       `${title}${location ? `, ${location}` : ''}${wage ? `, ${wage}` : ''} (${idx}/${total})`,
@@ -388,10 +387,10 @@ const UI_TEXT = {
     guideSpeechText: 'बोलें कि आप कौन सा काम चाहते हैं, जैसे बढ़ई, इलेक्ट्रीशियन, डिलीवरी, मज़दूर या ड्राइवर।',
     needJobSuggestion: (availableTitles = '') =>
       availableTitles
-        ? `आपने काम माँगा है। आप ${availableTitles} के काम देख सकते हैं, या काम व जगह बोलें जैसे कोलकाता बढ़ई।`
-        : 'आपने काम माँगा है। आप बढ़ई, इलेक्ट्रीशियन, डिलीवरी, मज़दूर या ड्राइवर के काम खोज सकते हैं।',
+        ? `आपने काम माँगा है। सुझाव: आप ${availableTitles} के काम खोज सकते हैं, या काम व जगह बोलें जैसे कोलकाता बढ़ई।`
+        : 'आपने काम माँगा है। सुझाव: बढ़ई, इलेक्ट्रीशियन, डिलीवरी, मज़दूर या ड्राइवर के काम खोजें।',
     noMatchSuggestion: (q) =>
-      `"${q}" से कोई काम नहीं मिला। आप बढ़ई, इलेक्ट्रीशियन, डिलीवरी, मज़दूर या ड्राइवर बोलकर या लिखकर खोजें।`,
+      `"${q}" के लिए कोई काम नहीं मिला। सुझाव: बढ़ई, इलेक्ट्रीशियन, डिलीवरी, मज़दूर या ड्राइवर बोलकर या लिखकर खोजें।`,
     tapToSpeak: 'टैप कर बोलें (Tap to Speak)',
     listeningBadge: 'सुन रहे हैं...',
     askBtn: 'काम खोजें (Find Jobs)',
@@ -399,7 +398,7 @@ const UI_TEXT = {
     voiceBarPrefix: 'वॉइस में सुनें',
     speakingPrefix: 'AI बोल रहा है',
     mistakePrefix: 'गलती मिली',
-    emptySearchErr: 'आपने कोई काम या जगह नहीं बोली या लिखी है। बताएं आपको कैसा काम चाहिए, जैसे बढ़ई या कोलकाता काम।',
+    emptySearchErr: 'आपने कोई काम या जगह नहीं बोली या लिखी है। सुझाव: बढ़ई, इलेक्ट्रीशियन, डिलीवरी, मज़दूर या ड्राइवर बोलें या लिखें।',
     missingTitleErr: 'गलती हुई है: काम पोस्ट करने से पहले काम का नाम लिखें।',
     formatJobSpeech: (idx, total, title, location, wage) =>
       `${title}${location ? `, ${location}` : ''}${wage ? `, ${wage}` : ''} (${idx}/${total})`,
@@ -436,7 +435,7 @@ const UI_TEXT = {
   }
 };
 
-function formatSpeechCaption(meta, targetLang = 'en') {
+function formatSpeechCaption(meta, targetLang = 'en', jobs = []) {
   if (!meta) return '';
   const activeCopy = UI_TEXT[targetLang] || UI_TEXT.en;
   if (meta.mode === 'guide') {
@@ -445,10 +444,18 @@ function formatSpeechCaption(meta, targetLang = 'en') {
   if (meta.mode === 'mistake') {
     return meta.message || '';
   }
-  if (meta.mode === 'suggestion') {
-    return meta.message || '';
+  if (meta.mode === 'need_job') {
+    const availableTitles = Array.from(
+      new Set(
+        jobs
+          .map((j) => getLocalizedField(j.title, targetLang))
+          .filter(Boolean)
+          .slice(0, 4)
+      )
+    ).join(', ');
+    return activeCopy.needJobSuggestion(availableTitles);
   }
-  if (meta.mode === 'empty') {
+  if (meta.mode === 'empty' || meta.mode === 'suggestion') {
     return activeCopy.noMatchSuggestion(meta.query || 'jobs');
   }
   if (meta.mode === 'job' && meta.job) {
@@ -539,7 +546,7 @@ export default function App() {
 
   const t = UI_TEXT[lang] || UI_TEXT.en;
   const tx = (val) => getLocalizedField(val, lang);
-  const aiReply = formatSpeechCaption(aiSpeechMeta, lang);
+  const aiReply = formatSpeechCaption(aiSpeechMeta, lang, jobs);
 
   const notify = (msg) => {
     setErrorBanner('');
@@ -703,12 +710,14 @@ export default function App() {
       });
   };
 
-  const speakSuggestionText = (message, targetLang = lang) => {
+  const speakMetaMessage = (meta, targetLang = lang) => {
+    const textToSpeak = formatSpeechCaption(meta, targetLang, jobs);
+    if (!textToSpeak) return;
     stopAudio();
     const sessionId = speechSessionRef.current;
-    setAiSpeechMeta({ mode: 'suggestion', message });
+    setAiSpeechMeta(meta);
     setIsSpeaking(true);
-    speakSingleLine(message, targetLang, sessionId, () => {
+    speakSingleLine(textToSpeak, targetLang, sessionId, () => {
       if (speechSessionRef.current === sessionId) setIsSpeaking(false);
     });
   };
@@ -730,14 +739,7 @@ export default function App() {
   };
 
   const speakGuideMessage = (targetLang = lang) => {
-    const activeCopy = UI_TEXT[targetLang] || UI_TEXT.en;
-    stopAudio();
-    const sessionId = speechSessionRef.current;
-    setAiSpeechMeta({ mode: 'guide' });
-    setIsSpeaking(true);
-    speakSingleLine(activeCopy.guideSpeechText, targetLang, sessionId, () => {
-      if (speechSessionRef.current === sessionId) setIsSpeaking(false);
-    });
+    speakMetaMessage({ mode: 'guide' }, targetLang);
   };
 
   const speakMatchedJobsOneByOne = (matchedJobs, queryText, targetLang = lang, autoStart = true) => {
@@ -745,12 +747,12 @@ export default function App() {
     stopAudio();
     const sessionId = speechSessionRef.current;
 
-    if (!Array.isArray(matchedJobs) || matchingJobs.length === 0) {
-      const suggestionMsg = activeCopy.noMatchSuggestion(queryText || 'jobs');
-      setAiSpeechMeta({ mode: 'suggestion', message: suggestionMsg });
+    if (!Array.isArray(matchedJobs) || matchedJobs.length === 0) {
+      const noMatchMeta = { mode: 'empty', query: queryText || 'jobs' };
+      setAiSpeechMeta(noMatchMeta);
       if (!autoStart) return;
       setIsSpeaking(true);
-      speakSingleLine(suggestionMsg, targetLang, sessionId, () => {
+      speakSingleLine(formatSpeechCaption(noMatchMeta, targetLang, jobs), targetLang, sessionId, () => {
         if (speechSessionRef.current === sessionId) setIsSpeaking(false);
       });
       return;
@@ -774,7 +776,7 @@ export default function App() {
         return;
       }
 
-      const job = matchingJobs[index];
+      const job = matchedJobs[index];
       const titleStr = getLocalizedField(job.title, targetLang) || 'Job';
       const locStr = getLocalizedField(job.location, targetLang) || '';
       const wageStr = getLocalizedField(job.wage, targetLang) || '';
@@ -836,23 +838,8 @@ export default function App() {
       speakSingleLine(line, validLang, speechSessionRef.current, () => {
         setIsSpeaking(false);
       });
-    } else if (aiSpeechMeta?.mode === 'guide') {
-      speakGuideMessage(validLang);
-    } else if (aiSpeechMeta?.mode === 'suggestion' || aiSpeechMeta?.mode === 'empty') {
-      const activeCopy = UI_TEXT[validLang] || UI_TEXT.en;
-      const msg = isGenericJobRequest(voiceInput || searchQuery)
-        ? activeCopy.needJobSuggestion(
-            Array.from(
-              new Set(
-                jobs
-                  .map((j) => getLocalizedField(j.title, validLang))
-                  .filter(Boolean)
-                  .slice(0, 4)
-              )
-            ).join(', ')
-          )
-        : activeCopy.noMatchSuggestion(voiceInput || searchQuery || 'jobs');
-      speakSuggestionText(msg, validLang);
+    } else if (aiSpeechMeta?.mode === 'guide' || aiSpeechMeta?.mode === 'need_job' || aiSpeechMeta?.mode === 'empty' || aiSpeechMeta?.mode === 'suggestion') {
+      speakMetaMessage(aiSpeechMeta, validLang);
     }
   };
 
@@ -1005,15 +992,7 @@ export default function App() {
 
     if (isGenericJobRequest(queryText)) {
       setVoiceActiveFilter('');
-      const availableTitles = Array.from(
-        new Set(
-          jobs
-            .map((j) => getLocalizedField(j.title, lang))
-            .filter(Boolean)
-            .slice(0, 4)
-        )
-      ).join(', ');
-      speakSuggestionText(t.needJobSuggestion(availableTitles), lang);
+      speakMetaMessage({ mode: 'need_job' }, lang);
       return;
     }
 
@@ -1617,14 +1596,18 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() =>
-                speakMatchedJobsOneByOne(
-                  displayJobs,
-                  voiceInput || searchQuery || 'jobs',
-                  lang,
-                  true
-                )
-              }
+              onClick={() => {
+                if (aiSpeechMeta?.mode === 'empty' || aiSpeechMeta?.mode === 'suggestion' || aiSpeechMeta?.mode === 'need_job') {
+                  speakMetaMessage(aiSpeechMeta, lang);
+                } else {
+                  speakMatchedJobsOneByOne(
+                    displayJobs,
+                    voiceInput || searchQuery || 'jobs',
+                    lang,
+                    true
+                  );
+                }
+              }}
               className="w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-slate-900 inline-flex items-center justify-center cursor-pointer"
               title="Play"
             >
