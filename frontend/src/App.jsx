@@ -114,6 +114,10 @@ const UI_TEXT = {
     listeningBadge: 'Listening...',
     askBtn: 'Find Jobs',
     stopVoice: 'Stop Voice',
+    speakingPrefix: 'AI Speaking',
+    noMatchSpeech: (q) => `No matching jobs found for ${q}.`,
+    formatJobSpeech: (idx, total, title, location, wage) =>
+      `Job ${idx} of ${total}: ${title}${location ? `, location ${location}` : ''}${wage ? `, wage ${wage}` : ''}.`,
     searchPlaceholder: 'Type job or area...',
     allLocations: 'Kolkata (Kolkata & Howrah)',
     postJobBtn: 'Post Job',
@@ -162,6 +166,10 @@ const UI_TEXT = {
     listeningBadge: 'শোনা হচ্ছে...',
     askBtn: 'খুঁজুন',
     stopVoice: 'ভয়েস বন্ধ করুন',
+    speakingPrefix: 'AI বলছে',
+    noMatchSpeech: (q) => `${q} এর জন্য কোনো কাজ পাওয়া যায়নি।`,
+    formatJobSpeech: (idx, total, title, location, wage) =>
+      `${total}টির মধ্যে ${idx} নম্বর কাজ: ${title}${location ? `, এলাকা ${location}` : ''}${wage ? `, বেতন ${wage}` : ''}।`,
     searchPlaceholder: 'কাজের নাম বা এলাকা লিখুন...',
     allLocations: 'কলকাতা (কলকাতা ও হাওড়া)',
     postJobBtn: 'চাকরি যোগ করুন',
@@ -210,6 +218,10 @@ const UI_TEXT = {
     listeningBadge: 'सुन रहे हैं...',
     askBtn: 'खोजें',
     stopVoice: 'आवाज़ रोकें',
+    speakingPrefix: 'AI बोल रहा है',
+    noMatchSpeech: (q) => `${q} के लिए कोई काम नहीं मिला।`,
+    formatJobSpeech: (idx, total, title, location, wage) =>
+      `${total} में से ${idx}वाँ काम: ${title}${location ? `, जगह ${location}` : ''}${wage ? `, वेतन ${wage}` : ''}।`,
     searchPlaceholder: 'काम या इलाका लिखें...',
     allLocations: 'कोलकाता (कोलकाता व हावड़ा)',
     postJobBtn: 'काम जोड़ें',
@@ -279,6 +291,8 @@ export default function App() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const recognitionRef = useRef(null);
   const audioRef = useRef(null);
+  const speechSessionRef = useRef(0);
+  const gapTimerRef = useRef(null);
 
   const [showJobForm, setShowJobForm] = useState(false);
   const [jobTitle, setJobTitle] = useState('');
@@ -350,6 +364,11 @@ export default function App() {
   };
 
   const stopAudio = () => {
+    speechSessionRef.current += 1;
+    if (gapTimerRef.current) {
+      clearTimeout(gapTimerRef.current);
+      gapTimerRef.current = null;
+    }
     try {
       window.speechSynthesis?.cancel();
     } catch {}
@@ -363,30 +382,95 @@ export default function App() {
     setIsSpeaking(false);
   };
 
-  const speakText = (text, targetLang = lang) => {
-    const clean = safeText(text, targetLang);
-    if (!clean) return;
-    stopAudio();
-    setIsSpeaking(true);
-    const shortText = clean.slice(0, 180);
+  const speakSingleLine = (line, targetLang, sessionId, onDone) => {
+    const clean = safeText(line, targetLang).slice(0, 180);
+    if (!clean || speechSessionRef.current !== sessionId) {
+      onDone && onDone();
+      return;
+    }
+
     const audio = new Audio(
-      `${API_BASE_URL}/api/tts?tl=${targetLang}&q=${encodeURIComponent(shortText)}`
+      `${API_BASE_URL}/api/tts?tl=${targetLang}&q=${encodeURIComponent(clean)}`
     );
     audioRef.current = audio;
-    audio.onended = () => setIsSpeaking(false);
-    audio.onerror = () => {
-      try {
-        const utter = new SpeechSynthesisUtterance(shortText);
-        utter.lang =
-          targetLang === 'bn' ? 'bn-IN' : targetLang === 'hi' ? 'hi-IN' : 'en-IN';
-        utter.onend = () => setIsSpeaking(false);
-        utter.onerror = () => setIsSpeaking(false);
-        window.speechSynthesis?.speak(utter);
-      } catch {
-        setIsSpeaking(false);
+
+    let finished = false;
+    const completeOnce = () => {
+      if (finished) return;
+      finished = true;
+      if (speechSessionRef.current === sessionId) {
+        onDone && onDone();
       }
     };
-    audio.play().catch(() => setIsSpeaking(false));
+
+    audio.onended = completeOnce;
+    audio.onerror = () => {
+      if (speechSessionRef.current !== sessionId) return;
+      try {
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang =
+          targetLang === 'bn' ? 'bn-IN' : targetLang === 'hi' ? 'hi-IN' : 'en-IN';
+        utter.onend = completeOnce;
+        utter.onerror = completeOnce;
+        window.speechSynthesis?.speak(utter);
+      } catch {
+        completeOnce();
+      }
+    };
+
+    audio.play().catch(completeOnce);
+  };
+
+  const speakJobsOneByOne = (matchingJobs, queryText, targetLang = lang) => {
+    const activeCopy = UI_TEXT[targetLang] || UI_TEXT.en;
+    stopAudio();
+    const sessionId = speechSessionRef.current;
+
+    if (!Array.isArray(matchingJobs) || matchingJobs.length === 0) {
+      const emptyMsg = activeCopy.noMatchSpeech(queryText);
+      setAiReply(emptyMsg);
+      setIsSpeaking(true);
+      speakSingleLine(emptyMsg, targetLang, sessionId, () => {
+        if (speechSessionRef.current === sessionId) setIsSpeaking(false);
+      });
+      return;
+    }
+
+    setIsSpeaking(true);
+
+    const readAt = (index) => {
+      if (speechSessionRef.current !== sessionId || index >= matchingJobs.length) {
+        if (speechSessionRef.current === sessionId) setIsSpeaking(false);
+        return;
+      }
+
+      const job = matchingJobs[index];
+      const titleStr = safeText(job.title, targetLang) || 'Job';
+      const locStr = safeText(job.location, targetLang) || '';
+      const wageStr = safeText(job.wage, targetLang) || '';
+      const line = activeCopy.formatJobSpeech(
+        index + 1,
+        matchingJobs.length,
+        titleStr,
+        locStr,
+        wageStr
+      );
+
+      setAiReply(`${activeCopy.speakingPrefix} (${index + 1}/${matchingJobs.length}): ${line}`);
+
+      speakSingleLine(line, targetLang, sessionId, () => {
+        if (speechSessionRef.current !== sessionId) return;
+        if (index + 1 < matchingJobs.length) {
+          gapTimerRef.current = setTimeout(() => {
+            readAt(index + 1);
+          }, 550);
+        } else {
+          setIsSpeaking(false);
+        }
+      });
+    };
+
+    readAt(0);
   };
 
   const fetchAllData = async () => {
@@ -515,24 +599,24 @@ export default function App() {
     const queryText = (overrideQuery ?? voiceInput).trim();
     if (!queryText) return;
 
+    setActiveTab('jobs');
     setSearchQuery(queryText);
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/ai/voice-assistant`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: queryText, lang })
-      });
-      const data = await res.json();
-      const replyText =
-        safeText(data.reply, lang) ||
-        safeText(data.message, lang) ||
-        `Showing matching results for "${queryText}".`;
-      setAiReply(replyText);
-      speakText(replyText, lang);
-    } catch {
-      const fallback = `Showing matching results for "${queryText}".`;
-      setAiReply(fallback);
-    }
+
+    const qLower = queryText.toLowerCase();
+    const matched = jobs.filter((job) => {
+      const titleStr = safeText(job.title, lang).toLowerCase();
+      const locStr = safeText(job.location, lang).toLowerCase();
+      const descStr = safeText(job.description, lang).toLowerCase();
+      const cityEnglish = safeText(job.location, 'en');
+      const matchesCity = selectedCity === 'ALL' || cityEnglish === selectedCity;
+      return (
+        matchesCity &&
+        (titleStr.includes(qLower) || locStr.includes(qLower) || descStr.includes(qLower))
+      );
+    });
+
+    const listToSpeak = matched.length > 0 ? matched : jobs;
+    speakJobsOneByOne(listToSpeak, queryText, lang);
   };
 
   const processJobImageDataUrl = (rawDataUrl) => {
@@ -974,8 +1058,11 @@ export default function App() {
               <span>{tx(aiReply)}</span>
               <button
                 type="button"
-                onClick={() => speakText(aiReply, lang)}
+                onClick={() =>
+                  speakJobsOneByOne(filteredJobs.length > 0 ? filteredJobs : jobs, voiceInput || searchQuery || 'jobs', lang)
+                }
                 className="p-1.5 rounded-lg bg-white border border-amber-200 text-[#7C1D1D] shrink-0 cursor-pointer"
+                title="Read one by one"
               >
                 <Volume2 size={14} />
               </button>
