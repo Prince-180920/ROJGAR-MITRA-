@@ -24,21 +24,6 @@ function clean10(raw) {
   return String(raw || '').replace(/\D/g, '').slice(-10);
 }
 
-function buildFlexibleIdFilter(rawId) {
-  const strId = String(rawId || '').trim();
-  const filters = [{ id: strId }];
-  if (/^-?\d+$/.test(strId)) {
-    const numId = Number(strId);
-    if (Number.isSafeInteger(numId)) {
-      filters.push({ id: numId });
-    }
-  }
-  if (/^[a-f\d]{24}$/i.test(strId) && mongoose.Types.ObjectId.isValid(strId)) {
-    filters.push({ _id: new mongoose.Types.ObjectId(strId) });
-  }
-  return { $or: filters };
-}
-
 function getPlainText(val) {
   if (!val) return '';
   if (typeof val === 'string') return val.trim();
@@ -46,6 +31,26 @@ function getPlainText(val) {
     return String(val.en || val.bn || val.hi || '').trim();
   }
   return String(val).trim();
+}
+
+function buildFlexibleIdFilter(rawId) {
+  const strId = String(rawId || '').trim();
+  const filters = [];
+
+  if (strId) {
+    filters.push({ id: strId });
+    if (/^-?\d+$/.test(strId)) {
+      const numId = Number(strId);
+      if (Number.isSafeInteger(numId)) {
+        filters.push({ id: numId });
+      }
+    }
+    if (/^[a-f\d]{24}$/i.test(strId) && mongoose.Types.ObjectId.isValid(strId)) {
+      filters.push({ _id: new mongoose.Types.ObjectId(strId) });
+    }
+  }
+
+  return filters.length > 0 ? { $or: filters } : null;
 }
 
 async function googleTranslateText(text, targetLang) {
@@ -376,7 +381,7 @@ app.put('/api/users/update', async (req, res) => {
 
 app.get('/api/jobs', async (req, res) => {
   try {
-    const jobs = await JobModel.find({}).sort({ id: -1, createdAt: -1 }).lean();
+    const jobs = await JobModel.find({}).sort({ _id: -1 }).lean();
     res.json(jobs);
   } catch (err) {
     console.error('GET /api/jobs error:', err.message);
@@ -394,7 +399,7 @@ app.post('/api/jobs', async (req, res) => {
     });
 
     const posterPhone = clean10(req.body.phone || req.body.postedByPhone || '');
-    const posterName = String(req.body.postedBy || '').trim();
+    const posterName = getPlainText(req.body.postedBy);
 
     const job = await JobModel.create({
       id: Number(req.body.id) || Date.now(),
@@ -414,7 +419,10 @@ app.post('/api/jobs', async (req, res) => {
 
 app.post('/api/jobs/:id/apply', async (req, res) => {
   try {
-    const job = await JobModel.findOne(buildFlexibleIdFilter(req.params.id));
+    const filter = buildFlexibleIdFilter(req.params.id);
+    if (!filter) return res.status(400).json({ error: 'Invalid job ID' });
+
+    const job = await JobModel.findOne(filter);
     if (!job) return res.status(404).json({ error: 'Job not found' });
     const list = Array.isArray(job.appliedUsers) ? job.appliedUsers : [];
     list.push(req.body);
@@ -427,21 +435,18 @@ app.post('/api/jobs/:id/apply', async (req, res) => {
   }
 });
 
-app.delete('/api/jobs/:id', async (req, res) => {
+async function handleJobDeleteRequest(req, res) {
   try {
-    const rawId = String(req.params.id || '').trim();
-    if (!rawId) {
+    const rawId = String(req.params.id || req.body?.id || '').trim();
+    const filter = buildFlexibleIdFilter(rawId);
+    if (!filter) {
       return res.status(400).json({ error: 'Invalid job ID' });
     }
 
     const reqPhone = clean10(req.body?.phone || req.query?.phone || '');
-    const reqPoster = String(req.body?.postedBy || req.query?.postedBy || '')
-      .trim()
-      .toLowerCase();
+    const reqPoster = getPlainText(req.body?.postedBy || req.query?.postedBy).toLowerCase();
 
-    const filter = buildFlexibleIdFilter(rawId);
     const existingJobs = await JobModel.find(filter).lean();
-
     if (!existingJobs || existingJobs.length === 0) {
       return res.status(404).json({ error: 'Job not found' });
     }
@@ -467,7 +472,10 @@ app.delete('/api/jobs/:id', async (req, res) => {
     console.error('DELETE /api/jobs/:id error:', err.message);
     return res.status(500).json({ error: 'Failed to delete job on server' });
   }
-});
+}
+
+app.delete('/api/jobs/:id', handleJobDeleteRequest);
+app.post('/api/jobs/:id/delete', handleJobDeleteRequest);
 
 app.post('/api/jobs/voice-summary', async (req, res) => {
   const { jobs = [], lang = 'bn' } = req.body;
@@ -543,7 +551,7 @@ ${JSON.stringify(compactJobs)}`;
 });
 
 app.get('/api/tools', async (req, res) => {
-  const tools = await ToolModel.find({}).sort({ id: -1 }).lean();
+  const tools = await ToolModel.find({}).sort({ _id: -1 }).lean();
   res.json(tools);
 });
 
@@ -564,12 +572,14 @@ app.post('/api/tools', async (req, res) => {
 });
 
 app.delete('/api/tools/:id', async (req, res) => {
-  await ToolModel.deleteMany(buildFlexibleIdFilter(req.params.id));
+  const filter = buildFlexibleIdFilter(req.params.id);
+  if (!filter) return res.status(400).json({ error: 'Invalid tool ID' });
+  await ToolModel.deleteMany(filter);
   res.json({ success: true });
 });
 
 app.get('/api/reels', async (req, res) => {
-  const reels = await ReelModel.find({}).sort({ id: -1 }).lean();
+  const reels = await ReelModel.find({}).sort({ _id: -1 }).lean();
   res.json(reels);
 });
 
@@ -640,7 +650,10 @@ app.post(
 );
 
 app.post('/api/reels/:id/like', async (req, res) => {
-  const reel = await ReelModel.findOne(buildFlexibleIdFilter(req.params.id));
+  const filter = buildFlexibleIdFilter(req.params.id);
+  if (!filter) return res.status(400).json({ error: 'Invalid reel ID' });
+
+  const reel = await ReelModel.findOne(filter);
   if (!reel) return res.status(404).json({ error: 'Reel not found' });
 
   const phone10 = clean10(req.body.userPhone);
@@ -658,7 +671,10 @@ app.post('/api/reels/:id/like', async (req, res) => {
 });
 
 app.post('/api/reels/:id/comment', async (req, res) => {
-  const reel = await ReelModel.findOne(buildFlexibleIdFilter(req.params.id));
+  const filter = buildFlexibleIdFilter(req.params.id);
+  if (!filter) return res.status(400).json({ error: 'Invalid reel ID' });
+
+  const reel = await ReelModel.findOne(filter);
   if (!reel) return res.status(404).json({ error: 'Reel not found' });
 
   const text = String(req.body.text || '').trim();
@@ -678,7 +694,9 @@ app.post('/api/reels/:id/comment', async (req, res) => {
 });
 
 app.delete('/api/reels/:id', async (req, res) => {
-  await ReelModel.deleteMany(buildFlexibleIdFilter(req.params.id));
+  const filter = buildFlexibleIdFilter(req.params.id);
+  if (!filter) return res.status(400).json({ error: 'Invalid reel ID' });
+  await ReelModel.deleteMany(filter);
   res.json({ success: true });
 });
 
