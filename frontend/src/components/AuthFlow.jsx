@@ -19,6 +19,10 @@ import {
 } from 'lucide-react';
 import LanguagePicker from './LanguagePicker';
 
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || 'https://rojgar-mitra-1.onrender.com'
+).replace(/\/+$/, '');
+
 const SAVED_SELFIES_KEY = 'rm_user_selfies_v1';
 
 async function readApiPayload(res) {
@@ -297,7 +301,7 @@ export default function AuthFlow({
       }
 
       const chunk = chunks[index].slice(0, 180);
-      const url = `/api/tts?tl=${targetLang}&q=${encodeURIComponent(chunk)}`;
+      const url = `${API_BASE_URL}/api/tts?tl=${targetLang}&q=${encodeURIComponent(chunk)}`;
       const audio = new Audio(url);
       audioRef.current = audio;
 
@@ -459,7 +463,7 @@ export default function AuthFlow({
     }
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/send-otp', {
+      const res = await fetch(`${API_BASE_URL}/api/auth/send-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ phone: cleanPhone })
@@ -480,7 +484,7 @@ export default function AuthFlow({
     setErrorMsg('');
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/verify-otp', {
+      const res = await fetch(`${API_BASE_URL}/api/auth/verify-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ phone, otp })
@@ -513,7 +517,7 @@ export default function AuthFlow({
     setLoading(true);
     try {
       const existingSelfie = getSavedSelfieForPhone(phone);
-      const res = await fetch('/api/auth/verify-pin', {
+      const res = await fetch(`${API_BASE_URL}/api/auth/verify-pin`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -535,7 +539,7 @@ export default function AuthFlow({
     }
   };
 
- const handleRegisterSubmit = async (e) => {
+  const handleRegisterSubmit = async (e) => {
     e.preventDefault();
     if (loading) return;
     setErrorMsg('');
@@ -545,7 +549,7 @@ export default function AuthFlow({
     }
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/register', {
+      const res = await fetch(`${API_BASE_URL}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -574,13 +578,14 @@ export default function AuthFlow({
       setLoading(false);
     }
   };
+
   const handleResetPinSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
     setLoading(true);
     try {
       const existingSelfie = getSavedSelfieForPhone(phone);
-      const res = await fetch('/api/auth/reset-pin', {
+      const res = await fetch(`${API_BASE_URL}/api/auth/reset-pin`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
