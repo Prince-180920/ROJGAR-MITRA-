@@ -871,28 +871,72 @@ export default function App() {
     } catch {}
   };
 
-  const handleDeleteJob = async (job, fallbackKey) => {
+ const handleDeleteJob = async (job, fallbackKey) => {
     if (!canUserDeleteJob(job)) {
       showError(t.onlyOwnerDeleteErr);
       return;
     }
 
-    const jobId = safeText(job._id || job.id, 'en');
-    const targetKey = String(jobId || fallbackKey);
+    const rawId = String(job?._id || job?.id || '').trim();
+    const targetKey = String(rawId || fallbackKey);
     const requesterPhone = normalizePhone10(safeText(user?.phone, 'en'));
     const requesterName = safeText(user?.name, 'en');
 
-    if (!jobId) {
+    if (!rawId) {
       setJobs((prev) =>
-        prev.filter((j, idx) => {
-          const currentId = String(safeText(j._id || j.id, 'en') || `job-${idx}`);
-          return currentId !== targetKey;
-        })
+        prev.filter((j, idx) => String(j?._id || j?.id || `job-${idx}`) !== targetKey)
       );
       notify(t.deleteBtn + ' ✓');
       return;
     }
 
+    try {
+      const params = new URLSearchParams();
+      if (requesterPhone) params.set('phone', requesterPhone);
+      if (requesterName) params.set('postedBy', requesterName);
+      const queryStr = params.toString() ? `?${params.toString()}` : '';
+
+      let res = await fetch(
+        `${API_BASE_URL}/api/jobs/${encodeURIComponent(rawId)}${queryStr}`,
+        {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            phone: requesterPhone,
+            postedBy: requesterName
+          })
+        }
+      );
+
+      if (res.status === 404 || res.status === 405) {
+        res = await fetch(
+          `${API_BASE_URL}/api/jobs/${encodeURIComponent(rawId)}/delete`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              id: rawId,
+              phone: requesterPhone,
+              postedBy: requesterName
+            })
+          }
+        );
+      }
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        showError(safeText(errData.error, lang) || t.deleteFailedErr);
+        return;
+      }
+
+      setJobs((prev) =>
+        prev.filter((j) => String(j?._id || j?.id || '').trim() !== rawId)
+      );
+      notify(t.deleteBtn + ' ✓');
+    } catch {
+      showError(t.deleteFailedErr);
+    }
+  };
     try {
       const params = new URLSearchParams();
       if (requesterPhone) params.set('phone', requesterPhone);

@@ -438,20 +438,22 @@ app.post('/api/jobs/:id/apply', async (req, res) => {
 async function handleJobDeleteRequest(req, res) {
   try {
     const rawId = String(req.params.id || req.body?.id || '').trim();
-    const filter = buildFlexibleIdFilter(rawId);
-    if (!filter) {
+    if (!rawId) {
       return res.status(400).json({ error: 'Invalid job ID' });
     }
 
     const reqPhone = clean10(req.body?.phone || req.query?.phone || '');
     const reqPoster = getPlainText(req.body?.postedBy || req.query?.postedBy).toLowerCase();
 
-    const existingJobs = await JobModel.find(filter).lean();
-    if (!existingJobs || existingJobs.length === 0) {
-      return res.status(404).json({ error: 'Job not found' });
+    const allJobs = await JobModel.find({}).lean();
+    const jobDoc = allJobs.find(
+      (j) => String(j._id || '') === rawId || String(j.id || '') === rawId
+    );
+
+    if (!jobDoc) {
+      return res.status(200).json({ success: true, deletedId: rawId });
     }
 
-    const jobDoc = existingJobs[0];
     const jobPhone = clean10(jobDoc.phone || jobDoc.postedByPhone || '');
     const jobPoster = getPlainText(jobDoc.postedBy).toLowerCase();
 
@@ -466,11 +468,11 @@ async function handleJobDeleteRequest(req, res) {
       }
     }
 
-    await JobModel.deleteMany(filter);
+    await JobModel.deleteOne({ _id: jobDoc._id });
     return res.status(200).json({ success: true, deletedId: rawId });
   } catch (err) {
-    console.error('DELETE /api/jobs/:id error:', err.message);
-    return res.status(500).json({ error: 'Failed to delete job on server' });
+    console.error('Job delete error:', err);
+    return res.status(500).json({ error: err?.message || 'Delete failed' });
   }
 }
 
