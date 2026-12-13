@@ -388,6 +388,7 @@ export default function App() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCity, setSelectedCity] = useState('ALL');
+  const [voiceActiveFilter, setVoiceActiveFilter] = useState('');
 
   const [voiceInput, setVoiceInput] = useState('');
   const [aiReply, setAiReply] = useState('');
@@ -628,8 +629,17 @@ export default function App() {
       } catch {}
     }
 
+    if (voiceInput || searchQuery) {
+      const localizedQuery = translateDynamicJobText(voiceInput || searchQuery, validLang);
+      if (localizedQuery) {
+        setSearchQuery(localizedQuery);
+        setVoiceInput(localizedQuery);
+      }
+    }
+
     if (aiReply && jobs.length > 0) {
-      speakJobsOneByOne(jobs, voiceInput || searchQuery || 'jobs', validLang, true);
+      const listToSpeak = filteredJobs.length > 0 ? filteredJobs : jobs;
+      speakJobsOneByOne(listToSpeak, voiceInput || searchQuery || 'jobs', validLang, true);
     }
   };
 
@@ -711,6 +721,7 @@ export default function App() {
     stopJobCamera();
     setSearchQuery('');
     setVoiceInput('');
+    setVoiceActiveFilter('');
     setSelectedCity('ALL');
     setAiReply('');
     setShowJobForm(false);
@@ -768,16 +779,13 @@ export default function App() {
       const titleStr = translateDynamicJobText(job.title, lang).toLowerCase();
       const locStr = translateDynamicJobText(job.location, lang).toLowerCase();
       const descStr = translateDynamicJobText(job.description, lang).toLowerCase();
-      const localizedCity = translateDynamicJobText(job.location, lang);
-      const matchesCity = selectedCity === 'ALL' || localizedCity === selectedCity;
-      return (
-        matchesCity &&
-        (titleStr.includes(qLower) || locStr.includes(qLower) || descStr.includes(qLower))
-      );
+      const combined = `${titleStr} ${locStr} ${descStr}`;
+      return qLower.split(/\s+/).some((word) => word && combined.includes(word));
     });
 
-    const listToSpeak = matched.length > 0 ? matched : jobs;
-    speakJobsOneByOne(listToSpeak, queryText, lang, true);
+    const listToShowAndSpeak = matched.length > 0 ? matched : jobs;
+    setVoiceActiveFilter(matched.length > 0 ? queryText : '');
+    speakJobsOneByOne(listToShowAndSpeak, queryText, lang, true);
   };
 
   const handleQuickSkillSearch = (skillKey, englishQuery) => {
@@ -800,8 +808,9 @@ export default function App() {
       return matchTerms.some((term) => term && combined.includes(term));
     });
 
-    const listToSpeak = matched.length > 0 ? matched : jobs;
-    speakJobsOneByOne(listToSpeak, localizedSkill, lang, true);
+    const listToShowAndSpeak = matched.length > 0 ? matched : jobs;
+    setVoiceActiveFilter(matched.length > 0 ? localizedSkill : '');
+    speakJobsOneByOne(listToShowAndSpeak, localizedSkill, lang, true);
   };
 
   const processJobImageDataUrl = (rawDataUrl) => {
@@ -1110,7 +1119,7 @@ export default function App() {
   );
 
   const filteredJobs = jobs.filter((job) => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = (voiceActiveFilter || searchQuery).trim().toLowerCase();
     const titleStr = translateDynamicJobText(job.title, lang).toLowerCase();
     const locStr = translateDynamicJobText(job.location, lang).toLowerCase();
     const descStr = translateDynamicJobText(job.description, lang).toLowerCase();
@@ -1120,6 +1129,8 @@ export default function App() {
     const matchesCity = selectedCity === 'ALL' || localizedCity === selectedCity;
     return matchesQuery && matchesCity;
   });
+
+  const displayJobs = filteredJobs.length > 0 ? filteredJobs : jobs;
 
   const userPhoneClean = normalizePhone10(safeText(user?.phone, 'en'));
   const displayUserName = tx(user?.name) || t.guestName;
@@ -1336,7 +1347,7 @@ export default function App() {
                 type="button"
                 onClick={() =>
                   speakJobsOneByOne(
-                    filteredJobs.length > 0 ? filteredJobs : jobs,
+                    displayJobs,
                     voiceInput || searchQuery || 'jobs',
                     lang,
                     true
@@ -1360,6 +1371,7 @@ export default function App() {
               onChange={(e) => {
                 setSearchQuery(e.target.value);
                 setVoiceInput(e.target.value);
+                setVoiceActiveFilter('');
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
@@ -1584,13 +1596,13 @@ export default function App() {
               {t.activeJobsTitle}
             </h2>
 
-            {filteredJobs.length === 0 ? (
+            {displayJobs.length === 0 ? (
               <div className="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-amber-200">
                 {t.noJobs}
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredJobs.map((job, idx) => {
+                {displayJobs.map((job, idx) => {
                   const jobId = getJobIdentifier(job);
                   const fallbackKey = `job-${idx}`;
                   const keyId = jobId || fallbackKey;
