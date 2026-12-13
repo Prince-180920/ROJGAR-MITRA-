@@ -172,7 +172,7 @@ function getInitialUser() {
 export default function App() {
   const [lang, setLang] = useState(getInitialLang);
   const [user, setUser] = useState(getInitialUser);
-  const [showAuth, setShowAuth] = useState(false);
+  const [showAuth, setShowAuth] = useState(true);
   const [activeTab, setActiveTab] = useState('jobs');
 
   const [jobs, setJobs] = useState([]);
@@ -325,6 +325,7 @@ export default function App() {
   const handleLogout = () => {
     stopAudio();
     setUser(null);
+    setShowAuth(true);
     try {
       localStorage.removeItem(USER_STORAGE_KEY);
     } catch {}
