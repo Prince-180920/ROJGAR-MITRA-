@@ -30,7 +30,9 @@ import {
   Car,
   Play,
   Pause,
-  Delete
+  Delete,
+  Scissors,
+  Drill
 } from 'lucide-react';
 import AuthFlow from './components/AuthFlow.jsx';
 import { API_BASE_URL } from './api/api';
@@ -98,17 +100,70 @@ const QUICK_SKILL_CHIPS = [
   }
 ];
 
+const QUICK_TOOL_CHIPS = [
+  {
+    key: 'hammer',
+    query: 'hammer',
+    labels: {
+      en: 'Hammer & Chisels',
+      bn: 'হাতুড়ি ও বাটাল (Hammer & Chisels)',
+      hi: 'हथौड़ा व छेनी (Hammer & Chisels)'
+    },
+    Icon: Hammer
+  },
+  {
+    key: 'saw',
+    query: 'saw',
+    labels: {
+      en: 'Saws & Blades',
+      bn: 'করাত ও কাটার (Saws & Blades)',
+      hi: 'आरी व ब्लेड (Saws & Blades)'
+    },
+    Icon: Scissors
+  },
+  {
+    key: 'drill',
+    query: 'drill',
+    labels: {
+      en: 'Drills & Drivers',
+      bn: 'ড্রিল ও স্ক্রু-ড্রাইভার (Drills & Drivers)',
+      hi: 'ड्रिल व स्क्रूड्राइवर (Drills & Drivers)'
+    },
+    Icon: Drill
+  },
+  {
+    key: 'safety',
+    query: 'safety',
+    labels: {
+      en: 'Safety Gear',
+      bn: 'সেফটি হেলমেট ও কিট (Safety Gear)',
+      hi: 'सेफ्टी हेलमेट व किट (Safety Gear)'
+    },
+    Icon: HardHat
+  },
+  {
+    key: 'ladder',
+    query: 'ladder',
+    labels: {
+      en: 'Ladder & Scaffolding',
+      bn: 'মই ও সিঁড়ি (Ladder & Scaffolding)',
+      hi: 'सीढ़ी व मचान (Ladder & Scaffolding)'
+    },
+    Icon: Wrench
+  }
+];
+
 function normalizePhone10(val) {
   return String(val || '').replace(/\D/g, '').slice(-10);
 }
 
-function getJobIdentifier(job) {
-  if (!job || typeof job !== 'object') return '';
-  if (job._id !== undefined && job._id !== null && String(job._id).trim()) {
-    return String(job._id).trim();
+function getItemIdentifier(item) {
+  if (!item || typeof item !== 'object') return '';
+  if (item._id !== undefined && item._id !== null && String(item._id).trim()) {
+    return String(item._id).trim();
   }
-  if (job.id !== undefined && job.id !== null && String(job.id).trim()) {
-    return String(job.id).trim();
+  if (item.id !== undefined && item.id !== null && String(item.id).trim()) {
+    return String(item.id).trim();
   }
   return '';
 }
@@ -280,14 +335,22 @@ const UI_TEXT = {
     onlyOwnerDeleteErr: 'Mistake: Only the person who posted this job can delete it.',
     deleteFailedErr: 'Could not delete job from server. Please try again.',
     noJobs: 'No matching jobs found right now.',
-    toolsTitle: 'Tools & Equipment (টুলস)',
-    toolsSub: 'Share your work tools or rent nearby tools easily.',
+    toolsTitle: 'Working Tools & Equipment',
+    toolsSub: 'Hammer, Saw, Drills, Safety Gear & Tools | হাতুড়ি, করাত, ড্রিল মেশিন ও কাজের সরঞ্জাম',
+    quickToolTitle: 'Select a needed work tool quickly',
+    toolVoiceDefault: 'Choose your needed work tool: hammer, saw, drill machine, or safety kit.',
+    toolGuideSpeech: 'Tap and speak the tool you need, like hammer, saw, drill, safety gear, or ladder.',
+    searchToolsBtn: 'Search Tools',
+    searchToolPlaceholder: 'Search tool or area...',
     addToolBtn: 'Share Tool',
+    toolPhotoLabel: 'Tool Photo (Required)',
+    toolPhotoSub: 'Upload or capture a clear photo of the tool before sharing.',
     toolNamePlaceholder: 'Tool Name (e.g. Hammer / Drill Machine)',
     toolLocationPlaceholder: 'Location (e.g. Kolkata)',
     toolRentPlaceholder: 'Rent (e.g. ₹100 / Day)',
     saveToolBtn: 'Save Tool',
     missingToolErr: 'Mistake: Please enter a tool name before saving.',
+    toolPhotoRequiredErr: 'Mistake: Please upload or capture a tool photo before sharing!',
     noTools: 'No tools listed yet.',
     reelsTitle: 'Skill Video / Reels (ভিডিও / রিলস)',
     reelsSub: 'Watch work reels or share your skill video with employers.',
@@ -362,14 +425,22 @@ const UI_TEXT = {
     onlyOwnerDeleteErr: 'ভুল হয়েছে: যে ব্যক্তি এই কাজটি পোস্ট করেছেন, শুধু তিনিই এটি ডিলিট করতে পারবেন।',
     deleteFailedErr: 'সার্ভার থেকে কাজটি ডিলিট করা যায়নি। আবার চেষ্টা করুন।',
     noJobs: 'এই মুহূর্তে কোনো মানানসই কাজ পাওয়া যায়নি।',
-    toolsTitle: 'টুলস ও যন্ত্রপাতি (Tools)',
-    toolsSub: 'আপনার কাজের যন্ত্রপাতি শেয়ার করুন বা কাছাকাছি থেকে ভাড়া নিন।',
+    toolsTitle: 'কাজের প্রয়োজনীয় যন্ত্রপাতি ও টুলস (Working Tools & Equipment)',
+    toolsSub: 'হাতুড়ি, করাত, ড্রিল মেশিন, সেফটি গিয়ার ও কাজের সরঞ্জাম | Hammer, Saw, Drills, Safety Gear & Tools',
+    quickToolTitle: 'দ্রুত কাজের প্রয়োজনীয় টুল বেছে নিন',
+    toolVoiceDefault: 'আপনার প্রয়োজনীয় কাজের যন্ত্রপাতি বেছে নিন: হাতুড়ি, করাত, ড্রিল মেশিন বা সেফটি কিট।',
+    toolGuideSpeech: 'আপনার কী টুল দরকার মুখে বলুন, যেমন হাতুড়ি, করাত, ড্রিল মেশিন, সেফটি কিট বা মই।',
+    searchToolsBtn: 'টুলস খুঁজুন (Search Tools)',
+    searchToolPlaceholder: 'টুল বা এলাকা খুঁজুন...',
     addToolBtn: 'টুল শেয়ার করুন (Share Tool)',
+    toolPhotoLabel: 'টুলের ছবি (বাধ্যতামূলক)',
+    toolPhotoSub: 'টুল শেয়ার করার আগে যন্ত্রপাতির একটি পরিষ্কার ছবি আপলোড করুন বা তুলুন।',
     toolNamePlaceholder: 'টুলের নাম (যেমন: হাতুড়ি / ড্রিল মেশিন)',
     toolLocationPlaceholder: 'এলাকা (যেমন: কলকাতা)',
     toolRentPlaceholder: 'ভাড়া (যেমন: ₹100 / দিন)',
     saveToolBtn: 'টুল সেভ করুন',
     missingToolErr: 'ভুল হয়েছে: টুল সেভ করার আগে টুলের নাম লিখুন।',
+    toolPhotoRequiredErr: 'ভুল হয়েছে: টুল শেয়ার করার আগে টুলের একটি ছবি আপলোড করুন বা তুলুন!',
     noTools: 'এখনো কোনো টুল যুক্ত করা হয়নি।',
     reelsTitle: 'স্কিল ভিডিও / রিলস (Video / Reels)',
     reelsSub: 'কাজের ভিডিও রিল দেখুন অথবা নিজের কাজের রিল শেয়ার করুন।',
@@ -445,13 +516,22 @@ const UI_TEXT = {
     deleteFailedErr: 'सर्वर से काम हटाया नहीं जा सका। कृपया फिर प्रयास करें।',
     noJobs: 'अभी कोई काम नहीं मिला।',
     addToolBtn: 'औज़ार जोड़ें (Share Tool)',
-    toolsTitle: 'औज़ार व उपकरण (Tools)',
-    toolsSub: 'अपने औज़ार साझा करें या पास से किराए पर लें।',
+    toolsTitle: 'काम के ज़रूरी औज़ार व उपकरण (Working Tools & Equipment)',
+    toolsSub: 'हथौड़ा, आरी, ड्रिल मशीन, सेफ़्टी गियर व औज़ार | Hammer, Saw, Drills, Safety Gear & Tools',
+    quickToolTitle: 'ज़रूरी काम का औज़ार जल्दी चुनें',
+    toolVoiceDefault: 'अपना ज़रूरी औज़ार चुनें: हथौड़ा, आरी, ड्रिल मशीन या सेफ़्टी किट।',
+    toolGuideSpeech: 'बोलें कि आपको कौन सा औज़ार चाहिए, जैसे हथौड़ा, आरी, ड्रिल, सेफ़्टी किट या सीढ़ी।',
+    searchToolsBtn: 'औज़ार खोजें (Search Tools)',
+    searchToolPlaceholder: 'औज़ार या इलाका खोजें...',
+    addToolBtn: 'औज़ार जोड़ें (Share Tool)',
+    toolPhotoLabel: 'औज़ार की फ़ोटो (अनिवार्य)',
+    toolPhotoSub: 'औज़ार साझा करने से पहले उसकी फ़ोटो अपलोड करें या लें।',
     toolNamePlaceholder: 'औज़ार का नाम (जैसे: हथौड़ा / ड्रिल मशीन)',
     toolLocationPlaceholder: 'इलाका (जैसे: कोलकाता)',
     toolRentPlaceholder: 'किराया (जैसे: ₹100 / दिन)',
     saveToolBtn: 'औज़ार सेव करें',
     missingToolErr: 'गलती हुई है: औज़ार सेव करने से पहले उसका नाम लिखें।',
+    toolPhotoRequiredErr: 'गलती हुई है: औज़ार साझा करने से पहले उसकी फ़ोटो अपलोड करें या लें!',
     noTools: 'अभी कोई औज़ार उपलब्ध नहीं है।',
     reelsTitle: 'स्किल वीडियो / रील्स (Video / Reels)',
     reelsSub: 'काम के वीडियो रील्स देखें या अपना वीडियो साझा करें।',
@@ -473,6 +553,9 @@ function formatSpeechCaption(meta, targetLang = 'en', jobs = []) {
   const activeCopy = UI_TEXT[targetLang] || UI_TEXT.en;
   if (meta.mode === 'guide') {
     return activeCopy.guideSpeechText;
+  }
+  if (meta.mode === 'tool_guide') {
+    return activeCopy.toolGuideSpeech;
   }
   if (meta.mode === 'mistake') {
     return meta.message || '';
@@ -544,6 +627,10 @@ export default function App() {
   const [selectedCity, setSelectedCity] = useState('ALL');
   const [voiceActiveFilter, setVoiceActiveFilter] = useState('');
 
+  const [toolSearchQuery, setToolSearchQuery] = useState('');
+  const [toolActiveFilter, setToolActiveFilter] = useState('');
+  const [toolVoiceCaption, setToolVoiceCaption] = useState('');
+
   const [voiceInput, setVoiceInput] = useState('');
   const [aiSpeechMeta, setAiSpeechMeta] = useState(null);
   const [isListening, setIsListening] = useState(false);
@@ -569,6 +656,11 @@ export default function App() {
   const [toolName, setToolName] = useState('');
   const [toolLocation, setToolLocation] = useState('Kolkata');
   const [toolRent, setToolRent] = useState('');
+  const [toolPhoto, setToolPhoto] = useState('');
+  const [toolCameraOpen, setToolCameraOpen] = useState(false);
+  const toolVideoRef = useRef(null);
+  const toolStreamRef = useRef(null);
+  const toolFileInputRef = useRef(null);
 
   const [showReelForm, setShowReelForm] = useState(false);
   const [reelCaption, setReelCaption] = useState('');
@@ -621,6 +713,14 @@ export default function App() {
       jobStreamRef.current = null;
     }
     setJobCameraOpen(false);
+  };
+
+  const stopToolCamera = () => {
+    if (toolStreamRef.current) {
+      toolStreamRef.current.getTracks().forEach((track) => track.stop());
+      toolStreamRef.current = null;
+    }
+    setToolCameraOpen(false);
   };
 
   const openJobPostTab = () => {
@@ -775,6 +875,17 @@ export default function App() {
     speakMetaMessage({ mode: 'guide' }, targetLang);
   };
 
+  const speakToolGuideMessage = (targetLang = lang) => {
+    const activeCopy = UI_TEXT[targetLang] || UI_TEXT.en;
+    stopAudio();
+    const sessionId = speechSessionRef.current;
+    setToolVoiceCaption(activeCopy.toolGuideSpeech);
+    setIsSpeaking(true);
+    speakSingleLine(activeCopy.toolGuideSpeech, targetLang, sessionId, () => {
+      if (speechSessionRef.current === sessionId) setIsSpeaking(false);
+    });
+  };
+
   const speakMatchedJobsOneByOne = (matchedJobs, queryText, targetLang = lang, autoStart = true) => {
     const activeCopy = UI_TEXT[targetLang] || UI_TEXT.en;
     stopAudio();
@@ -923,6 +1034,7 @@ export default function App() {
     return () => {
       stopAudio();
       stopJobCamera();
+      stopToolCamera();
       try {
         recognitionRef.current?.stop();
       } catch {}
@@ -947,6 +1059,7 @@ export default function App() {
   const handleLogout = () => {
     stopAudio();
     stopJobCamera();
+    stopToolCamera();
     setUser(null);
     setShowAuth(true);
     try {
@@ -963,9 +1076,18 @@ export default function App() {
     setAiSpeechMeta(null);
   };
 
+  const clearToolSearchFilter = () => {
+    stopAudio();
+    setToolSearchQuery('');
+    setToolActiveFilter('');
+    setToolVoiceCaption('');
+  };
+
   const handleHeaderBack = () => {
     stopJobCamera();
+    stopToolCamera();
     clearJobSearchFilter();
+    clearToolSearchFilter();
     setJobScopeFilter('ALL');
     setShowJobForm(false);
     setShowToolForm(false);
@@ -1081,7 +1203,40 @@ export default function App() {
     speakMatchedJobsOneByOne(matched, localizedSkill, lang, true);
   };
 
-  const processJobImageDataUrl = (rawDataUrl) => {
+  const handleToolSearch = (e, overrideQuery) => {
+    if (e) e.preventDefault();
+    const queryText = (overrideQuery ?? toolSearchQuery).trim();
+    if (!queryText) {
+      pointOutMistake(t.missingToolErr, lang);
+      return;
+    }
+    setToolSearchQuery(queryText);
+    setToolActiveFilter(queryText);
+    setToolVoiceCaption(queryText);
+
+    stopAudio();
+    const sessionId = speechSessionRef.current;
+    setIsSpeaking(true);
+    speakSingleLine(queryText, lang, sessionId, () => {
+      if (speechSessionRef.current === sessionId) setIsSpeaking(false);
+    });
+  };
+
+  const handleQuickToolChip = (chip) => {
+    const localizedLabel = chip.labels[lang] || chip.labels.en;
+    setToolSearchQuery(localizedLabel);
+    setToolActiveFilter(chip.query);
+    setToolVoiceCaption(localizedLabel);
+
+    stopAudio();
+    const sessionId = speechSessionRef.current;
+    setIsSpeaking(true);
+    speakSingleLine(localizedLabel, lang, sessionId, () => {
+      if (speechSessionRef.current === sessionId) setIsSpeaking(false);
+    });
+  };
+
+  const processImageDataUrl = (rawDataUrl, onDone) => {
     const img = new Image();
     img.onload = () => {
       const maxDim = 640;
@@ -1093,8 +1248,7 @@ export default function App() {
       canvas.height = h;
       const ctx = canvas.getContext('2d');
       ctx.drawImage(img, 0, 0, w, h);
-      setJobPhoto(canvas.toDataURL('image/jpeg', 0.8));
-      setJobFormError('');
+      onDone(canvas.toDataURL('image/jpeg', 0.8));
     };
     img.src = rawDataUrl;
   };
@@ -1105,7 +1259,10 @@ export default function App() {
     const reader = new FileReader();
     reader.onload = (ev) => {
       if (typeof ev.target?.result === 'string') {
-        processJobImageDataUrl(ev.target.result);
+        processImageDataUrl(ev.target.result, (dataUrl) => {
+          setJobPhoto(dataUrl);
+          setJobFormError('');
+        });
       }
     };
     reader.readAsDataURL(file);
@@ -1144,6 +1301,53 @@ export default function App() {
     setJobPhoto(canvas.toDataURL('image/jpeg', 0.82));
     setJobFormError('');
     stopJobCamera();
+  };
+
+  const handleToolPhotoFile = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      if (typeof ev.target?.result === 'string') {
+        processImageDataUrl(ev.target.result, (dataUrl) => {
+          setToolPhoto(dataUrl);
+        });
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const startToolCamera = async () => {
+    try {
+      stopToolCamera();
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false
+      });
+      toolStreamRef.current = stream;
+      setToolCameraOpen(true);
+      setTimeout(() => {
+        if (toolVideoRef.current) {
+          toolVideoRef.current.srcObject = stream;
+          toolVideoRef.current.play().catch(() => {});
+        }
+      }, 100);
+    } catch {
+      setToolCameraOpen(false);
+      toolFileInputRef.current?.click();
+    }
+  };
+
+  const captureToolCameraPhoto = () => {
+    const video = toolVideoRef.current;
+    if (!video) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 480;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, 640, 480);
+    setToolPhoto(canvas.toDataURL('image/jpeg', 0.82));
+    stopToolCamera();
   };
 
   const handleCreateJob = async (e) => {
@@ -1225,14 +1429,14 @@ export default function App() {
       return;
     }
 
-    const rawId = getJobIdentifier(job);
+    const rawId = getItemIdentifier(job);
     const targetKey = String(rawId || fallbackKey);
     const requesterPhone = normalizePhone10(getLocalizedField(user?.phone, 'en'));
     const requesterName = getLocalizedField(user?.name, 'en');
 
     if (!rawId) {
       setJobs((prev) =>
-        prev.filter((j, idx) => (getJobIdentifier(j) || `job-${idx}`) !== targetKey)
+        prev.filter((j, idx) => (getItemIdentifier(j) || `job-${idx}`) !== targetKey)
       );
       notify(t.deleteBtn + ' ✓');
       return;
@@ -1277,7 +1481,7 @@ export default function App() {
         return;
       }
 
-      setJobs((prev) => prev.filter((j) => getJobIdentifier(j) !== rawId));
+      setJobs((prev) => prev.filter((j) => getItemIdentifier(j) !== rawId));
       notify(t.deleteBtn + ' ✓');
     } catch {
       pointOutMistake(t.deleteFailedErr, lang);
@@ -1290,10 +1494,16 @@ export default function App() {
       pointOutMistake(t.missingToolErr, lang);
       return;
     }
+    if (!toolPhoto) {
+      pointOutMistake(t.toolPhotoRequiredErr, lang);
+      return;
+    }
     const payload = {
       name: toolName.trim(),
       location: toolLocation.trim() || 'Kolkata',
       rent: toolRent.trim() || '₹150/day',
+      photo: toolPhoto,
+      imageUrl: toolPhoto,
       ownerName: getLocalizedField(user?.name, 'en') || 'Member',
       phone: normalizePhone10(getLocalizedField(user?.phone, 'en'))
     };
@@ -1306,19 +1516,21 @@ export default function App() {
       if (res.ok) {
         await fetchAllData();
       } else {
-        setTools((prev) => [{ id: Date.now(), ...payload }, ...prev]);
+        setTools((prev) => [{ id: `tool-${Date.now()}`, ...payload }, ...prev]);
       }
     } catch {
-      setTools((prev) => [{ id: Date.now(), ...payload }, ...prev]);
+      setTools((prev) => [{ id: `tool-${Date.now()}`, ...payload }, ...prev]);
     }
+    stopToolCamera();
     setToolName('');
     setToolRent('');
+    setToolPhoto('');
     setShowToolForm(false);
     notify(t.addToolBtn + ' ✓');
   };
 
   const handleDeleteTool = async (tool, idx) => {
-    const rawId = getJobIdentifier(tool);
+    const rawId = getItemIdentifier(tool);
     if (!rawId) {
       setTools((prev) => prev.filter((_, i) => i !== idx));
       notify(t.deleteBtn + ' ✓');
@@ -1329,7 +1541,7 @@ export default function App() {
         method: 'DELETE'
       });
     } catch {}
-    setTools((prev) => prev.filter((item) => getJobIdentifier(item) !== rawId));
+    setTools((prev) => prev.filter((item) => getItemIdentifier(item) !== rawId));
     notify(t.deleteBtn + ' ✓');
   };
 
@@ -1353,10 +1565,10 @@ export default function App() {
       if (res.ok) {
         await fetchAllData();
       } else {
-        setReels((prev) => [{ id: Date.now(), ...payload }, ...prev]);
+        setReels((prev) => [{ id: `reel-${Date.now()}`, ...payload }, ...prev]);
       }
     } catch {
-      setReels((prev) => [{ id: Date.now(), ...payload }, ...prev]);
+      setReels((prev) => [{ id: `reel-${Date.now()}`, ...payload }, ...prev]);
     }
     setReelCaption('');
     setReelUrl('');
@@ -1365,7 +1577,7 @@ export default function App() {
   };
 
   const handleDeleteReel = async (reel, idx) => {
-    const rawId = getJobIdentifier(reel);
+    const rawId = getItemIdentifier(reel);
     if (!rawId) {
       setReels((prev) => prev.filter((_, i) => i !== idx));
       notify(t.deleteBtn + ' ✓');
@@ -1376,7 +1588,7 @@ export default function App() {
         method: 'DELETE'
       });
     } catch {}
-    setReels((prev) => prev.filter((item) => getJobIdentifier(item) !== rawId));
+    setReels((prev) => prev.filter((item) => getItemIdentifier(item) !== rawId));
     notify(t.deleteBtn + ' ✓');
   };
 
@@ -1448,6 +1660,16 @@ export default function App() {
   });
 
   const displayJobs = hasActiveSearch ? filteredJobs : scopedJobs;
+
+  const activeToolTerm = (toolActiveFilter || toolSearchQuery).trim().toLowerCase();
+  const filteredTools = activeToolTerm
+    ? tools.filter((tool) => {
+        const nameStr = getLocalizedField(tool.name, lang).toLowerCase();
+        const locStr = getLocalizedField(tool.location, lang).toLowerCase();
+        const rentStr = getLocalizedField(tool.rent || tool.rate, lang).toLowerCase();
+        return `${nameStr} ${locStr} ${rentStr}`.includes(activeToolTerm);
+      })
+    : tools;
 
   const userPhoneClean = normalizePhone10(getLocalizedField(user?.phone, 'en'));
   const displayUserName = tx(user?.name) || t.guestName;
@@ -1982,7 +2204,7 @@ export default function App() {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {displayJobs.map((job, idx) => {
-                    const jobId = getJobIdentifier(job);
+                    const jobId = getItemIdentifier(job);
                     const fallbackKey = `job-${idx}`;
                     const keyId = jobId || fallbackKey;
                     const jobImageSrc = getLocalizedField(job.photo || job.imageUrl, 'en');
@@ -2073,20 +2295,196 @@ export default function App() {
 
         {activeTab === 'tools' && (
           <section className="space-y-4">
-            <div className="bg-[#FDF8EA] rounded-2xl p-4 sm:p-5 border border-amber-300/85 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-1">
-                <h2 className="font-black text-lg sm:text-xl text-slate-900 flex items-center gap-2">
-                  <Wrench size={19} className="text-[#7C1D1D] shrink-0" />
-                  <span>{t.toolsTitle}</span>
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600 font-medium">
-                  {t.toolsSub}
+            <div className="bg-[#FDF8EA] rounded-3xl p-4 sm:p-6 border border-amber-300/85 shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row items-start gap-4">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-amber-200/85 via-amber-100 to-orange-100 border border-amber-300 flex items-center justify-center shrink-0 shadow-2xs relative">
+                  <Wrench size={34} className="text-[#7C1D1D]" />
+                  <span className="w-7 h-7 rounded-full bg-white border border-amber-300 flex items-center justify-center absolute -bottom-1.5 -right-1.5 shadow-xs">
+                    <Hammer size={14} className="text-amber-700" />
+                  </span>
+                </div>
+
+                <div className="space-y-1.5 min-w-0 flex-1">
+                  <h2 className="text-base sm:text-xl font-black text-slate-900">
+                    {t.toolsTitle}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-700 font-medium">
+                    {t.toolsSub}
+                  </p>
+                  <div className="pt-0.5 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => speakToolGuideMessage(lang)}
+                      className="px-3.5 py-1.5 rounded-full bg-[#FBF2D8] hover:bg-amber-100 text-slate-900 border border-amber-300/90 text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-2xs"
+                    >
+                      <Volume2 size={14} className="text-[#7C1D1D]" />
+                      <span>{t.listenGuideBtn}</span>
+                      <span className="inline-flex items-center gap-1 text-slate-700">
+                        <Play size={11} className="fill-current" />
+                        <span>{t.playLabel}</span>
+                      </span>
+                    </button>
+
+                    {isSpeaking && (
+                      <button
+                        type="button"
+                        onClick={stopAudio}
+                        className="px-3 py-1.5 rounded-full bg-red-50 text-red-600 border border-red-200 text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Square size={11} />
+                        <span>{t.stopVoice}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <form
+                onSubmit={handleToolSearch}
+                className="grid grid-cols-1 md:grid-cols-12 gap-3"
+              >
+                <button
+                  type="button"
+                  onClick={toggleVoiceListen}
+                  className={`md:col-span-6 py-3.5 px-5 rounded-2xl text-sm sm:text-base font-black inline-flex items-center justify-center gap-2.5 cursor-pointer transition shadow-sm border ${
+                    isListening
+                      ? 'bg-red-600 text-white border-red-700 animate-pulse'
+                      : 'bg-gradient-to-r from-[#D98208] via-[#F2B729] to-[#F7C948] hover:from-[#C57405] hover:to-[#EBB82F] text-[#261404] border-amber-500/50'
+                  }`}
+                >
+                  <Mic size={18} />
+                  <span>{isListening ? t.listeningBadge : t.tapToSpeak}</span>
+                </button>
+
+                <button
+                  type="submit"
+                  className="md:col-span-6 py-3.5 px-5 rounded-2xl bg-[#FFFDF7] hover:bg-amber-50 text-slate-900 border border-amber-300 text-sm sm:text-base font-black inline-flex items-center justify-center gap-2.5 cursor-pointer shadow-2xs transition"
+                >
+                  <Search size={18} className="text-slate-800" />
+                  <span>{t.searchToolsBtn}</span>
+                </button>
+              </form>
+
+              <div className="space-y-2">
+                <p className="text-xs font-extrabold text-slate-700">
+                  {t.quickToolTitle}
                 </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {QUICK_TOOL_CHIPS.map((chip) => {
+                    const { key, query, labels, Icon } = chip;
+                    const labelText = labels[lang] || labels.en;
+                    const isSelected =
+                      toolActiveFilter.trim().toLowerCase() === query.toLowerCase() ||
+                      toolSearchQuery.trim().toLowerCase() === labelText.toLowerCase();
+
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => handleQuickToolChip(chip)}
+                        className={`px-3.5 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer border transition ${
+                          isSelected
+                            ? 'bg-amber-400 text-[#3B0808] border-amber-500 shadow-2xs'
+                            : 'bg-[#FFFDF7] hover:bg-amber-100/80 text-slate-800 border-amber-300/80'
+                        }`}
+                      >
+                        <Icon size={14} className="text-[#7C1D1D] shrink-0" />
+                        <span>{labelText}</span>
+                      </button>
+                    );
+                  })}
+
+                  {(toolSearchQuery || toolActiveFilter) && (
+                    <button
+                      type="button"
+                      onClick={clearToolSearchFilter}
+                      className="px-3 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer border border-red-300 bg-red-50 hover:bg-red-100 text-red-700 transition"
+                      title={t.clearFilterBtn}
+                    >
+                      <Delete size={14} className="shrink-0" />
+                      <span>{t.clearFilterBtn}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-[#FDF8EA] border border-amber-300/85 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-2xs">
+              <p className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
+                {toolVoiceCaption || t.toolVoiceDefault}
+              </p>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="hidden sm:flex items-center gap-0.5 text-amber-700/80 px-1">
+                  <span className="w-1 h-2.5 rounded-full bg-amber-600/70" />
+                  <span className="w-1 h-4 rounded-full bg-amber-700" />
+                  <span className="w-1 h-2 rounded-full bg-amber-600/70" />
+                  <span className="w-1 h-5 rounded-full bg-amber-700" />
+                  <span className="w-1 h-3 rounded-full bg-amber-600/70" />
+                  <span className="w-1 h-4.5 rounded-full bg-amber-700" />
+                  <span className="w-1 h-2.5 rounded-full bg-amber-600/70" />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => speakToolGuideMessage(lang)}
+                  className="w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-slate-900 inline-flex items-center justify-center cursor-pointer"
+                  title="Play"
+                >
+                  <Play size={14} className="fill-current" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={stopAudio}
+                  className="w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-slate-900 inline-flex items-center justify-center cursor-pointer"
+                  title="Pause"
+                >
+                  <Pause size={14} className="fill-current" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div className="flex-1 flex items-center gap-2 bg-white border border-amber-300/90 rounded-xl px-4 py-2.5 focus-within:border-[#7C1D1D] shadow-2xs">
+                <Search size={17} className="text-slate-400 shrink-0" />
+                <input
+                  type="text"
+                  value={toolSearchQuery}
+                  onChange={(e) => {
+                    setToolSearchQuery(e.target.value);
+                    setToolActiveFilter('');
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleToolSearch(null, toolSearchQuery);
+                    }
+                  }}
+                  placeholder={t.searchToolPlaceholder}
+                  className="w-full text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                />
+                {(toolSearchQuery || toolActiveFilter) && (
+                  <button
+                    type="button"
+                    onClick={clearToolSearchFilter}
+                    className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-[#7C1D1D] inline-flex items-center gap-1 text-xs font-extrabold cursor-pointer shrink-0"
+                    title={t.clearFilterBtn}
+                  >
+                    <Delete size={15} />
+                  </button>
+                )}
               </div>
 
               <button
                 type="button"
-                onClick={() => setShowToolForm((prev) => !prev)}
+                onClick={() => {
+                  setShowToolForm((prev) => {
+                    const next = !prev;
+                    if (!next) stopToolCamera();
+                    return next;
+                  });
+                }}
                 className="px-5 py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 shadow-sm"
               >
                 <Plus size={16} />
@@ -2097,8 +2495,104 @@ export default function App() {
             {showToolForm && (
               <form
                 onSubmit={handleCreateTool}
-                className="bg-white rounded-2xl p-4 sm:p-5 border-2 border-amber-300 shadow-md space-y-3"
+                className="bg-white rounded-2xl p-4 sm:p-5 border-2 border-amber-300 shadow-md space-y-4"
               >
+                <div className="bg-amber-50/80 border-2 border-dashed border-amber-300 rounded-2xl p-4 space-y-3">
+                  <div className="space-y-0.5">
+                    <p className="text-xs sm:text-sm font-extrabold text-[#7C1D1D] inline-flex items-center gap-1.5">
+                      <ImagePlus size={16} />
+                      <span>{t.toolPhotoLabel}</span>
+                    </p>
+                    <p className="text-xs text-slate-600">{t.toolPhotoSub}</p>
+                  </div>
+
+                  <input
+                    ref={toolFileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleToolPhotoFile}
+                    className="hidden"
+                  />
+
+                  {toolPhoto ? (
+                    <div className="flex flex-col sm:flex-row items-center gap-4 bg-white p-3 rounded-xl border border-amber-200">
+                      <img
+                        src={toolPhoto}
+                        alt="Tool preview"
+                        className="w-28 h-24 rounded-xl object-cover border border-amber-300 shrink-0"
+                      />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => toolFileInputRef.current?.click()}
+                          className="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-[#7C1D1D] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <ImagePlus size={14} />
+                          <span>{t.uploadPhotoBtn}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setToolPhoto('');
+                            startToolCamera();
+                          }}
+                          className="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 text-slate-800 border border-amber-300 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <RefreshCw size={14} />
+                          <span>{t.retakePhotoBtn}</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : toolCameraOpen ? (
+                    <div className="space-y-2.5 bg-white p-3 rounded-xl border border-amber-200">
+                      <video
+                        ref={toolVideoRef}
+                        autoPlay
+                        playsInline
+                        muted
+                        className="w-full max-h-56 rounded-xl object-cover bg-black"
+                      />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={captureToolCameraPhoto}
+                          className="px-4 py-2 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Camera size={14} />
+                          <span>{t.capturePhotoBtn}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={stopToolCamera}
+                          className="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer"
+                        >
+                          Close Camera
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => toolFileInputRef.current?.click()}
+                        className="px-4 py-2 rounded-xl bg-white hover:bg-amber-100 text-[#7C1D1D] border border-amber-300 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                      >
+                        <ImagePlus size={14} />
+                        <span>{t.uploadPhotoBtn}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={startToolCamera}
+                        className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#3B0808] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                      >
+                        <Camera size={14} />
+                        <span>{t.takePhotoBtn}</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <input
                     type="text"
@@ -2123,10 +2617,14 @@ export default function App() {
                     className="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"
                   />
                 </div>
+
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
-                    onClick={() => setShowToolForm(false)}
+                    onClick={() => {
+                      stopToolCamera();
+                      setShowToolForm(false);
+                    }}
                     className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer"
                   >
                     Close
@@ -2141,43 +2639,64 @@ export default function App() {
               </form>
             )}
 
-            {tools.length === 0 ? (
+            {filteredTools.length === 0 ? (
               <div className="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-amber-200">
                 {t.noTools}
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {tools.map((tool, idx) => (
-                  <div
-                    key={getLocalizedField(tool._id || tool.id, 'en') || `tool-${idx}`}
-                    className="bg-[#FFFDF8] rounded-2xl p-4 border border-amber-200/90 shadow-xs flex flex-col justify-between gap-3"
-                  >
-                    <div className="space-y-1">
-                      <h3 className="font-black text-base text-slate-900">
-                        {tx(tool.name)}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-slate-600 flex items-center gap-1">
-                        <MapPin size={13} className="text-red-500 shrink-0" />
-                        <span>{tx(tool.location)}</span>
-                      </p>
-                      {(tool.rent || tool.rate) && (
-                        <p className="text-xs sm:text-sm font-extrabold text-emerald-700 flex items-center gap-1 pt-0.5">
-                          <Coins size={14} className="text-amber-500 shrink-0" />
-                          <span>{tx(tool.rent || tool.rate)}</span>
-                        </p>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteTool(tool, idx)}
-                      className="w-full py-2 px-3 rounded-xl text-xs font-extrabold text-white bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                {filteredTools.map((tool, idx) => {
+                  const toolImgSrc = getLocalizedField(tool.photo || tool.imageUrl, 'en');
+                  return (
+                    <div
+                      key={getLocalizedField(tool._id || tool.id, 'en') || `tool-${idx}`}
+                      className="bg-[#FFFDF8] rounded-2xl overflow-hidden border border-amber-200/90 shadow-xs flex flex-col justify-between"
                     >
-                      <Trash2 size={13} />
-                      <span>{t.deleteBtn}</span>
-                    </button>
-                  </div>
-                ))}
+                      <div>
+                        <div className="h-40 bg-gradient-to-br from-amber-100/90 via-amber-50 to-orange-100/70 flex items-center justify-center border-b border-amber-100 overflow-hidden">
+                          {toolImgSrc ? (
+                            <img
+                              src={toolImgSrc}
+                              alt={tx(tool.name) || 'Tool'}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-16 h-16 rounded-2xl bg-white/90 text-[#7C1D1D] flex items-center justify-center shadow-xs border border-amber-200">
+                              <Wrench size={28} />
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="p-4 space-y-1">
+                          <h3 className="font-black text-base text-slate-900">
+                            {tx(tool.name)}
+                          </h3>
+                          <p className="text-xs sm:text-sm text-slate-600 flex items-center gap-1">
+                            <MapPin size={13} className="text-red-500 shrink-0" />
+                            <span>{tx(tool.location)}</span>
+                          </p>
+                          {(tool.rent || tool.rate) && (
+                            <p className="text-xs sm:text-sm font-extrabold text-emerald-700 flex items-center gap-1 pt-0.5">
+                              <Coins size={14} className="text-amber-500 shrink-0" />
+                              <span>{tx(tool.rent || tool.rate)}</span>
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="px-4 pb-4">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteTool(tool, idx)}
+                          className="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-white bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <Trash2 size={13} />
+                          <span>{t.deleteBtn}</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </section>
