@@ -31,14 +31,14 @@ const LANG_OPTIONS = [
   { code: 'hi', label: 'हिं' }
 ];
 
-function BrandLogo({ size = 38 }) {
+function BrandLogo({ size = 48 }) {
   const [imgFailed, setImgFailed] = useState(false);
 
   if (imgFailed) {
     return (
       <div
         style={{ width: size, height: size }}
-        className="rounded-xl bg-amber-400 text-[#4A0E0E] font-black flex items-center justify-center shrink-0 select-none"
+        className="rounded-2xl bg-[#FFFDF7] text-[#7C1D1D] font-black flex items-center justify-center shrink-0 select-none shadow-md"
       >
         RM
       </div>
@@ -46,44 +46,40 @@ function BrandLogo({ size = 38 }) {
   }
 
   return (
-    <img
-      src="/logo.png"
-      alt="Rojgar Mitra"
-      width={size}
-      height={size}
-      onError={() => setImgFailed(true)}
+    <div
       style={{ width: size, height: size }}
-      className="rounded-xl bg-white p-0.5 object-contain shrink-0"
-    />
+      className="rounded-2xl bg-[#FFFDF7] p-1 flex items-center justify-center shrink-0 shadow-md overflow-hidden"
+    >
+      <img
+        src="/logo.png"
+        alt="Rojgar Mitra"
+        onError={() => setImgFailed(true)}
+        className="w-full h-full object-contain"
+      />
+    </div>
   );
 }
 
-function InlineLanguagePicker({ lang = 'en', onChange, variant = 'dark' }) {
+function InlineLanguagePicker({ lang = 'en', onChange }) {
   return (
-    <div
-      className={`inline-flex items-center rounded-xl p-0.5 border ${
-        variant === 'light'
-          ? 'bg-amber-50 border-amber-200 text-[#7C1D1D]'
-          : 'bg-[#5C1212] border-amber-200/30 text-white'
-      }`}
-    >
-      {LANG_OPTIONS.map((item) => {
+    <div className="inline-flex items-center rounded-full px-1 py-0.5 border border-amber-400/70 bg-[#530D0D]/90 text-amber-100 shadow-inner">
+      {LANG_OPTIONS.map((item, idx) => {
         const active = lang === item.code;
         return (
-          <button
-            key={item.code}
-            type="button"
-            onClick={() => onChange && onChange(item.code)}
-            className={`px-2 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer transition ${
-              active
-                ? variant === 'light'
-                  ? 'bg-[#7C1D1D] text-white'
-                  : 'bg-amber-400 text-[#4A0E0E]'
-                : 'opacity-85 hover:opacity-100'
-            }`}
-          >
-            {item.label}
-          </button>
+          <React.Fragment key={item.code}>
+            {idx > 0 && <span className="text-amber-300/35 text-xs select-none">|</span>}
+            <button
+              type="button"
+              onClick={() => onChange && onChange(item.code)}
+              className={`px-2.5 py-1 rounded-full text-xs font-extrabold cursor-pointer transition ${
+                active
+                  ? 'bg-amber-400 text-[#3B0808] shadow-xs'
+                  : 'text-amber-100/90 hover:text-white'
+              }`}
+            >
+              {item.label}
+            </button>
+          </React.Fragment>
         );
       })}
     </div>
@@ -629,26 +625,25 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-amber-50/50 text-slate-900 pb-24">
-      <header className="sticky top-0 z-30 bg-[#7C1D1D] text-white shadow-md">
-        <div className="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <BrandLogo size={38} />
+      <header className="sticky top-0 z-30 bg-gradient-to-r from-[#5A0D0D] via-[#7A1414] to-[#5A0D0D] text-white border-y border-amber-400/50 shadow-lg">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <BrandLogo size={46} />
             <div className="min-w-0">
-              <h1 className="font-extrabold text-sm sm:text-lg leading-tight truncate">
+              <h1
+                className="font-black text-lg sm:text-2xl leading-tight tracking-tight truncate text-[#FFE89E]"
+                style={{ textShadow: '0 2px 10px rgba(251, 191, 36, 0.35)' }}
+              >
                 {t.appName}
               </h1>
-              <p className="text-[11px] text-amber-100 truncate hidden sm:block">
+              <p className="text-[11px] sm:text-xs text-amber-100/90 font-medium truncate">
                 {t.tagline}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <InlineLanguagePicker
-              lang={lang}
-              onChange={handleLanguageChange}
-              variant="dark"
-            />
+          <div className="flex items-center gap-2 shrink-0">
+            <InlineLanguagePicker lang={lang} onChange={handleLanguageChange} />
 
             <button
               type="button"
@@ -656,7 +651,8 @@ export default function App() {
                 setSosStatusMsg('');
                 setShowSosModal(true);
               }}
-              className="px-2.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer shadow-xs"
+              className="px-3.5 py-1.5 rounded-full bg-gradient-to-b from-[#FF2A2A] to-[#C81111] hover:from-[#FF3D3D] hover:to-[#B50D0D] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer border border-red-300/40"
+              style={{ boxShadow: '0 0 14px rgba(239, 68, 68, 0.65)' }}
             >
               <ShieldAlert size={14} />
               <span>{t.sosBtn}</span>
@@ -666,16 +662,16 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-[#7C1D1D] text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full bg-[#FBF1D3] hover:bg-[#F3E2B3] text-[#5C1212] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
                 <LogOut size={13} />
-                <span className="hidden sm:inline">{t.logout}</span>
+                <span>{t.logout}</span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setShowAuth(true)}
-                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#4A0E0E] text-xs font-extrabold cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-[#4A0E0E] text-xs font-extrabold cursor-pointer shadow-xs"
               >
                 {t.loginBtn}
               </button>
@@ -846,9 +842,6 @@ export default function App() {
                   const jobId = safeText(job._id || job.id, 'en');
                   const fallbackKey = `job-${idx}`;
                   const keyId = jobId || fallbackKey;
-                  const jobPhoneClean = String(tx(job.phone || job.postedByPhone) || '')
-                    .replace(/\D/g, '')
-                    .slice(-10);
 
                   const alreadyApplied =
                     appliedJobIds.includes(String(keyId)) ||
