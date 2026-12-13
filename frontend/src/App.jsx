@@ -1,132 +1,1004 @@
-export const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || 'https://rojgar-mitra-1.onrender.com'
-).replace(/\/+$/, '');
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  Briefcase,
+  Wrench,
+  Film,
+  User as UserIcon,
+  ShieldAlert,
+  Mic,
+  Volume2,
+  Square,
+  Search,
+  MapPin,
+  Plus,
+  Trash2,
+  CheckCircle2,
+  LogOut,
+  PhoneCall,
+  Sparkles,
+  Camera
+} from 'lucide-react';
+import AuthFlow from './AuthFlow.jsx';
+import { API_BASE_URL } from './api/api';
 
-const API_BASE = `${API_BASE_URL}/api`;
+const USER_STORAGE_KEY = 'rojgar_mitra_user_v1';
+const LANG_STORAGE_KEY = 'rojgar_mitra_lang_v1';
 
-// ১. Auth API সেকশন
-export const authAPI = {
-  sendOtp: (phone) =>
-    fetch(`${API_BASE}/auth/send-otp`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone })
-    }).then((r) => r.json()),
+const LANG_OPTIONS = [
+  { code: 'en', label: 'EN' },
+  { code: 'bn', label: 'বাং' },
+  { code: 'hi', label: 'हिं' }
+];
 
-  verifyOtp: (phone, otp) =>
-    fetch(`${API_BASE}/auth/verify-otp`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone, otp })
-    }).then((r) => r.json())
-};
-
-// ২. Jobs API সেকশন
-export const jobsAPI = {
-  getAll: () => fetch(`${API_BASE}/jobs`).then((r) => r.json()),
-  create: (job) =>
-    fetch(`${API_BASE}/jobs`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(job)
-    }).then((r) => r.json()),
-  delete: (id) =>
-    fetch(`${API_BASE}/jobs/${id}`, { method: 'DELETE' }).then((r) => r.json()),
-  apply: (id, applicant) =>
-    fetch(`${API_BASE}/jobs/${id}/apply`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(applicant)
-    }).then((r) => r.json())
-};
-
-// ৩. Gemini AI Voice সেকশন
-export const aiAPI = {
-  askVoice: (query, lang) =>
-    fetch(`${API_BASE}/ai/voice-assistant`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query, lang })
-    }).then((r) => r.json())
-};
-
-// ৪. Tool Sharing API সেকশন
-export const toolsAPI = {
-  getAll: () => fetch(`${API_BASE}/tools`).then((r) => r.json()),
-  create: (tool) =>
-    fetch(`${API_BASE}/tools`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(tool)
-    }).then((r) => r.json()),
-  delete: (id) =>
-    fetch(`${API_BASE}/tools/${id}`, { method: 'DELETE' }).then((r) => r.json())
-};
-
-// ৫. Emergency SOS API সেকশন
-export const sosAPI = {
-  trigger: (payload) =>
-    fetch(`${API_BASE}/sos/trigger`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).then((r) => r.json())
-};
-
-// ৬. Voice Recording & Backend Transcription Helpers (HiddenSkillFinder / VoiceBox-এর জন্য)
-export async function recordAudioClip(durationMs = 4000) {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const mediaRecorder = new MediaRecorder(stream);
-  const chunks = [];
-
-  return new Promise((resolve, reject) => {
-    mediaRecorder.ondataavailable = (e) => {
-      if (e.data.size > 0) chunks.push(e.data);
-    };
-
-    mediaRecorder.onstop = () => {
-      stream.getTracks().forEach((track) => track.stop());
-      const audioBlob = new Blob(chunks, { type: 'audio/webm' });
-      resolve(audioBlob);
-    };
-
-    mediaRecorder.onerror = (err) => {
-      stream.getTracks().forEach((track) => track.stop());
-      reject(err);
-    };
-
-    mediaRecorder.start();
-    setTimeout(() => {
-      if (mediaRecorder.state !== 'inactive') {
-        mediaRecorder.stop();
-      }
-    }, durationMs);
-  });
+function InlineLanguagePicker({ lang = 'en', onChange, variant = 'dark' }) {
+  return (
+    <div
+      className={`inline-flex items-center rounded-xl p-0.5 border ${
+        variant === 'light'
+          ? 'bg-amber-50 border-amber-200 text-[#7C1D1D]'
+          : 'bg-[#5C1212] border-amber-200/30 text-white'
+      }`}
+    >
+      {LANG_OPTIONS.map((item) => {
+        const active = lang === item.code;
+        return (
+          <button
+            key={item.code}
+            type="button"
+            onClick={() => onChange && onChange(item.code)}
+            className={`px-2 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer transition ${
+              active
+                ? variant === 'light'
+                  ? 'bg-[#7C1D1D] text-white'
+                  : 'bg-amber-400 text-[#4A0E0E]'
+                : 'opacity-85 hover:opacity-100'
+            }`}
+          >
+            {item.label}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
-export async function transcribeVoiceViaBackend(audioBlob, lang = 'bn') {
-  try {
-    const reader = new FileReader();
-    const base64Audio = await new Promise((resolve) => {
-      reader.onloadend = () => resolve(reader.result);
-      reader.readAsDataURL(audioBlob);
-    });
-
-    const res = await fetch(`${API_BASE}/ai/voice-assistant`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        query: 'Voice audio clip submitted',
-        audio: base64Audio,
-        lang
-      })
-    });
-    const data = await res.json();
-    return {
-      text: data.text || data.reply || '',
-      reply: data.reply || ''
-    };
-  } catch {
-    return { text: '', reply: '' };
+const UI_TEXT = {
+  en: {
+    appName: 'Rojgar Mitra',
+    tagline: 'Trusted Jobs, Tools & Voice Support',
+    loginBtn: 'Login / Sign Up',
+    logout: 'Logout',
+    tabJobs: 'Jobs',
+    tabTools: 'Tools',
+    tabReels: 'Reels',
+    tabProfile: 'Profile',
+    sosBtn: 'SOS',
+    voiceAssistant: 'Voice Job Search',
+    voicePlaceholder: 'Speak or type e.g. electrician in Kolkata...',
+    askBtn: 'Find Jobs',
+    stopVoice: 'Stop Voice',
+    searchPlaceholder: 'Search jobs by skill or location...',
+    allLocations: 'All Areas',
+    postJobBtn: 'Post Job',
+    applyBtn: 'Apply Now',
+    appliedBadge: 'Applied ✓',
+    noJobs: 'No matching jobs found right now.',
+    addToolBtn: 'Share Tool',
+    noTools: 'No tools listed yet.',
+    noReels: 'No reels uploaded yet.',
+    sosTitle: 'Emergency SOS Alert',
+    sosDesc: 'Send an immediate safety alert with your current location to support & nearby contacts.',
+    sosConfirm: 'Send Emergency SOS',
+    sosSent: 'Emergency SOS alert sent!'
+  },
+  bn: {
+    appName: 'রোজগার মিত্র',
+    tagline: 'কাজ, যন্ত্রপাতি ও ভয়েস সহায়তার বিশ্বস্ত প্ল্যাটফর্ম',
+    loginBtn: 'লগইন / সাইন আপ',
+    logout: 'লগআউট',
+    tabJobs: 'কাজ',
+    tabTools: 'টুলস',
+    tabReels: 'রিলস',
+    tabProfile: 'প্রোফাইল',
+    sosBtn: 'SOS',
+    voiceAssistant: 'ভয়েস দিয়ে কাজ খুঁজুন',
+    voicePlaceholder: 'বলুন বা লিখুন যেমন: কলকাতায় ইলেকট্রিশিয়ান কাজ...',
+    askBtn: 'কাজ খুঁজুন',
+    stopVoice: 'ভয়েস বন্ধ করুন',
+    searchPlaceholder: 'কাজ বা এলাকার নাম দিয়ে খুঁজুন...',
+    allLocations: 'সব এলাকা',
+    postJobBtn: 'কাজ দিন',
+    applyBtn: 'আবেদন করুন',
+    appliedBadge: 'আবেদন করা হয়েছে ✓',
+    noJobs: 'এই মুহূর্তে কোনো মানানসই কাজ পাওয়া যায়নি।',
+    addToolBtn: 'টুল শেয়ার করুন',
+    noTools: 'এখনো কোনো টুল যুক্ত করা হয়নি।',
+    noReels: 'এখনো কোনো রিল আপলোড করা হয়নি।',
+    sosTitle: 'জরুরি SOS সতর্কতা',
+    sosDesc: 'আপনার বর্তমান অবস্থানসহ দ্রুত জরুরি সতর্কতা পাঠান।',
+    sosConfirm: 'জরুরি SOS পাঠান',
+    sosSent: 'জরুরি SOS সতর্কতা পাঠানো হয়েছে!'
+  },
+  hi: {
+    appName: 'रोज़गार मित्र',
+    tagline: 'काम, औज़ार और वॉइस सहायता का भरोसेमंद मंच',
+    loginBtn: 'लॉगिन / साइन अप',
+    logout: 'लॉगआउट',
+    tabJobs: 'काम',
+    tabTools: 'औज़ार',
+    tabReels: 'रील्स',
+    tabProfile: 'प्रोफ़ाइल',
+    sosBtn: 'SOS',
+    voiceAssistant: 'आवाज़ से काम खोजें',
+    voicePlaceholder: 'बोलें या लिखें जैसे: कोलकाता में इलेक्ट्रीशियन काम...',
+    askBtn: 'काम खोजें',
+    stopVoice: 'आवाज़ रोकें',
+    searchPlaceholder: 'काम या जगह से खोजें...',
+    allLocations: 'सभी इलाके',
+    postJobBtn: 'काम पोस्ट करें',
+    applyBtn: 'आवेदन करें',
+    appliedBadge: 'आवेदन हो गया ✓',
+    noJobs: 'अभी कोई काम नहीं मिला।',
+    addToolBtn: 'औज़ार जोड़ें',
+    noTools: 'अभी कोई औज़ार उपलब्ध नहीं है।',
+    noReels: 'अभी कोई रील अपलोड नहीं हुई है।',
+    sosTitle: 'आपातकालीन SOS अलर्ट',
+    sosDesc: 'अपनी लोकेशन के साथ तुरंत आपातकालीन सहायता अलर्ट भेजें।',
+    sosConfirm: 'आपातकालीन SOS भेजें',
+    sosSent: 'आपातकालीन SOS अलर्ट भेज दिया गया है!'
   }
+};
+
+function getInitialLang() {
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved && ['en', 'bn', 'hi'].includes(saved)) return saved;
+  } catch {}
+  return 'en';
+}
+
+function getInitialUser() {
+  try {
+    const raw = localStorage.getItem(USER_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export default function App() {
+  const [lang, setLang] = useState(getInitialLang);
+  const [user, setUser] = useState(getInitialUser);
+  const [showAuth, setShowAuth] = useState(false);
+  const [activeTab, setActiveTab] = useState('jobs');
+
+  const [jobs, setJobs] = useState([]);
+  const [tools, setTools] = useState([]);
+  const [reels, setReels] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCity, setSelectedCity] = useState('ALL');
+
+  const [voiceInput, setVoiceInput] = useState('');
+  const [aiReply, setAiReply] = useState('');
+  const [isListening, setIsListening] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const recognitionRef = useRef(null);
+  const audioRef = useRef(null);
+
+  const [showJobForm, setShowJobForm] = useState(false);
+  const [jobTitle, setJobTitle] = useState('');
+  const [jobLocation, setJobLocation] = useState('Kolkata');
+  const [jobWage, setJobWage] = useState('');
+  const [jobDesc, setJobDesc] = useState('');
+
+  const [showToolForm, setShowToolForm] = useState(false);
+  const [toolName, setToolName] = useState('');
+  const [toolLocation, setToolLocation] = useState('Kolkata');
+  const [toolRent, setToolRent] = useState('');
+
+  const [showSosModal, setShowSosModal] = useState(false);
+  const [sosStatusMsg, setSosStatusMsg] = useState('');
+
+  const t = UI_TEXT[lang] || UI_TEXT.en;
+
+  const handleLanguageChange = (newLang) => {
+    const validLang = ['en', 'bn', 'hi'].includes(newLang) ? newLang : 'en';
+    setLang(validLang);
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, validLang);
+    } catch {}
+    if (user) {
+      const updated = { ...user, lang: validLang };
+      setUser(updated);
+      try {
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(updated));
+      } catch {}
+    }
+  };
+
+  const stopAudio = () => {
+    try {
+      window.speechSynthesis?.cancel();
+    } catch {}
+    if (audioRef.current) {
+      try {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      } catch {}
+      audioRef.current = null;
+    }
+    setIsSpeaking(false);
+  };
+
+  const speakText = (text, targetLang = lang) => {
+    if (!text) return;
+    stopAudio();
+    setIsSpeaking(true);
+    const shortText = String(text).slice(0, 180);
+    const audio = new Audio(
+      `${API_BASE_URL}/api/tts?tl=${targetLang}&q=${encodeURIComponent(shortText)}`
+    );
+    audioRef.current = audio;
+    audio.onended = () => setIsSpeaking(false);
+    audio.onerror = () => {
+      try {
+        const utter = new SpeechSynthesisUtterance(shortText);
+        utter.lang =
+          targetLang === 'bn' ? 'bn-IN' : targetLang === 'hi' ? 'hi-IN' : 'en-IN';
+        utter.onend = () => setIsSpeaking(false);
+        utter.onerror = () => setIsSpeaking(false);
+        window.speechSynthesis?.speak(utter);
+      } catch {
+        setIsSpeaking(false);
+      }
+    };
+    audio.play().catch(() => setIsSpeaking(false));
+  };
+
+  const fetchAllData = async () => {
+    try {
+      const [jobsRes, toolsRes, reelsRes] = await Promise.allSettled([
+        fetch(`${API_BASE_URL}/api/jobs`).then((r) => (r.ok ? r.json() : [])),
+        fetch(`${API_BASE_URL}/api/tools`).then((r) => (r.ok ? r.json() : [])),
+        fetch(`${API_BASE_URL}/api/reels`).then((r) => (r.ok ? r.json() : []))
+      ]);
+
+      if (jobsRes.status === 'fulfilled' && Array.isArray(jobsRes.value)) {
+        setJobs(jobsRes.value);
+      } else if (jobsRes.status === 'fulfilled' && Array.isArray(jobsRes.value?.jobs)) {
+        setJobs(jobsRes.value.jobs);
+      }
+
+      if (toolsRes.status === 'fulfilled' && Array.isArray(toolsRes.value)) {
+        setTools(toolsRes.value);
+      } else if (toolsRes.status === 'fulfilled' && Array.isArray(toolsRes.value?.tools)) {
+        setTools(toolsRes.value.tools);
+      }
+
+      if (reelsRes.status === 'fulfilled' && Array.isArray(reelsRes.value)) {
+        setReels(reelsRes.value);
+      } else if (reelsRes.status === 'fulfilled' && Array.isArray(reelsRes.value?.reels)) {
+        setReels(reelsRes.value.reels);
+      }
+    } catch {}
+  };
+
+  useEffect(() => {
+    fetchAllData();
+    return () => {
+      stopAudio();
+      try {
+        recognitionRef.current?.stop();
+      } catch {}
+    };
+  }, []);
+
+  const handleAuthSuccess = (loggedUser) => {
+    setUser(loggedUser);
+    if (loggedUser?.lang && ['en', 'bn', 'hi'].includes(loggedUser.lang)) {
+      setLang(loggedUser.lang);
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, loggedUser.lang);
+      } catch {}
+    }
+    try {
+      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(loggedUser));
+    } catch {}
+    setShowAuth(false);
+    fetchAllData();
+  };
+
+  const handleLogout = () => {
+    stopAudio();
+    setUser(null);
+    try {
+      localStorage.removeItem(USER_STORAGE_KEY);
+    } catch {}
+  };
+
+  const toggleVoiceListen = () => {
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setAiReply('Voice input is not supported in this browser. Please type your query.');
+      return;
+    }
+
+    if (isListening) {
+      try {
+        recognitionRef.current?.stop();
+      } catch {}
+      setIsListening(false);
+      return;
+    }
+
+    const rec = new SpeechRecognition();
+    rec.lang = lang === 'bn' ? 'bn-IN' : lang === 'hi' ? 'hi-IN' : 'en-IN';
+    rec.interimResults = false;
+    rec.onstart = () => setIsListening(true);
+    rec.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript || '';
+      setVoiceInput(transcript);
+      if (transcript) {
+        handleVoiceSearch(null, transcript);
+      }
+    };
+    rec.onerror = () => setIsListening(false);
+    rec.onend = () => setIsListening(false);
+    recognitionRef.current = rec;
+    rec.start();
+  };
+
+  const handleVoiceSearch = async (e, overrideQuery) => {
+    if (e) e.preventDefault();
+    const queryText = (overrideQuery ?? voiceInput).trim();
+    if (!queryText) return;
+
+    setSearchQuery(queryText);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/ai/voice-assistant`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: queryText, lang })
+      });
+      const data = await res.json();
+      const replyText =
+        data.reply ||
+        data.message ||
+        `Showing matching results for "${queryText}".`;
+      setAiReply(replyText);
+      speakText(replyText, lang);
+    } catch {
+      const fallback = `Showing matching results for "${queryText}".`;
+      setAiReply(fallback);
+    }
+  };
+
+  const handleCreateJob = async (e) => {
+    e.preventDefault();
+    if (!jobTitle.trim()) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/jobs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: jobTitle.trim(),
+          location: jobLocation.trim() || 'Kolkata',
+          wage: jobWage.trim() || '₹600/day',
+          description: jobDesc.trim(),
+          postedBy: user?.name || 'Employer',
+          phone: user?.phone || ''
+        })
+      });
+      if (res.ok) {
+        setJobTitle('');
+        setJobWage('');
+        setJobDesc('');
+        setShowJobForm(false);
+        fetchAllData();
+      }
+    } catch {}
+  };
+
+  const handleApplyJob = async (jobId) => {
+    if (!user) {
+      setShowAuth(true);
+      return;
+    }
+    try {
+      await fetch(`${API_BASE_URL}/api/jobs/${jobId}/apply`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          applicantName: user.name || 'Worker',
+          phone: user.phone || '',
+          skill: user.skill || ''
+        })
+      });
+      fetchAllData();
+    } catch {}
+  };
+
+  const handleDeleteJob = async (jobId) => {
+    try {
+      await fetch(`${API_BASE_URL}/api/jobs/${jobId}`, { method: 'DELETE' });
+      fetchAllData();
+    } catch {}
+  };
+
+  const handleCreateTool = async (e) => {
+    e.preventDefault();
+    if (!toolName.trim()) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/tools`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: toolName.trim(),
+          location: toolLocation.trim() || 'Kolkata',
+          rent: toolRent.trim() || '₹150/day',
+          ownerName: user?.name || 'Member',
+          phone: user?.phone || ''
+        })
+      });
+      if (res.ok) {
+        setToolName('');
+        setToolRent('');
+        setShowToolForm(false);
+        fetchAllData();
+      }
+    } catch {}
+  };
+
+  const handleTriggerSos = async () => {
+    setSosStatusMsg('');
+    const sendAlert = async (coords) => {
+      try {
+        await fetch(`${API_BASE_URL}/api/sos/trigger`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userName: user?.name || 'Guest User',
+            phone: user?.phone || '',
+            location: coords || jobLocation || 'Kolkata',
+            lang
+          })
+        });
+      } catch {}
+      setSosStatusMsg(t.sosSent);
+    };
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) =>
+          sendAlert(`${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`),
+        () => sendAlert(jobLocation || 'Kolkata')
+      );
+    } else {
+      sendAlert(jobLocation || 'Kolkata');
+    }
+  };
+
+  if (showAuth) {
+    return (
+      <AuthFlow
+        currentLang={lang}
+        onLangChange={handleLanguageChange}
+        onBack={() => setShowAuth(false)}
+        onComplete={handleAuthSuccess}
+        onAuthComplete={handleAuthSuccess}
+      />
+    );
+  }
+
+  const cities = Array.from(
+    new Set(jobs.map((j) => j.location).filter(Boolean))
+  );
+
+  const filteredJobs = jobs.filter((job) => {
+    const q = searchQuery.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      String(job.title || '').toLowerCase().includes(q) ||
+      String(job.location || '').toLowerCase().includes(q) ||
+      String(job.description || '').toLowerCase().includes(q);
+    const matchesCity = selectedCity === 'ALL' || job.location === selectedCity;
+    return matchesQuery && matchesCity;
+  });
+
+  return (
+    <div className="min-h-screen bg-amber-50/50 text-slate-900 pb-20">
+      <header className="sticky top-0 z-30 bg-[#7C1D1D] text-white shadow-md">
+        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img
+              src="/logo.png"
+              alt={t.appName}
+              className="w-10 h-10 rounded-xl bg-white p-0.5 object-contain shrink-0"
+            />
+            <div className="truncate">
+              <h1 className="font-extrabold text-base sm:text-lg leading-tight truncate">
+                {t.appName}
+              </h1>
+              <p className="text-[11px] text-amber-100 truncate hidden sm:block">
+                {t.tagline}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <InlineLanguagePicker
+              lang={lang}
+              onChange={handleLanguageChange}
+              variant="dark"
+            />
+
+            <button
+              type="button"
+              onClick={() => {
+                setSosStatusMsg('');
+                setShowSosModal(true);
+              }}
+              className="px-2.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer shadow-xs"
+            >
+              <ShieldAlert size={14} />
+              <span>{t.sosBtn}</span>
+            </button>
+
+            {user ? (
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-[#7C1D1D] text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer"
+              >
+                <LogOut size={13} />
+                <span className="hidden sm:inline">{t.logout}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowAuth(true)}
+                className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#4A0E0E] text-xs font-extrabold cursor-pointer"
+              >
+                {t.loginBtn}
+              </button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-5xl mx-auto px-4 pt-4 space-y-5">
+        <section className="bg-white rounded-2xl p-4 border border-amber-200 shadow-xs space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-extrabold text-[#7C1D1D] inline-flex items-center gap-1.5">
+              <Sparkles size={14} />
+              <span>{t.voiceAssistant}</span>
+            </span>
+            {isSpeaking && (
+              <button
+                type="button"
+                onClick={stopAudio}
+                className="text-xs font-bold text-red-600 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Square size={12} />
+                <span>{t.stopVoice}</span>
+              </button>
+            )}
+          </div>
+
+          <form onSubmit={handleVoiceSearch} className="flex flex-col sm:flex-row gap-2">
+            <div className="flex-1 flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50/40 px-3 py-2">
+              <input
+                type="text"
+                value={voiceInput}
+                onChange={(e) => setVoiceInput(e.target.value)}
+                placeholder={t.voicePlaceholder}
+                className="w-full bg-transparent text-sm focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={toggleVoiceListen}
+                className={`p-2 rounded-lg cursor-pointer ${
+                  isListening
+                    ? 'bg-red-600 text-white animate-pulse'
+                    : 'bg-amber-100 text-[#7C1D1D] hover:bg-amber-200'
+                }`}
+                title="Mic"
+              >
+                <Mic size={16} />
+              </button>
+            </div>
+            <button
+              type="submit"
+              className="px-4 py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold cursor-pointer"
+            >
+              {t.askBtn}
+            </button>
+          </form>
+
+          {aiReply && (
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs font-semibold text-slate-800 flex items-start justify-between gap-2">
+              <span>{aiReply}</span>
+              <button
+                type="button"
+                onClick={() => speakText(aiReply, lang)}
+                className="p-1.5 rounded-lg bg-white border border-amber-200 text-[#7C1D1D] shrink-0 cursor-pointer"
+              >
+                <Volume2 size={14} />
+              </button>
+            </div>
+          )}
+        </section>
+
+        {activeTab === 'jobs' && (
+          <section className="space-y-4">
+            <div className="flex flex-col sm:flex-row gap-2 justify-between">
+              <div className="flex-1 flex flex-col sm:flex-row gap-2">
+                <div className="flex-1 flex items-center gap-2 bg-white border border-amber-200 rounded-xl px-3 py-2">
+                  <Search size={16} className="text-slate-400" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={t.searchPlaceholder}
+                    className="w-full text-sm focus:outline-none"
+                  />
+                </div>
+                <select
+                  value={selectedCity}
+                  onChange={(e) => setSelectedCity(e.target.value)}
+                  className="bg-white border border-amber-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700"
+                >
+                  <option value="ALL">{t.allLocations}</option>
+                  {cities.map((city) => (
+                    <option key={city} value={city}>
+                      {city}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowJobForm((prev) => !prev)}
+                className="px-4 py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Plus size={15} />
+                <span>{t.postJobBtn}</span>
+              </button>
+            </div>
+
+            {showJobForm && (
+              <form
+                onSubmit={handleCreateJob}
+                className="bg-white rounded-2xl p-4 border border-amber-300 shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-3"
+              >
+                <input
+                  type="text"
+                  required
+                  placeholder="Job Title (e.g. Electrician)"
+                  value={jobTitle}
+                  onChange={(e) => setJobTitle(e.target.value)}
+                  className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                />
+                <input
+                  type="text"
+                  required
+                  placeholder="Location (e.g. Kolkata)"
+                  value={jobLocation}
+                  onChange={(e) => setJobLocation(e.target.value)}
+                  className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                />
+                <input
+                  type="text"
+                  placeholder="Wage (e.g. ₹700/day)"
+                  value={jobWage}
+                  onChange={(e) => setJobWage(e.target.value)}
+                  className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                />
+                <input
+                  type="text"
+                  placeholder="Short details"
+                  value={jobDesc}
+                  onChange={(e) => setJobDesc(e.target.value)}
+                  className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                />
+                <button
+                  type="submit"
+                  className="sm:col-span-2 py-2.5 rounded-xl bg-[#7C1D1D] text-white text-xs font-extrabold cursor-pointer"
+                >
+                  {t.postJobBtn}
+                </button>
+              </form>
+            )}
+
+            {filteredJobs.length === 0 ? (
+              <div className="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-amber-200">
+                {t.noJobs}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {filteredJobs.map((job, idx) => {
+                  const id = job._id || job.id || idx;
+                  const alreadyApplied =
+                    Array.isArray(job.applicants) &&
+                    user?.phone &&
+                    job.applicants.some((a) => a.phone === user.phone);
+
+                  return (
+                    <div
+                      key={id}
+                      className="bg-white rounded-2xl p-4 border border-amber-200 shadow-xs flex flex-col justify-between gap-3"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <h2 className="font-extrabold text-base text-[#7C1D1D]">
+                            {job.title}
+                          </h2>
+                          {job.wage && (
+                            <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold shrink-0">
+                              {job.wage}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-600 flex items-center gap-1">
+                          <MapPin size={13} className="text-[#7C1D1D]" />
+                          <span>{job.location || 'India'}</span>
+                        </p>
+                        {job.description && (
+                          <p className="text-xs text-slate-500 pt-1">{job.description}</p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-amber-100">
+                        <button
+                          type="button"
+                          onClick={() => handleApplyJob(job._id || job.id)}
+                          disabled={alreadyApplied}
+                          className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${
+                            alreadyApplied
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-[#7C1D1D] hover:bg-[#5C1212] text-white'
+                          }`}
+                        >
+                          {alreadyApplied ? t.appliedBadge : t.applyBtn}
+                        </button>
+
+                        {user?.phone && job.phone === user.phone && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteJob(job._id || job.id)}
+                            className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
+                            title="Delete"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
+        {activeTab === 'tools' && (
+          <section className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h2 className="font-extrabold text-base text-[#7C1D1D]">{t.tabTools}</h2>
+              <button
+                type="button"
+                onClick={() => setShowToolForm((prev) => !prev)}
+                className="px-4 py-2 rounded-xl bg-[#7C1D1D] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus size={14} />
+                <span>{t.addToolBtn}</span>
+              </button>
+            </div>
+
+            {showToolForm && (
+              <form
+                onSubmit={handleCreateTool}
+                className="bg-white rounded-2xl p-4 border border-amber-300 grid grid-cols-1 sm:grid-cols-3 gap-2"
+              >
+                <input
+                  type="text"
+                  required
+                  placeholder="Tool name (e.g. Drill Machine)"
+                  value={toolName}
+                  onChange={(e) => setToolName(e.target.value)}
+                  className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                />
+                <input
+                  type="text"
+                  required
+                  placeholder="Location"
+                  value={toolLocation}
+                  onChange={(e) => setToolLocation(e.target.value)}
+                  className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                />
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Rent (e.g. ₹150/day)"
+                    value={toolRent}
+                    onChange={(e) => setToolRent(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                  />
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded-xl bg-[#7C1D1D] text-white text-xs font-extrabold cursor-pointer"
+                  >
+                    Save
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {tools.length === 0 ? (
+              <div className="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-amber-200">
+                {t.noTools}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {tools.map((tool, idx) => (
+                  <div
+                    key={tool._id || tool.id || idx}
+                    className="bg-white rounded-2xl p-4 border border-amber-200 space-y-1"
+                  >
+                    <h3 className="font-extrabold text-sm text-[#7C1D1D]">{tool.name}</h3>
+                    <p className="text-xs text-slate-600">{tool.location}</p>
+                    {tool.rent && (
+                      <p className="text-xs font-bold text-emerald-700">{tool.rent}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {activeTab === 'reels' && (
+          <section className="space-y-3">
+            <h2 className="font-extrabold text-base text-[#7C1D1D]">{t.tabReels}</h2>
+            {reels.length === 0 ? (
+              <div className="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-amber-200">
+                {t.noReels}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                {reels.map((reel, idx) => (
+                  <div
+                    key={reel._id || reel.id || idx}
+                    className="bg-white rounded-2xl overflow-hidden border border-amber-200 shadow-xs"
+                  >
+                    {reel.videoUrl && (
+                      <video
+                        src={reel.videoUrl}
+                        controls
+                        className="w-full h-60 object-cover bg-black"
+                      />
+                    )}
+                    <div className="p-3">
+                      <p className="text-xs font-bold text-slate-800">
+                        {reel.caption || reel.title || 'Skill Reel'}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {activeTab === 'profile' && (
+          <section className="bg-white rounded-2xl p-5 border border-amber-200 space-y-4">
+            {user ? (
+              <div className="flex flex-col sm:flex-row items-center gap-4">
+                {user.selfie ? (
+                  <img
+                    src={user.selfie}
+                    alt={user.name || 'Profile'}
+                    className="w-24 h-24 rounded-full object-cover border-4 border-emerald-500"
+                  />
+                ) : (
+                  <div className="w-24 h-24 rounded-full bg-amber-100 text-[#7C1D1D] flex items-center justify-center">
+                    <Camera size={28} />
+                  </div>
+                )}
+                <div className="text-center sm:text-left space-y-1">
+                  <h2 className="text-lg font-extrabold text-[#7C1D1D]">
+                    {user.name || 'Verified Member'}
+                  </h2>
+                  <p className="text-xs font-semibold text-slate-600">
+                    +91 {user.phone} • {user.role || 'worker'}
+                  </p>
+                  {user.skill && (
+                    <p className="text-xs text-slate-700">Skill: {user.skill}</p>
+                  )}
+                  {user.location && (
+                    <p className="text-xs text-slate-500">{user.location}</p>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="text-center space-y-3 py-4">
+                <p className="text-sm text-slate-600">{t.loginBtn}</p>
+                <button
+                  type="button"
+                  onClick={() => setShowAuth(true)}
+                  className="px-5 py-2.5 rounded-xl bg-[#7C1D1D] text-white text-xs font-extrabold cursor-pointer"
+                >
+                  {t.loginBtn}
+                </button>
+              </div>
+            )}
+          </section>
+        )}
+      </main>
+
+      <nav className="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-amber-200 shadow-lg">
+        <div className="max-w-5xl mx-auto grid grid-cols-4">
+          {[
+            { id: 'jobs', label: t.tabJobs, Icon: Briefcase },
+            { id: 'tools', label: t.tabTools, Icon: Wrench },
+            { id: 'reels', label: t.tabReels, Icon: Film },
+            { id: 'profile', label: t.tabProfile, Icon: UserIcon }
+          ].map(({ id, label, Icon }) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveTab(id)}
+                className={`py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-extrabold cursor-pointer ${
+                  active ? 'text-[#7C1D1D] bg-amber-50' : 'text-slate-500'
+                }`}
+              >
+                <Icon size={18} />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {showSosModal && (
+        <div className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 border-2 border-red-200 text-center">
+            <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+              <PhoneCall size={24} />
+            </div>
+            <h3 className="text-lg font-extrabold text-red-700">{t.sosTitle}</h3>
+            <p className="text-xs text-slate-600">{t.sosDesc}</p>
+            {sosStatusMsg && (
+              <p className="text-xs font-extrabold text-emerald-700 flex items-center justify-center gap-1">
+                <CheckCircle2 size={15} />
+                <span>{sosStatusMsg}</span>
+              </p>
+            )}
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setShowSosModal(false)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={handleTriggerSos}
+                className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold cursor-pointer"
+              >
+                {t.sosConfirm}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
