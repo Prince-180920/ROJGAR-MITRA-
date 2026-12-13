@@ -34,7 +34,10 @@ import {
   Scissors,
   Drill,
   Clapperboard,
-  Video
+  Video,
+  Clock,
+  Star,
+  ClipboardCheck
 } from 'lucide-react';
 import AuthFlow from './components/AuthFlow.jsx';
 import { API_BASE_URL } from './api/api';
@@ -343,6 +346,7 @@ const UI_TEXT = {
     tabProfile: 'Profile',
     sosBtn: 'SOS',
     backBtn: 'Back',
+    returnBtn: 'Go Back',
     clearFilterBtn: 'Clear',
     activeJobsTitle: 'Jobs for You',
     allJobsFilter: 'All Jobs',
@@ -400,6 +404,36 @@ const UI_TEXT = {
     onlyOwnerReelDeleteErr: 'Mistake: Only the person who uploaded this reel can delete it.',
     deleteFailedErr: 'Could not delete from server. Please try again.',
     noJobs: 'No matching jobs found right now.',
+    detailVoiceBar: 'Listen on Voice (Details in Voice)',
+    verifiedBadge: 'Verified',
+    defaultEmployer: 'Local Verified Employer',
+    defaultToolOwner: 'Verified Tool Owner',
+    defaultShift: '8:00 AM – 6:00 PM',
+    defaultRating: '4.8 Rating',
+    reqTitle: 'Required Qualifications & Benefits:',
+    jobPerks: [
+      'Must be healthy, active, and hard-working',
+      'Aadhaar card or valid ID required',
+      'Workplace safety & meal/break support available',
+      'Timely daily or monthly payment assurance'
+    ],
+    toolPerks: [
+      'Checked & working condition before handover',
+      'Valid ID or contact verification required',
+      'Flexible daily or weekly rental terms',
+      'Direct owner pickup & support available'
+    ],
+    descHeading: 'Job Description & Responsibilities:',
+    toolDescHeading: 'Tool Details & Usage Notes:',
+    defaultJobDesc: 'Skilled local work with proper site guidance and timely wage settlement.',
+    defaultToolDesc: 'Reliable work equipment available for local jobs and daily projects.',
+    nearLocationLabel: 'Near your current area',
+    listenVoiceBtn: 'Listen on Voice',
+    applyConfirmBtn: 'Apply Now ✓',
+    bookToolBtn: 'Book Tool Now ✓',
+    callOwnerBtn: 'Call Owner',
+    applicantsNote: '10+ workers applied • Full-time work',
+    toolNote: 'Ready for pickup • Direct owner contact',
     toolsTitle: 'Working Tools & Equipment',
     toolsSub: 'Hammer, Saw, Drills, Safety Gear & Tools | হাতুড়ি, করাত, ড্রিল মেশিন ও কাজের সরঞ্জাম',
     quickToolTitle: 'Select a needed work tool quickly',
@@ -452,6 +486,7 @@ const UI_TEXT = {
     tabProfile: 'প্রোফাইল (Profile)',
     sosBtn: 'SOS',
     backBtn: 'পেছনে',
+    returnBtn: 'ফিরে যান',
     clearFilterBtn: 'মুছুন',
     activeJobsTitle: 'আপনার জন্য কাজ (Jobs for You)',
     allJobsFilter: 'সব কাজ (All Jobs)',
@@ -509,6 +544,36 @@ const UI_TEXT = {
     onlyOwnerReelDeleteErr: 'ভুল হয়েছে: যে ব্যক্তি এই রিলটি আপলোড করেছেন, শুধু তিনিই এটি ডিলিট করতে পারবেন।',
     deleteFailedErr: 'সার্ভার থেকে ডিলিট করা যায়নি। আবার চেষ্টা করুন।',
     noJobs: 'এই মুহূর্তে কোনো মানানসই কাজ পাওয়া যায়নি।',
+    detailVoiceBar: 'ভয়েসে শুনুন (Details in Voice)',
+    verifiedBadge: 'ভেরিফাইড',
+    defaultEmployer: 'স্থানীয় ভেরিফাইড নিয়োগকর্তা',
+    defaultToolOwner: 'ভেরিফাইড টুল মালিক',
+    defaultShift: 'সকাল ৮টা – সন্ধ্যা ৬টা',
+    defaultRating: '৪.৮ রেটিং',
+    reqTitle: 'প্রয়োজনীয় যোগ্যতা ও সুবিধা:',
+    jobPerks: [
+      'সুস্থ ও কর্মঠ হতে হবে',
+      'আধার কার্ড বা পরিচয়পত্র থাকতে হবে',
+      'কাজের জায়গায় সুরক্ষা ও খাবার/বিরতির সুবিধা রয়েছে',
+      'কাজ শেষে দৈনিক/মাসিক সঠিক মজুরির নিশ্চয়তা'
+    ],
+    toolPerks: [
+      'হস্তান্তরের আগে যন্ত্রপাতি সচল ও পরীক্ষা করা',
+      'পরিচয়পত্র বা মোবাইল নম্বর যাচাই আবশ্যক',
+      'দৈনিক বা সাপ্তাহিক সহজ ভাড়ার সুবিধা',
+      'মালিকের সাথে সরাসরি যোগাযোগ ও হস্তান্তরের সুবিধা'
+    ],
+    descHeading: 'কাজের বিবরণ ও দায়িত্ব (Job Description):',
+    toolDescHeading: 'টুলের বিবরণ ও ব্যবহারের নিয়ম:',
+    defaultJobDesc: 'স্থানীয় কাজের দক্ষতা, সঠিক দিকনির্দেশনা এবং সময়মতো পারিশ্রমিক প্রদান করা হবে।',
+    defaultToolDesc: 'কাজের জন্য নির্ভরযোগ্য যন্ত্রপাতি ও সরঞ্জাম সহজ শর্তে পাওয়া যাচ্ছে।',
+    nearLocationLabel: 'আপনার বর্তমান অবস্থান থেকে কাছেই',
+    listenVoiceBtn: 'ভয়েসে শুনুন',
+    applyConfirmBtn: 'এখনই আবেদন করুন ✓',
+    bookToolBtn: 'টুল বুক করুন ✓',
+    callOwnerBtn: 'মালিককে কল করুন',
+    applicantsNote: '১০+ জন আবেদন করেছেন • কাজের বিস্তারিত',
+    toolNote: 'সরাসরি যোগাযোগ করুন • সহজ ভাড়া',
     toolsTitle: 'কাজের প্রয়োজনীয় যন্ত্রপাতি ও টুলস (Working Tools & Equipment)',
     toolsSub: 'হাতুড়ি, করাত, ড্রিল মেশিন, সেফটি গিয়ার ও কাজের সরঞ্জাম | Hammer, Saw, Drills, Safety Gear & Tools',
     quickToolTitle: 'দ্রুত কাজের প্রয়োজনীয় টুল বেছে নিন',
@@ -561,6 +626,7 @@ const UI_TEXT = {
     tabProfile: 'प्रोफ़ाइल (Profile)',
     sosBtn: 'SOS',
     backBtn: 'पीछे',
+    returnBtn: 'वापस जाएं',
     clearFilterBtn: 'मिटाएं',
     activeJobsTitle: 'आपके लिए काम (Jobs for You)',
     allJobsFilter: 'सभी काम',
@@ -618,7 +684,36 @@ const UI_TEXT = {
     onlyOwnerReelDeleteErr: 'गलती हुई है: जिसने यह रील अपलोड की है, केवल वही इसे हटा सकता है।',
     deleteFailedErr: 'सर्वर से हटाया नहीं जा सका। कृपया फिर प्रयास करें।',
     noJobs: 'अभी कोई काम नहीं मिला।',
-    addToolBtn: 'औज़ार जोड़ें (Share Tool)',
+    detailVoiceBar: 'वॉइस में सुनें (Details in Voice)',
+    verifiedBadge: 'सत्यापित',
+    defaultEmployer: 'स्थानीय सत्यापित नियोक्ता',
+    defaultToolOwner: 'सत्यापित औज़ार मालिक',
+    defaultShift: 'सुबह 8 बजे – शाम 6 बजे',
+    defaultRating: '4.8 रेटिंग',
+    reqTitle: 'ज़रूरी योग्यता और सुविधाएं:',
+    jobPerks: [
+      'स्वस्थ और मेहनती होना आवश्यक है',
+      'आधार कार्ड या पहचान पत्र होना चाहिए',
+      'कार्यस्थल पर सुरक्षा और भोजन/ब्रेक की सुविधा',
+      'काम के बाद सही दैनिक/मासिक मज़दूरी का भरोसा'
+    ],
+    toolPerks: [
+      'सौंपने से पहले औज़ार की जांच व सही स्थिति',
+      'पहचान पत्र या मोबाइल नंबर सत्यापन आवश्यक',
+      'दैनिक या साप्ताहिक आसान किराया सुविधा',
+      'मालिक से सीधा संपर्क और आसानी से उपलब्धता'
+    ],
+    descHeading: 'काम का विवरण और ज़िम्मेदारी (Job Description):',
+    toolDescHeading: 'औज़ार का विवरण और उपयोग निर्देश:',
+    defaultJobDesc: 'सही मार्गदर्शन और समय पर भुगतान के साथ स्थानीय काम का अवसर।',
+    defaultToolDesc: 'कामकाज के लिए मजबूत और उपयोगी औज़ार उपलब्ध है।',
+    nearLocationLabel: 'आपके वर्तमान स्थान के पास',
+    listenVoiceBtn: 'वॉइस में सुनें',
+    applyConfirmBtn: 'अभी आवेदन करें ✓',
+    bookToolBtn: 'औज़ार बुक करें ✓',
+    callOwnerBtn: 'मालिक को कॉल करें',
+    applicantsNote: '10+ लोगों ने आवेदन किया • पूर्णकालिक काम',
+    toolNote: 'सीधे मालिक से संपर्क करें • आसान किराया',
     toolsTitle: 'काम के ज़रूरी औज़ार व उपकरण (Working Tools & Equipment)',
     toolsSub: 'हथौड़ा, आरी, ड्रिल मशीन, सेफ़्टी गियर व औज़ार | Hammer, Saw, Drills, Safety Gear & Tools',
     quickToolTitle: 'ज़रूरी काम का औज़ार जल्दी चुनें',
@@ -644,7 +739,7 @@ const UI_TEXT = {
     searchVideosBtn: 'वीडियो खोजें (Search Videos)',
     searchReelPlaceholder: 'वीडियो या काम का नाम खोजें...',
     addReelBtn: 'रील जोड़ें (Add Reel)',
-    reelVideoLabel: 'स्टোরেজ से सीधे वीडियो अपलोड करें (अनिवार्य)',
+    reelVideoLabel: 'स्टोरेज से सीधे वीडियो अपलोड करें (अनिवार्य)',
     reelVideoSub: 'अपने फ़ोन या कंप्यूटर के स्टोरेज से सीधे वीडियो फ़ाइल चुनें।',
     chooseVideoBtn: 'वीडियो फ़ाइल चुनें',
     changeVideoBtn: 'वीडियो बदलें',
@@ -732,10 +827,14 @@ export default function App() {
   const [tabHistory, setTabHistory] = useState([]);
   const [jobScopeFilter, setJobScopeFilter] = useState('ALL');
 
+  const [selectedJobDetail, setSelectedJobDetail] = useState(null);
+  const [selectedToolDetail, setSelectedToolDetail] = useState(null);
+
   const [jobs, setJobs] = useState([]);
   const [tools, setTools] = useState([]);
   const [reels, setReels] = useState([]);
   const [appliedJobIds, setAppliedJobIds] = useState([]);
+  const [bookedToolIds, setBookedToolIds] = useState([]);
   const [statusBanner, setStatusBanner] = useState('');
   const [errorBanner, setErrorBanner] = useState('');
 
@@ -796,6 +895,8 @@ export default function App() {
   const aiReply = formatSpeechCaption(aiSpeechMeta, lang, jobs);
 
   const navigateToTab = (nextTab) => {
+    setSelectedJobDetail(null);
+    setSelectedToolDetail(null);
     if (!nextTab || nextTab === activeTab) return;
     setTabHistory((prev) => [...prev, activeTab]);
     setActiveTab(nextTab);
@@ -868,7 +969,8 @@ export default function App() {
   };
 
   const openJobPostTab = () => {
-    navigateToTab('jobs');
+    setSelectedJobDetail(null);
+    setActiveTab('jobs');
     setJobFormError('');
     setShowJobForm((prev) => {
       const next = !prev;
@@ -985,6 +1087,17 @@ export default function App() {
           .then((blob) => playBlobUrl(blob))
           .catch(tryBrowserSpeech);
       });
+  };
+
+  const speakDetailInVoice = (summaryText, targetLang = lang) => {
+    const clean = String(summaryText || '').trim();
+    if (!clean) return;
+    stopAudio();
+    const sessionId = speechSessionRef.current;
+    setIsSpeaking(true);
+    speakSingleLine(clean, targetLang, sessionId, () => {
+      if (speechSessionRef.current === sessionId) setIsSpeaking(false);
+    });
   };
 
   const speakMetaMessage = (meta, targetLang = lang) => {
@@ -1310,6 +1423,8 @@ export default function App() {
     stopAudio();
     stopJobCamera();
     stopToolCamera();
+    setSelectedJobDetail(null);
+    setSelectedToolDetail(null);
     setUser(null);
     setShowAuth(true);
     try {
@@ -1344,6 +1459,16 @@ export default function App() {
     stopAudio();
     stopJobCamera();
     stopToolCamera();
+
+    if (selectedJobDetail) {
+      setSelectedJobDetail(null);
+      return;
+    }
+
+    if (selectedToolDetail) {
+      setSelectedToolDetail(null);
+      return;
+    }
 
     if (showJobForm) {
       setShowJobForm(false);
@@ -1780,8 +1905,15 @@ export default function App() {
     notify(t.postJobBtn + ' ✓');
   };
 
-  const handleApplyJob = async (jobId, fallbackKey) => {
+  const handleApplyJob = async (job, fallbackKey) => {
+    const jobObj = typeof job === 'object' && job !== null ? job : null;
+    const jobId = jobObj ? getItemIdentifier(jobObj) : String(job || '');
     const targetId = jobId || fallbackKey;
+
+    if (jobObj) {
+      setSelectedJobDetail(jobObj);
+    }
+
     if (targetId && !appliedJobIds.includes(String(targetId))) {
       setAppliedJobIds((prev) => [...prev, String(targetId)]);
     }
@@ -1816,6 +1948,9 @@ export default function App() {
       setJobs((prev) =>
         prev.filter((j, idx) => (getItemIdentifier(j) || `job-${idx}`) !== targetKey)
       );
+      if (selectedJobDetail && getItemIdentifier(selectedJobDetail) === '') {
+        setSelectedJobDetail(null);
+      }
       notify(t.deleteBtn + ' ✓');
       return;
     }
@@ -1845,6 +1980,9 @@ export default function App() {
       }
 
       setJobs((prev) => prev.filter((j) => getItemIdentifier(j) !== rawId));
+      if (selectedJobDetail && getItemIdentifier(selectedJobDetail) === rawId) {
+        setSelectedJobDetail(null);
+      }
       await fetchAllData();
       notify(t.deleteBtn + ' ✓');
     } catch {
@@ -1897,6 +2035,17 @@ export default function App() {
     notify(t.addToolBtn + ' ✓');
   };
 
+  const handleBookTool = (tool, idx) => {
+    if (tool && typeof tool === 'object') {
+      setSelectedToolDetail(tool);
+    }
+    const key = getItemIdentifier(tool) || `tool-${idx}`;
+    if (!bookedToolIds.includes(String(key))) {
+      setBookedToolIds((prev) => [...prev, String(key)]);
+    }
+    notify(t.bookToolBtn);
+  };
+
   const handleDeleteTool = async (tool, idx) => {
     if (!canUserDeleteTool(tool)) {
       pointOutMistake(t.onlyOwnerToolDeleteErr, lang);
@@ -1909,6 +2058,7 @@ export default function App() {
 
     if (!rawId) {
       setTools((prev) => prev.filter((_, i) => i !== idx));
+      setSelectedToolDetail(null);
       notify(t.deleteBtn + ' ✓');
       return;
     }
@@ -1938,6 +2088,9 @@ export default function App() {
       }
 
       setTools((prev) => prev.filter((item) => getItemIdentifier(item) !== rawId));
+      if (selectedToolDetail && getItemIdentifier(selectedToolDetail) === rawId) {
+        setSelectedToolDetail(null);
+      }
       await fetchAllData();
       notify(t.deleteBtn + ' ✓');
     } catch {
@@ -2164,26 +2317,26 @@ export default function App() {
             <button
               type="button"
               onClick={handleHeaderBack}
-              className="px-3 h-9 rounded-full bg-[#FFFDF7] hover:bg-amber-100 text-[#5C1212] font-black text-xs inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 shadow-xs border border-amber-300"
+              className="px-2.5 h-9 rounded-full bg-[#FFFDF7] hover:bg-amber-100 text-[#5C1212] font-black text-xs inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 shadow-xs border border-amber-300"
               title={t.backBtn}
             >
-              <ArrowLeft size={15} className="text-[#5C1212]" />
+              <ArrowLeft size={14} className="text-[#5C1212]" />
               <span>←</span>
             </button>
 
-            <BrandLogo size={46} />
+            <BrandLogo size={44} />
 
             <div className="min-w-0">
-              <h1 className="font-black text-base sm:text-2xl leading-tight tracking-tight truncate text-white">
+              <h1 className="font-black text-base sm:text-xl leading-tight tracking-tight truncate text-white">
                 {t.appName}
               </h1>
-              <p className="text-[11px] sm:text-xs text-amber-100/90 font-medium truncate">
+              <p className="text-[11px] text-amber-100/90 font-medium truncate">
                 {t.tagline}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <InlineLanguagePicker lang={lang} onChange={handleLanguageChange} />
 
             <button
@@ -2192,7 +2345,7 @@ export default function App() {
                 setSosStatusMsg('');
                 setShowSosModal(true);
               }}
-              className="px-3.5 py-1.5 rounded-full bg-gradient-to-b from-[#FF2A2A] to-[#C81111] hover:from-[#FF3D3D] hover:to-[#B50D0D] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer border border-red-300/40"
+              className="px-3 py-1.5 rounded-full bg-gradient-to-b from-[#FF2A2A] to-[#C81111] hover:from-[#FF3D3D] hover:to-[#B50D0D] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer border border-red-300/40"
               style={{ boxShadow: '0 0 14px rgba(239, 68, 68, 0.65)' }}
             >
               <span>{t.sosBtn}</span>
@@ -2205,7 +2358,7 @@ export default function App() {
                 className="px-2.5 h-9 rounded-full bg-[#FBF1D3] hover:bg-[#F3E2B3] text-[#5C1212] text-xs font-black inline-flex items-center justify-center gap-1 cursor-pointer shadow-xs border border-amber-300"
                 title={`${t.logout} (${displayUserName} • ${displayUserRole})`}
               >
-                <LogOut size={14} className="text-[#5C1212]" />
+                <LogOut size={13} className="text-[#5C1212]" />
                 <span className="hidden sm:inline">{t.logout}</span>
               </button>
             )}
@@ -2228,7 +2381,200 @@ export default function App() {
           </div>
         )}
 
-        {activeTab === 'jobs' && (
+        {activeTab === 'jobs' && selectedJobDetail && (
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  stopAudio();
+                  setSelectedJobDetail(null);
+                }}
+                className="px-3.5 py-2 rounded-xl bg-[#FFFDF7] hover:bg-amber-50 text-slate-900 border border-amber-300 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              >
+                <ArrowLeft size={14} />
+                <span>{t.returnBtn}</span>
+              </button>
+
+              <span className="px-3.5 py-2 rounded-xl bg-[#FDF8EA] border border-amber-300/80 text-xs font-extrabold text-slate-800 inline-flex items-center gap-1.5">
+                <Briefcase size={13} className="text-amber-700" />
+                <span>
+                  {t.tabJobs} / {tx(selectedJobDetail.title) || t.activeJobsTitle}
+                </span>
+              </span>
+
+              <button
+                type="button"
+                onClick={() =>
+                  speakDetailInVoice(
+                    `${tx(selectedJobDetail.title)}. ${
+                      tx(selectedJobDetail.location) ? `Area: ${tx(selectedJobDetail.location)}. ` : ''
+                    }${tx(selectedJobDetail.wage) ? `Wage: ${tx(selectedJobDetail.wage)}. ` : ''}${
+                      tx(selectedJobDetail.description) || t.defaultJobDesc
+                    }`,
+                    lang
+                  )
+                }
+                className="flex-1 min-w-[220px] py-2 px-4 rounded-xl bg-[#FDF8EA] hover:bg-amber-100/70 border border-amber-300/85 text-xs font-extrabold text-slate-900 flex items-center justify-between gap-2 cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-2 truncate">
+                  <Play size={13} className="fill-current text-amber-700 shrink-0" />
+                  <span className="truncate">{t.detailVoiceBar}</span>
+                </span>
+                <span className="flex items-center gap-0.5 text-amber-700 shrink-0">
+                  <span className="w-1 h-2 rounded-full bg-amber-600" />
+                  <span className="w-1 h-3.5 rounded-full bg-amber-700" />
+                  <span className="w-1 h-2.5 rounded-full bg-amber-600" />
+                  <span className="w-1 h-4 rounded-full bg-amber-700" />
+                </span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <div className="lg:col-span-8 bg-[#FFFDF8] rounded-3xl p-5 sm:p-6 border border-amber-300/80 shadow-xs space-y-5">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center shrink-0 overflow-hidden">
+                    {getLocalizedField(selectedJobDetail.photo || selectedJobDetail.imageUrl, 'en') ? (
+                      <img
+                        src={getLocalizedField(selectedJobDetail.photo || selectedJobDetail.imageUrl, 'en')}
+                        alt={tx(selectedJobDetail.title) || 'Job'}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <Briefcase size={22} className="text-[#7C1D1D]" />
+                    )}
+                  </div>
+
+                  <div>
+                    <p className="text-sm sm:text-base font-black text-slate-900">
+                      {tx(selectedJobDetail.postedBy) || t.defaultEmployer}
+                    </p>
+                    <p className="text-xs font-bold text-emerald-700 inline-flex items-center gap-1">
+                      <CheckCircle2 size={13} />
+                      <span>{t.verifiedBadge}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <h2 className="text-xl sm:text-2xl font-black text-slate-900">
+                  {tx(selectedJobDetail.title)}
+                </h2>
+
+                <div className="flex flex-wrap gap-2.5">
+                  {selectedJobDetail.wage && (
+                    <span className="px-3.5 py-2 rounded-xl bg-amber-100/80 border border-amber-300/80 text-xs sm:text-sm font-extrabold text-slate-900 inline-flex items-center gap-1.5">
+                      <Coins size={15} className="text-amber-600 shrink-0" />
+                      <span>{tx(selectedJobDetail.wage)}</span>
+                    </span>
+                  )}
+
+                  {selectedJobDetail.location && (
+                    <span className="px-3.5 py-2 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm font-extrabold text-slate-900 inline-flex items-center gap-1.5">
+                      <MapPin size={15} className="text-sky-600 shrink-0" />
+                      <span>{tx(selectedJobDetail.location)}</span>
+                    </span>
+                  )}
+
+                  <span className="px-3.5 py-2 rounded-xl bg-purple-50 border border-purple-200 text-xs sm:text-sm font-extrabold text-slate-900 inline-flex items-center gap-1.5">
+                    <Clock size={15} className="text-purple-600 shrink-0" />
+                    <span>{t.defaultShift}</span>
+                  </span>
+
+                  <span className="px-3.5 py-2 rounded-xl bg-yellow-50 border border-yellow-300 text-xs sm:text-sm font-extrabold text-slate-900 inline-flex items-center gap-1.5">
+                    <Star size={15} className="text-amber-500 fill-current shrink-0" />
+                    <span>{t.defaultRating}</span>
+                  </span>
+                </div>
+
+                <div className="space-y-2.5 pt-1">
+                  <h3 className="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
+                    <ClipboardCheck size={17} className="text-[#7C1D1D]" />
+                    <span>{t.reqTitle}</span>
+                  </h3>
+                  <div className="space-y-2">
+                    {t.jobPerks.map((perk, pIdx) => (
+                      <div
+                        key={pIdx}
+                        className="px-4 py-2.5 rounded-xl bg-[#FAF6EC]/80 border border-amber-200/80 text-xs sm:text-sm font-semibold text-slate-800 flex items-center gap-2.5"
+                      >
+                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+                        <span>{perk}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-1 border-t border-amber-200/70">
+                  <h3 className="text-sm sm:text-base font-black text-slate-900">
+                    {t.descHeading}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    {tx(selectedJobDetail.description) || t.defaultJobDesc}
+                  </p>
+                </div>
+              </div>
+
+              <div className="lg:col-span-4 bg-[#FFFDF8] rounded-3xl p-4 sm:p-5 border border-amber-300/80 shadow-xs space-y-4">
+                <div className="rounded-2xl overflow-hidden border border-amber-200 bg-gradient-to-br from-emerald-50 via-amber-50 to-sky-50">
+                  <div className="h-36 flex items-center justify-center relative">
+                    <div className="w-11 h-11 rounded-full bg-red-600 text-white flex items-center justify-center shadow-md border-2 border-white">
+                      <MapPin size={20} />
+                    </div>
+                  </div>
+                  <div className="bg-white p-3.5 border-t border-amber-200/70 space-y-0.5">
+                    <p className="text-xs sm:text-sm font-black text-slate-900">
+                      {tx(selectedJobDetail.location) || t.allLocations}
+                    </p>
+                    <p className="text-xs text-slate-600 font-medium">
+                      {t.nearLocationLabel}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    speakDetailInVoice(
+                      `${tx(selectedJobDetail.title)}. ${
+                        tx(selectedJobDetail.location) ? `Area: ${tx(selectedJobDetail.location)}. ` : ''
+                      }${tx(selectedJobDetail.wage) ? `Wage: ${tx(selectedJobDetail.wage)}. ` : ''}${
+                        tx(selectedJobDetail.description) || t.defaultJobDesc
+                      }`,
+                      lang
+                    )
+                  }
+                  className="w-full py-3 px-4 rounded-xl bg-[#FDF2D0] hover:bg-amber-200/70 text-slate-900 border border-amber-400/70 text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition"
+                >
+                  <Volume2 size={16} className="text-amber-800" />
+                  <span>{t.listenVoiceBtn}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleApplyJob(selectedJobDetail, 'detail-job')}
+                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-b from-[#16A34A] to-[#15803D] hover:from-[#15803D] hover:to-[#166534] text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer shadow-xs transition"
+                >
+                  <span>{t.applyConfirmBtn}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => notify(`${t.callOwnerBtn} • ${tx(selectedJobDetail.postedBy) || t.defaultEmployer}`)}
+                  className="w-full py-3 px-4 rounded-xl bg-white hover:bg-amber-50 text-amber-800 border-2 border-amber-500 text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition"
+                >
+                  <Phone size={15} />
+                  <span>{t.callOwnerBtn}</span>
+                </button>
+
+                <p className="text-[11px] text-center text-slate-500 font-semibold">
+                  {t.applicantsNote}
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {activeTab === 'jobs' && !selectedJobDetail && (
           <>
             <section className="bg-[#FDF8EA] rounded-3xl p-4 sm:p-6 border border-amber-300/80 shadow-xs space-y-4">
               <div className="flex flex-col sm:flex-row items-start gap-4">
@@ -2745,7 +3091,7 @@ export default function App() {
                         <div className="px-4 pb-4 pt-1 flex flex-col gap-2">
                           <button
                             type="button"
-                            onClick={() => handleApplyJob(jobId, fallbackKey)}
+                            onClick={() => handleApplyJob(job, fallbackKey)}
                             className={`w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition ${
                               alreadyApplied
                                 ? 'bg-emerald-700 text-white'
@@ -2776,7 +3122,210 @@ export default function App() {
           </>
         )}
 
-        {activeTab === 'tools' && (
+        {activeTab === 'tools' && selectedToolDetail && (
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  stopAudio();
+                  setSelectedToolDetail(null);
+                }}
+                className="px-3.5 py-2 rounded-xl bg-[#FFFDF7] hover:bg-amber-50 text-slate-900 border border-amber-300 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              >
+                <ArrowLeft size={14} />
+                <span>{t.returnBtn}</span>
+              </button>
+
+              <span className="px-3.5 py-2 rounded-xl bg-[#FDF8EA] border border-amber-300/80 text-xs font-extrabold text-slate-800 inline-flex items-center gap-1.5">
+                <Wrench size={13} className="text-amber-700" />
+                <span>
+                  {t.tabTools} / {tx(selectedToolDetail.name) || t.toolsTitle}
+                </span>
+              </span>
+
+              <button
+                type="button"
+                onClick={() =>
+                  speakDetailInVoice(
+                    `${tx(selectedToolDetail.name)}. ${
+                      tx(selectedToolDetail.location) ? `Area: ${tx(selectedToolDetail.location)}. ` : ''
+                    }${
+                      tx(selectedToolDetail.rent || selectedToolDetail.rate)
+                        ? `Rent: ${tx(selectedToolDetail.rent || selectedToolDetail.rate)}. `
+                        : ''
+                    }${t.defaultToolDesc}`,
+                    lang
+                  )
+                }
+                className="flex-1 min-w-[220px] py-2 px-4 rounded-xl bg-[#FDF8EA] hover:bg-amber-100/70 border border-amber-300/85 text-xs font-extrabold text-slate-900 flex items-center justify-between gap-2 cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-2 truncate">
+                  <Play size={13} className="fill-current text-amber-700 shrink-0" />
+                  <span className="truncate">{t.detailVoiceBar}</span>
+                </span>
+                <span className="flex items-center gap-0.5 text-amber-700 shrink-0">
+                  <span className="w-1 h-2 rounded-full bg-amber-600" />
+                  <span className="w-1 h-3.5 rounded-full bg-amber-700" />
+                  <span className="w-1 h-2.5 rounded-full bg-amber-600" />
+                  <span className="w-1 h-4 rounded-full bg-amber-700" />
+                </span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <div className="lg:col-span-8 bg-[#FFFDF8] rounded-3xl p-5 sm:p-6 border border-amber-300/80 shadow-xs space-y-5">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center shrink-0 overflow-hidden">
+                    {getLocalizedField(selectedToolDetail.photo || selectedToolDetail.imageUrl, 'en') ? (
+                      <img
+                        src={getLocalizedField(selectedToolDetail.photo || selectedToolDetail.imageUrl, 'en')}
+                        alt={tx(selectedToolDetail.name) || 'Tool'}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <Wrench size={22} className="text-[#7C1D1D]" />
+                    )}
+                  </div>
+
+                  <div>
+                    <p className="text-sm sm:text-base font-black text-slate-900">
+                      {tx(selectedToolDetail.ownerName || selectedToolDetail.owner) || t.defaultToolOwner}
+                    </p>
+                    <p className="text-xs font-bold text-emerald-700 inline-flex items-center gap-1">
+                      <CheckCircle2 size={13} />
+                      <span>{t.verifiedBadge}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <h2 className="text-xl sm:text-2xl font-black text-slate-900">
+                  {tx(selectedToolDetail.name)}
+                </h2>
+
+                <div className="flex flex-wrap gap-2.5">
+                  {(selectedToolDetail.rent || selectedToolDetail.rate) && (
+                    <span className="px-3.5 py-2 rounded-xl bg-amber-100/80 border border-amber-300/80 text-xs sm:text-sm font-extrabold text-slate-900 inline-flex items-center gap-1.5">
+                      <Coins size={15} className="text-amber-600 shrink-0" />
+                      <span>{tx(selectedToolDetail.rent || selectedToolDetail.rate)}</span>
+                    </span>
+                  )}
+
+                  {selectedToolDetail.location && (
+                    <span className="px-3.5 py-2 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm font-extrabold text-slate-900 inline-flex items-center gap-1.5">
+                      <MapPin size={15} className="text-sky-600 shrink-0" />
+                      <span>{tx(selectedToolDetail.location)}</span>
+                    </span>
+                  )}
+
+                  <span className="px-3.5 py-2 rounded-xl bg-purple-50 border border-purple-200 text-xs sm:text-sm font-extrabold text-slate-900 inline-flex items-center gap-1.5">
+                    <Clock size={15} className="text-purple-600 shrink-0" />
+                    <span>{t.defaultShift}</span>
+                  </span>
+
+                  <span className="px-3.5 py-2 rounded-xl bg-yellow-50 border border-yellow-300 text-xs sm:text-sm font-extrabold text-slate-900 inline-flex items-center gap-1.5">
+                    <Star size={15} className="text-amber-500 fill-current shrink-0" />
+                    <span>{t.defaultRating}</span>
+                  </span>
+                </div>
+
+                <div className="space-y-2.5 pt-1">
+                  <h3 className="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
+                    <ClipboardCheck size={17} className="text-[#7C1D1D]" />
+                    <span>{t.reqTitle}</span>
+                  </h3>
+                  <div className="space-y-2">
+                    {t.toolPerks.map((perk, pIdx) => (
+                      <div
+                        key={pIdx}
+                        className="px-4 py-2.5 rounded-xl bg-[#FAF6EC]/80 border border-amber-200/80 text-xs sm:text-sm font-semibold text-slate-800 flex items-center gap-2.5"
+                      >
+                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+                        <span>{perk}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-1 border-t border-amber-200/70">
+                  <h3 className="text-sm sm:text-base font-black text-slate-900">
+                    {t.toolDescHeading}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    {t.defaultToolDesc}
+                  </p>
+                </div>
+              </div>
+
+              <div className="lg:col-span-4 bg-[#FFFDF8] rounded-3xl p-4 sm:p-5 border border-amber-300/80 shadow-xs space-y-4">
+                <div className="rounded-2xl overflow-hidden border border-amber-200 bg-gradient-to-br from-emerald-50 via-amber-50 to-sky-50">
+                  <div className="h-36 flex items-center justify-center relative">
+                    <div className="w-11 h-11 rounded-full bg-red-600 text-white flex items-center justify-center shadow-md border-2 border-white">
+                      <MapPin size={20} />
+                    </div>
+                  </div>
+                  <div className="bg-white p-3.5 border-t border-amber-200/70 space-y-0.5">
+                    <p className="text-xs sm:text-sm font-black text-slate-900">
+                      {tx(selectedToolDetail.location) || t.allLocations}
+                    </p>
+                    <p className="text-xs text-slate-600 font-medium">
+                      {t.nearLocationLabel}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    speakDetailInVoice(
+                      `${tx(selectedToolDetail.name)}. ${
+                        tx(selectedToolDetail.location) ? `Area: ${tx(selectedToolDetail.location)}. ` : ''
+                      }${
+                        tx(selectedToolDetail.rent || selectedToolDetail.rate)
+                          ? `Rent: ${tx(selectedToolDetail.rent || selectedToolDetail.rate)}. `
+                          : ''
+                      }${t.defaultToolDesc}`,
+                      lang
+                    )
+                  }
+                  className="w-full py-3 px-4 rounded-xl bg-[#FDF2D0] hover:bg-amber-200/70 text-slate-900 border border-amber-400/70 text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition"
+                >
+                  <Volume2 size={16} className="text-amber-800" />
+                  <span>{t.listenVoiceBtn}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleBookTool(selectedToolDetail, 'detail-tool')}
+                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-b from-[#16A34A] to-[#15803D] hover:from-[#15803D] hover:to-[#166534] text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer shadow-xs transition"
+                >
+                  <span>{t.bookToolBtn}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    notify(
+                      `${t.callOwnerBtn} • ${
+                        tx(selectedToolDetail.ownerName || selectedToolDetail.owner) || t.defaultToolOwner
+                      }`
+                    )
+                  }
+                  className="w-full py-3 px-4 rounded-xl bg-white hover:bg-amber-50 text-amber-800 border-2 border-amber-500 text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition"
+                >
+                  <Phone size={15} />
+                  <span>{t.callOwnerBtn}</span>
+                </button>
+
+                <p className="text-[11px] text-center text-slate-500 font-semibold">
+                  {t.toolNote}
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {activeTab === 'tools' && !selectedToolDetail && (
           <section className="space-y-4">
             <div className="bg-[#FDF8EA] rounded-3xl p-4 sm:p-6 border border-amber-300/85 shadow-xs space-y-4">
               <div className="flex flex-col sm:flex-row items-start gap-4">
@@ -3137,7 +3686,10 @@ export default function App() {
                       key={getItemIdentifier(tool) || `tool-${idx}`}
                       className="bg-[#FFFDF8] rounded-2xl overflow-hidden border border-amber-200/90 shadow-xs flex flex-col justify-between"
                     >
-                      <div>
+                      <div
+                        onClick={() => setSelectedToolDetail(tool)}
+                        className="cursor-pointer"
+                      >
                         <div className="h-40 bg-gradient-to-br from-amber-100/90 via-amber-50 to-orange-100/70 flex items-center justify-center border-b border-amber-100 overflow-hidden">
                           {toolImgSrc ? (
                             <img
@@ -3169,18 +3721,27 @@ export default function App() {
                         </div>
                       </div>
 
-                      {canDeleteTool && (
-                        <div className="px-4 pb-4">
+                      <div className="px-4 pb-4 flex flex-col gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleBookTool(tool, idx)}
+                          className="w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-b from-[#16A34A] to-[#15803D] hover:from-[#15803D] hover:to-[#166534] inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                        >
+                          <Wrench size={14} />
+                          <span>{t.bookToolBtn}</span>
+                        </button>
+
+                        {canDeleteTool && (
                           <button
                             type="button"
                             onClick={() => handleDeleteTool(tool, idx)}
-                            className="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-white bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                            className="w-full py-2 px-3 rounded-xl text-xs font-extrabold text-white bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                           >
                             <Trash2 size={13} />
                             <span>{t.deleteBtn}</span>
                           </button>
-                        </div>
-                      )}
+                        )}
+                      </div>
                     </div>
                   );
                 })}
