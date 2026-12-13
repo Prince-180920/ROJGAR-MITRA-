@@ -644,13 +644,13 @@ const UI_TEXT = {
     searchVideosBtn: 'वीडियो खोजें (Search Videos)',
     searchReelPlaceholder: 'वीडियो या काम का नाम खोजें...',
     addReelBtn: 'रील जोड़ें (Add Reel)',
-    reelVideoLabel: 'स्टोरेज से सीधे वीडियो अपलोड करें (अनिवार्य)',
+    reelVideoLabel: 'स्टোরেজ से सीधे वीडियो अपलोड करें (अनिवार्य)',
     reelVideoSub: 'अपने फ़ोन या कंप्यूटर के स्टोरेज से सीधे वीडियो फ़ाइल चुनें।',
     chooseVideoBtn: 'वीडियो फ़ाइल चुनें',
     changeVideoBtn: 'वीडियो बदलें',
     reelCaptionPlaceholder: 'रील का शीर्षक या काम का कौशल',
     postReelBtn: 'रील अपलोड करें',
-    missingReelErr: 'गलती हुई है: रील अपলোড करने से पहले रील का शीर्षक लिखें।',
+    missingReelErr: 'गलती हुई है: रील अपलोड करने से पहले रील का शीर्षक लिखें।',
     reelVideoRequiredErr: 'गलती हुई है: स्टोरेज से सीधे एक वीडियो फ़ाइल चुनें!',
     noReels: 'अभी कोई रील अपलोड नहीं हुई है।',
     sosTitle: 'आपातकालीन SOS अलर्ट',
@@ -729,6 +729,7 @@ export default function App() {
   const [user, setUser] = useState(getInitialUser);
   const [showAuth, setShowAuth] = useState(() => !getInitialUser());
   const [activeTab, setActiveTab] = useState('jobs');
+  const [tabHistory, setTabHistory] = useState([]);
   const [jobScopeFilter, setJobScopeFilter] = useState('ALL');
 
   const [jobs, setJobs] = useState([]);
@@ -793,6 +794,12 @@ export default function App() {
   const t = UI_TEXT[lang] || UI_TEXT.en;
   const tx = (val) => getLocalizedField(val, lang);
   const aiReply = formatSpeechCaption(aiSpeechMeta, lang, jobs);
+
+  const navigateToTab = (nextTab) => {
+    if (!nextTab || nextTab === activeTab) return;
+    setTabHistory((prev) => [...prev, activeTab]);
+    setActiveTab(nextTab);
+  };
 
   const notify = (msg) => {
     setErrorBanner('');
@@ -861,7 +868,7 @@ export default function App() {
   };
 
   const openJobPostTab = () => {
-    setActiveTab('jobs');
+    navigateToTab('jobs');
     setJobFormError('');
     setShowJobForm((prev) => {
       const next = !prev;
@@ -1334,18 +1341,43 @@ export default function App() {
   };
 
   const handleHeaderBack = () => {
+    stopAudio();
     stopJobCamera();
     stopToolCamera();
-    clearJobSearchFilter();
-    clearToolSearchFilter();
-    clearReelSearchFilter();
-    setJobScopeFilter('ALL');
-    setShowJobForm(false);
-    setShowToolForm(false);
-    setShowReelForm(false);
-    setJobFormError('');
-    setActiveTab('jobs');
-    notify(t.backBtn + ' ✓');
+
+    if (showJobForm) {
+      setShowJobForm(false);
+      setJobFormError('');
+      return;
+    }
+
+    if (showToolForm) {
+      setShowToolForm(false);
+      return;
+    }
+
+    if (showReelForm) {
+      setShowReelForm(false);
+      return;
+    }
+
+    if (showSosModal) {
+      setShowSosModal(false);
+      return;
+    }
+
+    if (tabHistory.length > 0) {
+      const previousTab = tabHistory[tabHistory.length - 1];
+      setTabHistory((prev) => prev.slice(0, -1));
+      setActiveTab(previousTab);
+      return;
+    }
+
+    if (activeTab !== 'jobs') {
+      setActiveTab('jobs');
+    } else {
+      clearJobSearchFilter();
+    }
   };
 
   const handleTabVoiceSearch = (transcriptText) => {
@@ -2132,10 +2164,11 @@ export default function App() {
             <button
               type="button"
               onClick={handleHeaderBack}
-              className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white inline-flex items-center justify-center cursor-pointer shrink-0 transition"
+              className="px-3 h-9 rounded-full bg-[#FFFDF7] hover:bg-amber-100 text-[#5C1212] font-black text-xs inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 shadow-xs border border-amber-300"
               title={t.backBtn}
             >
-              <ArrowLeft size={18} />
+              <ArrowLeft size={15} className="text-[#5C1212]" />
+              <span>←</span>
             </button>
 
             <BrandLogo size={46} />
@@ -2169,10 +2202,11 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="p-2 rounded-full bg-[#FBF1D3] hover:bg-[#F3E2B3] text-[#5C1212] text-xs font-extrabold inline-flex items-center justify-center cursor-pointer shadow-xs"
+                className="px-2.5 h-9 rounded-full bg-[#FBF1D3] hover:bg-[#F3E2B3] text-[#5C1212] text-xs font-black inline-flex items-center justify-center gap-1 cursor-pointer shadow-xs border border-amber-300"
                 title={`${t.logout} (${displayUserName} • ${displayUserRole})`}
               >
-                <LogOut size={14} />
+                <LogOut size={14} className="text-[#5C1212]" />
+                <span className="hidden sm:inline">{t.logout}</span>
               </button>
             )}
           </div>
@@ -3555,7 +3589,7 @@ export default function App() {
               <button
                 key={id}
                 type="button"
-                onClick={() => setActiveTab(id)}
+                onClick={() => navigateToTab(id)}
                 className={`py-2.5 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-sm font-extrabold cursor-pointer transition ${
                   active
                     ? 'text-[#7C1D1D] bg-[#FFFDF8] border-t-2 border-[#7C1D1D]'
