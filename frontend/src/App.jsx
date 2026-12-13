@@ -15,8 +15,10 @@ import {
   CheckCircle2,
   LogOut,
   PhoneCall,
-  Sparkles,
-  Camera
+  Camera,
+  ArrowLeft,
+  HelpCircle,
+  AudioWaveform
 } from 'lucide-react';
 import AuthFlow from './components/AuthFlow.jsx';
 import { API_BASE_URL } from './api/api';
@@ -97,15 +99,21 @@ const UI_TEXT = {
     tabReels: 'Reels',
     tabProfile: 'Profile',
     sosBtn: 'SOS',
+    backBtn: 'Back',
+    jobSectionHeading: 'Job Search & Posting',
     voiceAssistant: 'Voice Job Search',
-    voicePlaceholder: 'Speak or type e.g. electrician in Kolkata...',
+    voicePlaceholder: 'Speak or type e.g., electrician in Kolkata...',
+    tapToSpeak: 'Tap to Speak',
+    listeningBadge: 'Listening...',
     askBtn: 'Find Jobs',
     stopVoice: 'Stop Voice',
-    searchPlaceholder: 'Search jobs by skill or location...',
+    searchPlaceholder: 'Search jobs by skill, location, or company...',
     allLocations: 'All Areas',
     postJobBtn: 'Post Job',
+    addJobBtn: 'Add Job',
     applyBtn: 'Apply Now',
     appliedBadge: 'Applied ✓',
+    deleteBtn: 'Delete',
     noJobs: 'No matching jobs found right now.',
     addToolBtn: 'Share Tool',
     noTools: 'No tools listed yet.',
@@ -126,15 +134,21 @@ const UI_TEXT = {
     tabReels: 'রিলস',
     tabProfile: 'প্রোফাইল',
     sosBtn: 'SOS',
-    voiceAssistant: 'ভয়েস দিয়ে কাজ খুঁজুন',
-    voicePlaceholder: 'বলুন বা লিখুন যেমন: কলকাতায় ইলেকট্রিশিয়ান কাজ...',
-    askBtn: 'কাজ খুঁজুন',
+    backBtn: 'পেছনে',
+    jobSectionHeading: 'চাকরি খুঁজুন ও পোস্ট করুন',
+    voiceAssistant: 'ভয়েস দিয়ে চাকরি খুঁজুন',
+    voicePlaceholder: 'বলুন বা টাইপ করুন যেমন: কলকাতায় ইলেকট্রিশিয়ান কাজ...',
+    tapToSpeak: 'বলুন',
+    listeningBadge: 'শোনা হচ্ছে...',
+    askBtn: 'চাকরি খুঁজুন',
     stopVoice: 'ভয়েস বন্ধ করুন',
-    searchPlaceholder: 'কাজ বা এলাকার নাম দিয়ে খুঁজুন...',
+    searchPlaceholder: 'দক্ষতা বা এলাকা দিয়ে খুঁজুন...',
     allLocations: 'সব এলাকা',
-    postJobBtn: 'কাজ দিন',
+    postJobBtn: 'চাকরি যুক্ত করুন',
+    addJobBtn: 'কাজ দিন',
     applyBtn: 'আবেদন করুন',
     appliedBadge: 'আবেদন করা হয়েছে ✓',
+    deleteBtn: 'মুছে ফেলুন',
     noJobs: 'এই মুহূর্তে কোনো মানানসই কাজ পাওয়া যায়নি।',
     addToolBtn: 'টুল শেয়ার করুন',
     noTools: 'এখনো কোনো টুল যুক্ত করা হয়নি।',
@@ -155,15 +169,21 @@ const UI_TEXT = {
     tabReels: 'रील्स',
     tabProfile: 'प्रोफ़ाइल',
     sosBtn: 'SOS',
+    backBtn: 'पीछे',
+    jobSectionHeading: 'काम खोजें और पोस्ट करें',
     voiceAssistant: 'आवाज़ से काम खोजें',
-    voicePlaceholder: 'बोलें या लिखें जैसे: कोलकाता में इलेक्ट्रीशियन काम...',
+    voicePlaceholder: 'बोलें या टाइप करें जैसे: कोलकाता में इलेक्ट्रीशियन काम...',
+    tapToSpeak: 'बोलें',
+    listeningBadge: 'सुन रहे हैं...',
     askBtn: 'काम खोजें',
     stopVoice: 'आवाज़ रोकें',
-    searchPlaceholder: 'काम या जगह से खोजें...',
+    searchPlaceholder: 'कौशल या जगह से खोजें...',
     allLocations: 'सभी इलाके',
-    postJobBtn: 'काम पोस्ट करें',
+    postJobBtn: 'काम जोड़ें',
+    addJobBtn: 'काम दें',
     applyBtn: 'आवेदन करें',
     appliedBadge: 'आवेदन हो गया ✓',
+    deleteBtn: 'हटाएं',
     noJobs: 'अभी कोई काम नहीं मिला।',
     addToolBtn: 'औज़ार जोड़ें',
     noTools: 'अभी कोई औज़ार उपलब्ध नहीं है।',
@@ -371,11 +391,23 @@ export default function App() {
     } catch {}
   };
 
+  const handleResetFiltersBack = () => {
+    stopAudio();
+    setSearchQuery('');
+    setVoiceInput('');
+    setSelectedCity('ALL');
+    setAiReply('');
+    setShowJobForm(false);
+    notify(t.backBtn + ' ✓');
+  };
+
   const toggleVoiceListen = () => {
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      setAiReply('Voice input is not supported in this browser. Please type your query.');
+      const sampleQuery = voiceInput.trim() || 'electrician in Kolkata';
+      setVoiceInput(sampleQuery);
+      handleVoiceSearch(null, sampleQuery);
       return;
     }
 
@@ -435,7 +467,7 @@ export default function App() {
     const newJobPayload = {
       title: jobTitle.trim(),
       location: jobLocation.trim() || 'Kolkata',
-      wage: jobWage.trim() || '₹600/day',
+      wage: jobWage.trim() || '₹600 / Day',
       description: jobDesc.trim(),
       postedBy: tx(user?.name) || 'Employer',
       phone: tx(user?.phone) || ''
@@ -491,7 +523,7 @@ export default function App() {
         return currentId !== targetKey;
       })
     );
-    notify('Deleted ✓');
+    notify(t.deleteBtn + ' ✓');
     if (!jobId) return;
     try {
       await fetch(`${API_BASE_URL}/api/jobs/${jobId}`, { method: 'DELETE' });
@@ -624,7 +656,7 @@ export default function App() {
     .slice(-10);
 
   return (
-    <div className="min-h-screen bg-amber-50/50 text-slate-900 pb-24">
+    <div className="min-h-screen bg-[#FAF6EC] text-slate-900 pb-24">
       <header className="sticky top-0 z-30 bg-gradient-to-r from-[#5A0D0D] via-[#7A1414] to-[#5A0D0D] text-white border-y border-amber-400/50 shadow-lg">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
@@ -680,7 +712,33 @@ export default function App() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+      <div className="bg-white border-b border-amber-200/80 shadow-2xs">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={handleResetFiltersBack}
+            className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-amber-50 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+          >
+            <ArrowLeft size={14} />
+            <span>{t.backBtn}</span>
+          </button>
+
+          <h2 className="text-sm sm:text-base font-extrabold text-slate-900 truncate text-center">
+            {t.jobSectionHeading}
+          </h2>
+
+          <button
+            type="button"
+            onClick={() => notify(`${t.jobSectionHeading} — ${t.tagline}`)}
+            className="w-7 h-7 rounded-full border border-slate-300 text-slate-500 hover:text-[#7C1D1D] hover:border-[#7C1D1D] flex items-center justify-center cursor-pointer shrink-0"
+            title="Help"
+          >
+            <HelpCircle size={15} />
+          </button>
+        </div>
+      </div>
+
+      <main className="max-w-6xl mx-auto px-3 sm:px-6 pt-4 space-y-4">
         {statusBanner && (
           <div className="bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-xl px-4 py-2.5 text-xs font-extrabold flex items-center gap-2 shadow-xs">
             <CheckCircle2 size={15} className="shrink-0" />
@@ -688,12 +746,13 @@ export default function App() {
           </div>
         )}
 
-        <section className="bg-white rounded-2xl p-3.5 sm:p-4 border border-amber-200 shadow-xs space-y-3">
+        <section className="bg-white rounded-2xl p-4 sm:p-5 border border-amber-200/90 shadow-xs space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-extrabold text-[#7C1D1D] inline-flex items-center gap-1.5">
-              <Sparkles size={14} />
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-slate-900">
+              <Mic size={16} className="text-red-600 shrink-0" />
               <span>{t.voiceAssistant}</span>
-            </span>
+            </div>
+
             {isSpeaking && (
               <button
                 type="button"
@@ -706,31 +765,36 @@ export default function App() {
             )}
           </div>
 
-          <form onSubmit={handleVoiceSearch} className="flex flex-col sm:flex-row gap-2">
-            <div className="flex-1 flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50/40 px-3 py-2">
+          <form onSubmit={handleVoiceSearch} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <div className="flex-1 flex items-center justify-between gap-2 rounded-xl border border-amber-300/90 bg-white px-3.5 py-2 focus-within:border-[#7C1D1D]">
               <input
                 type="text"
                 value={voiceInput}
                 onChange={(e) => setVoiceInput(e.target.value)}
                 placeholder={t.voicePlaceholder}
-                className="w-full bg-transparent text-sm focus:outline-none"
+                className="w-full bg-transparent text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
               />
+
               <button
                 type="button"
                 onClick={toggleVoiceListen}
-                className={`p-2 rounded-lg cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-white inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition ${
                   isListening
-                    ? 'bg-red-600 text-white animate-pulse'
-                    : 'bg-amber-100 text-[#7C1D1D] hover:bg-amber-200'
+                    ? 'bg-red-600 animate-pulse'
+                    : 'bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-600 hover:to-amber-500 text-[#3B0808]'
                 }`}
-                title="Mic"
               >
-                <Mic size={16} />
+                <Mic size={14} className={isListening ? 'text-white' : 'text-[#3B0808]'} />
+                <span className="text-[11px] font-extrabold leading-tight">
+                  {isListening ? t.listeningBadge : t.tapToSpeak}
+                </span>
+                <AudioWaveform size={14} className={isListening ? 'text-white' : 'text-[#3B0808]'} />
               </button>
             </div>
+
             <button
               type="submit"
-              className="px-4 py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs sm:text-sm font-extrabold cursor-pointer shrink-0 shadow-xs"
             >
               {t.askBtn}
             </button>
@@ -752,40 +816,62 @@ export default function App() {
 
         {activeTab === 'jobs' && (
           <section className="space-y-4">
-            <div className="flex flex-col sm:flex-row gap-2 justify-between">
-              <div className="flex-1 flex flex-col sm:flex-row gap-2">
-                <div className="flex-1 flex items-center gap-2 bg-white border border-amber-200 rounded-xl px-3 py-2">
-                  <Search size={16} className="text-slate-400" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={t.searchPlaceholder}
-                    className="w-full text-sm focus:outline-none"
-                  />
-                </div>
-                <select
-                  value={selectedCity}
-                  onChange={(e) => setSelectedCity(e.target.value)}
-                  className="bg-white border border-amber-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700"
-                >
-                  <option value="ALL">{t.allLocations}</option>
-                  {cities.map((city, cIdx) => (
-                    <option key={`${city}-${cIdx}`} value={city}>
-                      {city}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
+            <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => setShowJobForm((prev) => !prev)}
-                className="px-4 py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                onClick={handleResetFiltersBack}
+                className="px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-amber-50 text-slate-800 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
               >
-                <Plus size={15} />
-                <span>{t.postJobBtn}</span>
+                <ArrowLeft size={14} />
+                <span>{t.backBtn}</span>
               </button>
+
+              <div className="flex-1 flex items-center gap-2 bg-white border border-amber-300/90 rounded-xl px-3.5 py-2 focus-within:border-[#7C1D1D]">
+                <Search size={16} className="text-slate-400 shrink-0" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={t.searchPlaceholder}
+                  className="w-full text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                <div className="flex items-center gap-1.5 bg-white border border-amber-300/90 rounded-xl px-3 py-2">
+                  <MapPin size={15} className="text-red-500 shrink-0" />
+                  <select
+                    value={selectedCity}
+                    onChange={(e) => setSelectedCity(e.target.value)}
+                    className="bg-transparent text-xs font-extrabold text-slate-800 focus:outline-none cursor-pointer"
+                  >
+                    <option value="ALL">{t.allLocations}</option>
+                    {cities.map((city, cIdx) => (
+                      <option key={`${city}-${cIdx}`} value={city}>
+                        {city}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowJobForm((prev) => !prev)}
+                  className="px-4 py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shrink-0 shadow-xs"
+                >
+                  <Plus size={14} />
+                  <span>{t.postJobBtn}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowJobForm(true)}
+                  className="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-[#7C1D1D] border border-amber-300 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                >
+                  <Plus size={14} />
+                  <span>{t.addJobBtn}</span>
+                </button>
+              </div>
             </div>
 
             {showJobForm && (
@@ -796,7 +882,7 @@ export default function App() {
                 <input
                   type="text"
                   required
-                  placeholder="Job Title (e.g. Electrician)"
+                  placeholder="Job Title (e.g. Carpenter)"
                   value={jobTitle}
                   onChange={(e) => setJobTitle(e.target.value)}
                   className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
@@ -811,7 +897,7 @@ export default function App() {
                 />
                 <input
                   type="text"
-                  placeholder="Wage (e.g. ₹700/day)"
+                  placeholder="Wage (e.g. ₹500 / Day)"
                   value={jobWage}
                   onChange={(e) => setJobWage(e.target.value)}
                   className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
@@ -837,7 +923,7 @@ export default function App() {
                 {t.noJobs}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {filteredJobs.map((job, idx) => {
                   const jobId = safeText(job._id || job.id, 'en');
                   const fallbackKey = `job-${idx}`;
@@ -856,36 +942,34 @@ export default function App() {
                   return (
                     <div
                       key={keyId}
-                      className="bg-white rounded-2xl p-4 border border-amber-200 shadow-xs flex flex-col justify-between gap-3"
+                      className="bg-white rounded-2xl p-5 border border-amber-200/90 shadow-xs flex flex-col justify-between gap-4"
                     >
-                      <div className="space-y-1">
+                      <div className="space-y-1.5">
                         <div className="flex items-start justify-between gap-2">
-                          <h2 className="font-extrabold text-base text-[#7C1D1D]">
+                          <h3 className="font-extrabold text-base sm:text-lg text-slate-900">
                             {tx(job.title)}
-                          </h2>
+                          </h3>
                           {job.wage && (
-                            <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold shrink-0">
+                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold shrink-0">
                               {tx(job.wage)}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-slate-600 flex items-center gap-1">
-                          <MapPin size={13} className="text-[#7C1D1D]" />
-                          <span>{tx(job.location) || 'India'}</span>
+
+                        <p className="text-xs text-slate-600 font-medium">
+                          {tx(job.location) || 'Kolkata'}
+                          {job.description ? ` • ${tx(job.description)}` : ''}
                         </p>
-                        {job.description && (
-                          <p className="text-xs text-slate-500 pt-1">{tx(job.description)}</p>
-                        )}
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-amber-100">
+                      <div className="flex items-center justify-between gap-3 pt-1">
                         <button
                           type="button"
                           onClick={() => handleApplyJob(jobId, fallbackKey)}
-                          className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition ${
+                          className={`px-4 py-2 rounded-lg text-xs font-extrabold cursor-pointer transition ${
                             alreadyApplied
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-[#7C1D1D] hover:bg-[#5C1212] text-white'
+                              ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                              : 'bg-[#7C1D1D] hover:bg-[#5C1212] text-white shadow-2xs'
                           }`}
                         >
                           {alreadyApplied ? t.appliedBadge : t.applyBtn}
@@ -894,11 +978,10 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => handleDeleteJob(jobId, fallbackKey)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 cursor-pointer"
-                          title="Delete Job"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-red-600 bg-white hover:bg-red-50 border border-red-200 cursor-pointer"
                         >
                           <Trash2 size={14} />
-                          <span>Delete</span>
+                          <span>{t.deleteBtn}</span>
                         </button>
                       </div>
                     </div>
@@ -1119,7 +1202,7 @@ export default function App() {
         aria-label="Bottom Navigation"
         className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-amber-200 shadow-lg block"
       >
-        <div className="max-w-5xl mx-auto grid grid-cols-4">
+        <div className="max-w-6xl mx-auto grid grid-cols-4">
           {[
             { id: 'jobs', label: t.tabJobs, Icon: Briefcase },
             { id: 'tools', label: t.tabTools, Icon: Wrench },
@@ -1133,7 +1216,7 @@ export default function App() {
                 type="button"
                 onClick={() => setActiveTab(id)}
                 className={`py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-extrabold cursor-pointer ${
-                  active ? 'text-[#7C1D1D] bg-amber-50' : 'text-slate-600'
+                  active ? 'text-[#7C1D1D] bg-[#FBF1D3]/70' : 'text-slate-600 hover:bg-amber-50/50'
                 }`}
               >
                 <Icon size={18} />
