@@ -76,6 +76,17 @@ function normalizePhone10(val) {
   return String(val || '').replace(/\D/g, '').slice(-10);
 }
 
+function getJobIdentifier(job) {
+  if (!job || typeof job !== 'object') return '';
+  if (job._id !== undefined && job._id !== null && String(job._id).trim()) {
+    return String(job._id).trim();
+  }
+  if (job.id !== undefined && job.id !== null && String(job.id).trim()) {
+    return String(job.id).trim();
+  }
+  return '';
+}
+
 function translateDynamicJobText(rawVal, targetLang = 'en') {
   const base = safeText(rawVal, targetLang);
   if (!base) return '';
@@ -412,7 +423,7 @@ export default function App() {
   };
 
   const canUserDeleteJob = (job) => {
-    if (!user) return false;
+    if (!user || !job) return false;
     const currentPhone = normalizePhone10(safeText(user.phone, 'en'));
     const jobPhone = normalizePhone10(safeText(job.phone || job.postedByPhone, 'en'));
 
@@ -871,20 +882,20 @@ export default function App() {
     } catch {}
   };
 
- const handleDeleteJob = async (job, fallbackKey) => {
+  const handleDeleteJob = async (job, fallbackKey) => {
     if (!canUserDeleteJob(job)) {
       showError(t.onlyOwnerDeleteErr);
       return;
     }
 
-    const rawId = String(job?._id || job?.id || '').trim();
+    const rawId = getJobIdentifier(job);
     const targetKey = String(rawId || fallbackKey);
     const requesterPhone = normalizePhone10(safeText(user?.phone, 'en'));
     const requesterName = safeText(user?.name, 'en');
 
     if (!rawId) {
       setJobs((prev) =>
-        prev.filter((j, idx) => String(j?._id || j?.id || `job-${idx}`) !== targetKey)
+        prev.filter((j, idx) => (getJobIdentifier(j) || `job-${idx}`) !== targetKey)
       );
       notify(t.deleteBtn + ' ✓');
       return;
@@ -929,42 +940,7 @@ export default function App() {
         return;
       }
 
-      setJobs((prev) =>
-        prev.filter((j) => String(j?._id || j?.id || '').trim() !== rawId)
-      );
-      notify(t.deleteBtn + ' ✓');
-    } catch {
-      showError(t.deleteFailedErr);
-    }
-  };
-    try {
-      const params = new URLSearchParams();
-      if (requesterPhone) params.set('phone', requesterPhone);
-      if (requesterName) params.set('postedBy', requesterName);
-
-      const queryStr = params.toString() ? `?${params.toString()}` : '';
-      const res = await fetch(
-        `${API_BASE_URL}/api/jobs/${encodeURIComponent(jobId)}${queryStr}`,
-        {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            phone: requesterPhone,
-            postedBy: requesterName
-          })
-        }
-      );
-
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        showError(safeText(errData.error, lang) || t.deleteFailedErr);
-        return;
-      }
-
-      setJobs((prev) =>
-        prev.filter((j) => safeText(j._id || j.id, 'en') !== String(jobId))
-      );
-      await fetchAllData();
+      setJobs((prev) => prev.filter((j) => getJobIdentifier(j) !== rawId));
       notify(t.deleteBtn + ' ✓');
     } catch {
       showError(t.deleteFailedErr);
@@ -1494,7 +1470,7 @@ export default function App() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {filteredJobs.map((job, idx) => {
-                  const jobId = safeText(job._id || job.id, 'en');
+                  const jobId = getJobIdentifier(job);
                   const fallbackKey = `job-${idx}`;
                   const keyId = jobId || fallbackKey;
                   const jobImageSrc = safeText(job.photo || job.imageUrl, 'en');
