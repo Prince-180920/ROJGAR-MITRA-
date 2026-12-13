@@ -370,7 +370,7 @@ function getInitialUser() {
 export default function App() {
   const [lang, setLang] = useState(getInitialLang);
   const [user, setUser] = useState(getInitialUser);
-  const [showAuth, setShowAuth] = useState(true);
+  const [showAuth, setShowAuth] = useState(() => !getInitialUser());
   const [activeTab, setActiveTab] = useState('jobs');
 
   const [jobs, setJobs] = useState([]);
@@ -906,9 +906,17 @@ export default function App() {
 
     if (!jobId) return;
     try {
-      await fetch(`${API_BASE_URL}/api/jobs/${encodeURIComponent(jobId)}`, {
-        method: 'DELETE'
-      });
+      const delRes = await fetch(
+        `${API_BASE_URL}/api/jobs/${encodeURIComponent(jobId)}`,
+        { method: 'DELETE' }
+      );
+      if (!delRes.ok) {
+        await fetch(`${API_BASE_URL}/api/jobs/${encodeURIComponent(jobId)}/delete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: jobId })
+        }).catch(() => {});
+      }
     } catch {}
   };
 
