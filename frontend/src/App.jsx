@@ -32,7 +32,8 @@ import {
   Pause,
   Delete,
   Scissors,
-  Drill
+  Drill,
+  Clapperboard
 } from 'lucide-react';
 import AuthFlow from './components/AuthFlow.jsx';
 import { API_BASE_URL } from './api/api';
@@ -150,6 +151,59 @@ const QUICK_TOOL_CHIPS = [
       hi: 'सीढ़ी व मचान (Ladder & Scaffolding)'
     },
     Icon: Wrench
+  }
+];
+
+const QUICK_REEL_CHIPS = [
+  {
+    key: 'carpentry',
+    query: 'carpenter',
+    labels: {
+      en: 'Carpentry Videos',
+      bn: 'কাঠমিস্ত্রির কাজ (Carpentry Videos)',
+      hi: 'बढ़ई का काम (Carpentry Videos)'
+    },
+    Icon: Hammer
+  },
+  {
+    key: 'wiring',
+    query: 'wiring',
+    labels: {
+      en: 'Electrical Wiring',
+      bn: 'ইলেকট্রিক ওয়্যারিং (Electrical Wiring)',
+      hi: 'इलेक्ट्रिक वायरिंग (Electrical Wiring)'
+    },
+    Icon: Plug
+  },
+  {
+    key: 'masonry',
+    query: 'mason',
+    labels: {
+      en: 'Masonry & Construction',
+      bn: 'রাজমিস্ত্রির কাজ (Masonry & Construction)',
+      hi: 'राजमिस्त्री का काम (Masonry & Construction)'
+    },
+    Icon: HardHat
+  },
+  {
+    key: 'delivery',
+    query: 'delivery',
+    labels: {
+      en: 'Delivery Training',
+      bn: 'ডেলিভারি প্রশিক্ষণ (Delivery Training)',
+      hi: 'डिलीवरी प्रशिक्षण (Delivery Training)'
+    },
+    Icon: Truck
+  },
+  {
+    key: 'driving',
+    query: 'driver',
+    labels: {
+      en: 'Driving Videos',
+      bn: 'ড্রাইভিং ও ট্র্যাফিক (Driving Videos)',
+      hi: 'ड्राइविंग वीडियो (Driving Videos)'
+    },
+    Icon: Car
   }
 ];
 
@@ -352,8 +406,13 @@ const UI_TEXT = {
     missingToolErr: 'Mistake: Please enter a tool name before saving.',
     toolPhotoRequiredErr: 'Mistake: Please upload or capture a tool photo before sharing!',
     noTools: 'No tools listed yet.',
-    reelsTitle: 'Skill Video / Reels (ভিডিও / রিলস)',
-    reelsSub: 'Watch work reels or share your skill video with employers.',
+    reelsTitle: 'Work Tutorial Videos & Reels',
+    reelsSub: 'Watch Videos to Learn Work: Carpentry, Wiring, Masonry, Driving & Delivery',
+    quickReelTitle: 'Choose a work learning video',
+    reelVoiceDefault: 'Speak which work learning video you want to watch, such as carpentry, wiring, masonry, or driving.',
+    reelGuideSpeech: 'Speak which work learning video you want to watch, such as carpentry, wiring, masonry, or driving.',
+    searchVideosBtn: 'Search Videos',
+    searchReelPlaceholder: 'Search video or skill...',
     addReelBtn: 'Add Reel',
     reelCaptionPlaceholder: 'Reel Title / Skill (e.g. Woodwork Demo)',
     reelUrlPlaceholder: 'Video URL (optional)',
@@ -442,8 +501,13 @@ const UI_TEXT = {
     missingToolErr: 'ভুল হয়েছে: টুল সেভ করার আগে টুলের নাম লিখুন।',
     toolPhotoRequiredErr: 'ভুল হয়েছে: টুল শেয়ার করার আগে টুলের একটি ছবি আপলোড করুন বা তুলুন!',
     noTools: 'এখনো কোনো টুল যুক্ত করা হয়নি।',
-    reelsTitle: 'স্কিল ভিডিও / রিলস (Video / Reels)',
-    reelsSub: 'কাজের ভিডিও রিল দেখুন অথবা নিজের কাজের রিল শেয়ার করুন।',
+    reelsTitle: 'কাজ শেখার ভিডিও ও রিলস (Work Tutorial Videos & Reels)',
+    reelsSub: 'ভিডিও দেখে কাজ শিখুন: কাঠমিস্ত্রি, ওয়্যারিং, রাজমিস্ত্রি, ড্রাইভিং ও ডেলিভারি',
+    quickReelTitle: 'কাজ শেখার ভিডিও বেছে নিন',
+    reelVoiceDefault: 'আপনি কোন কাজ শেখার ভিডিও দেখতে চান মুখে বলুন, যেমন কাঠমিস্ত্রি, ওয়্যারিং, রাজমিস্ত্রি বা ড্রাইভিং।',
+    reelGuideSpeech: 'আপনি কোন কাজ শেখার ভিডিও দেখতে চান মুখে বলুন, যেমন কাঠমিস্ত্রি, ওয়্যারিং, রাজমিস্ত্রি বা ড্রাইভিং।',
+    searchVideosBtn: 'ভিডিও খুঁজুন (Search Videos)',
+    searchReelPlaceholder: 'ভিডিও বা কাজের নাম খুঁজুন...',
     addReelBtn: 'রিল যোগ করুন (Add Reel)',
     reelCaptionPlaceholder: 'রিলের শিরোনাম বা কাজের দক্ষতা',
     reelUrlPlaceholder: 'ভিডিও লিংক (ঐচ্ছিক)',
@@ -523,7 +587,6 @@ const UI_TEXT = {
     toolGuideSpeech: 'बोलें कि आपको कौन सा औज़ार चाहिए, जैसे हथौड़ा, आरी, ड्रिल, सेफ़्टी किट या सीढ़ी।',
     searchToolsBtn: 'औज़ार खोजें (Search Tools)',
     searchToolPlaceholder: 'औज़ार या इलाका खोजें...',
-    addToolBtn: 'औज़ार जोड़ें (Share Tool)',
     toolPhotoLabel: 'औज़ार की फ़ोटो (अनिवार्य)',
     toolPhotoSub: 'औज़ार साझा करने से पहले उसकी फ़ोटो अपलोड करें या लें।',
     toolNamePlaceholder: 'औज़ार का नाम (जैसे: हथौड़ा / ड्रिल मशीन)',
@@ -533,8 +596,13 @@ const UI_TEXT = {
     missingToolErr: 'गलती हुई है: औज़ार सेव करने से पहले उसका नाम लिखें।',
     toolPhotoRequiredErr: 'गलती हुई है: औज़ार साझा करने से पहले उसकी फ़ोटो अपलोड करें या लें!',
     noTools: 'अभी कोई औज़ार उपलब्ध नहीं है।',
-    reelsTitle: 'स्किल वीडियो / रील्स (Video / Reels)',
-    reelsSub: 'काम के वीडियो रील्स देखें या अपना वीडियो साझा करें।',
+    reelsTitle: 'काम सीखने के वीडियो व रील्स (Work Tutorial Videos & Reels)',
+    reelsSub: 'वीडियो से काम सीखें: बढ़ई, वायरिंग, राजमिस्त्री, ड्राइविंग व डिलीवरी',
+    quickReelTitle: 'काम सीखने का वीडियो चुनें',
+    reelVoiceDefault: 'आप कौन सा काम सीखने का वीडियो देखना चाहते हैं बोलें, जैसे बढ़ई, वायरिंग, राजमिस्त्री या ड्राइविंग।',
+    reelGuideSpeech: 'आप कौन सा काम सीखने का वीडियो देखना चाहते हैं बोलें, जैसे बढ़ई, वायरिंग, राजमिस्त्री या ड्राइविंग।',
+    searchVideosBtn: 'वीडियो खोजें (Search Videos)',
+    searchReelPlaceholder: 'वीडियो या काम का नाम खोजें...',
     addReelBtn: 'रील जोड़ें (Add Reel)',
     reelCaptionPlaceholder: 'रील का शीर्षक या काम का कौशल',
     reelUrlPlaceholder: 'वीडियो लिंक (वैकल्पिक)',
@@ -556,6 +624,9 @@ function formatSpeechCaption(meta, targetLang = 'en', jobs = []) {
   }
   if (meta.mode === 'tool_guide') {
     return activeCopy.toolGuideSpeech;
+  }
+  if (meta.mode === 'reel_guide') {
+    return activeCopy.reelGuideSpeech;
   }
   if (meta.mode === 'mistake') {
     return meta.message || '';
@@ -630,6 +701,10 @@ export default function App() {
   const [toolSearchQuery, setToolSearchQuery] = useState('');
   const [toolActiveFilter, setToolActiveFilter] = useState('');
   const [toolVoiceCaption, setToolVoiceCaption] = useState('');
+
+  const [reelSearchQuery, setReelSearchQuery] = useState('');
+  const [reelActiveFilter, setReelActiveFilter] = useState('');
+  const [reelVoiceCaption, setReelVoiceCaption] = useState('');
 
   const [voiceInput, setVoiceInput] = useState('');
   const [aiSpeechMeta, setAiSpeechMeta] = useState(null);
@@ -886,6 +961,17 @@ export default function App() {
     });
   };
 
+  const speakReelGuideMessage = (targetLang = lang) => {
+    const activeCopy = UI_TEXT[targetLang] || UI_TEXT.en;
+    stopAudio();
+    const sessionId = speechSessionRef.current;
+    setReelVoiceCaption(activeCopy.reelGuideSpeech);
+    setIsSpeaking(true);
+    speakSingleLine(activeCopy.reelGuideSpeech, targetLang, sessionId, () => {
+      if (speechSessionRef.current === sessionId) setIsSpeaking(false);
+    });
+  };
+
   const speakMatchedJobsOneByOne = (matchedJobs, queryText, targetLang = lang, autoStart = true) => {
     const activeCopy = UI_TEXT[targetLang] || UI_TEXT.en;
     stopAudio();
@@ -1083,11 +1169,19 @@ export default function App() {
     setToolVoiceCaption('');
   };
 
+  const clearReelSearchFilter = () => {
+    stopAudio();
+    setReelSearchQuery('');
+    setReelActiveFilter('');
+    setReelVoiceCaption('');
+  };
+
   const handleHeaderBack = () => {
     stopJobCamera();
     stopToolCamera();
     clearJobSearchFilter();
     clearToolSearchFilter();
+    clearReelSearchFilter();
     setJobScopeFilter('ALL');
     setShowJobForm(false);
     setShowToolForm(false);
@@ -1227,6 +1321,39 @@ export default function App() {
     setToolSearchQuery(localizedLabel);
     setToolActiveFilter(chip.query);
     setToolVoiceCaption(localizedLabel);
+
+    stopAudio();
+    const sessionId = speechSessionRef.current;
+    setIsSpeaking(true);
+    speakSingleLine(localizedLabel, lang, sessionId, () => {
+      if (speechSessionRef.current === sessionId) setIsSpeaking(false);
+    });
+  };
+
+  const handleReelSearch = (e, overrideQuery) => {
+    if (e) e.preventDefault();
+    const queryText = (overrideQuery ?? reelSearchQuery).trim();
+    if (!queryText) {
+      pointOutMistake(t.missingReelErr, lang);
+      return;
+    }
+    setReelSearchQuery(queryText);
+    setReelActiveFilter(queryText);
+    setReelVoiceCaption(queryText);
+
+    stopAudio();
+    const sessionId = speechSessionRef.current;
+    setIsSpeaking(true);
+    speakSingleLine(queryText, lang, sessionId, () => {
+      if (speechSessionRef.current === sessionId) setIsSpeaking(false);
+    });
+  };
+
+  const handleQuickReelChip = (chip) => {
+    const localizedLabel = chip.labels[lang] || chip.labels.en;
+    setReelSearchQuery(localizedLabel);
+    setReelActiveFilter(chip.query);
+    setReelVoiceCaption(localizedLabel);
 
     stopAudio();
     const sessionId = speechSessionRef.current;
@@ -1670,6 +1797,14 @@ export default function App() {
         return `${nameStr} ${locStr} ${rentStr}`.includes(activeToolTerm);
       })
     : tools;
+
+  const activeReelTerm = (reelActiveFilter || reelSearchQuery).trim().toLowerCase();
+  const filteredReels = activeReelTerm
+    ? reels.filter((reel) => {
+        const capStr = getLocalizedField(reel.caption || reel.title || reel.skill, lang).toLowerCase();
+        return capStr.includes(activeReelTerm);
+      })
+    : reels;
 
   const userPhoneClean = normalizePhone10(getLocalizedField(user?.phone, 'en'));
   const displayUserName = tx(user?.name) || t.guestName;
@@ -2704,15 +2839,185 @@ export default function App() {
 
         {activeTab === 'reels' && (
           <section className="space-y-4">
-            <div className="bg-[#FDF8EA] rounded-2xl p-4 sm:p-5 border border-amber-300/85 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-1">
-                <h2 className="font-black text-lg sm:text-xl text-slate-900 flex items-center gap-2">
-                  <Film size={19} className="text-[#7C1D1D] shrink-0" />
-                  <span>{t.reelsTitle}</span>
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600 font-medium">
-                  {t.reelsSub}
+            <div className="bg-[#FDF8EA] rounded-3xl p-4 sm:p-6 border border-amber-300/85 shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row items-start gap-4">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-amber-200/85 via-amber-100 to-orange-100 border border-amber-300 flex items-center justify-center shrink-0 shadow-2xs relative">
+                  <Clapperboard size={34} className="text-[#7C1D1D]" />
+                  <span className="w-7 h-7 rounded-full bg-white border border-amber-300 flex items-center justify-center absolute -bottom-1.5 -right-1.5 shadow-xs">
+                    <Film size={14} className="text-amber-700" />
+                  </span>
+                </div>
+
+                <div className="space-y-1.5 min-w-0 flex-1">
+                  <h2 className="text-base sm:text-xl font-black text-slate-900">
+                    {t.reelsTitle}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-700 font-medium">
+                    {t.reelsSub}
+                  </p>
+                  <div className="pt-0.5 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => speakReelGuideMessage(lang)}
+                      className="px-3.5 py-1.5 rounded-full bg-[#FBF2D8] hover:bg-amber-100 text-slate-900 border border-amber-300/90 text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-2xs"
+                    >
+                      <Volume2 size={14} className="text-[#7C1D1D]" />
+                      <span>{t.listenGuideBtn}</span>
+                      <span className="inline-flex items-center gap-1 text-slate-700">
+                        <Play size={11} className="fill-current" />
+                        <span>{t.playLabel}</span>
+                      </span>
+                    </button>
+
+                    {isSpeaking && (
+                      <button
+                        type="button"
+                        onClick={stopAudio}
+                        className="px-3 py-1.5 rounded-full bg-red-50 text-red-600 border border-red-200 text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Square size={11} />
+                        <span>{t.stopVoice}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <form
+                onSubmit={handleReelSearch}
+                className="grid grid-cols-1 md:grid-cols-12 gap-3"
+              >
+                <button
+                  type="button"
+                  onClick={toggleVoiceListen}
+                  className={`md:col-span-6 py-3.5 px-5 rounded-2xl text-sm sm:text-base font-black inline-flex items-center justify-center gap-2.5 cursor-pointer transition shadow-sm border ${
+                    isListening
+                      ? 'bg-red-600 text-white border-red-700 animate-pulse'
+                      : 'bg-gradient-to-r from-[#D98208] via-[#F2B729] to-[#F7C948] hover:from-[#C57405] hover:to-[#EBB82F] text-[#261404] border-amber-500/50'
+                  }`}
+                >
+                  <Mic size={18} />
+                  <span>{isListening ? t.listeningBadge : t.tapToSpeak}</span>
+                </button>
+
+                <button
+                  type="submit"
+                  className="md:col-span-6 py-3.5 px-5 rounded-2xl bg-[#FFFDF7] hover:bg-amber-50 text-slate-900 border border-amber-300 text-sm sm:text-base font-black inline-flex items-center justify-center gap-2.5 cursor-pointer shadow-2xs transition"
+                >
+                  <Search size={18} className="text-slate-800" />
+                  <span>{t.searchVideosBtn}</span>
+                </button>
+              </form>
+
+              <div className="space-y-2">
+                <p className="text-xs font-extrabold text-slate-700">
+                  {t.quickReelTitle}
                 </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {QUICK_REEL_CHIPS.map((chip) => {
+                    const { key, query, labels, Icon } = chip;
+                    const labelText = labels[lang] || labels.en;
+                    const isSelected =
+                      reelActiveFilter.trim().toLowerCase() === query.toLowerCase() ||
+                      reelSearchQuery.trim().toLowerCase() === labelText.toLowerCase();
+
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => handleQuickReelChip(chip)}
+                        className={`px-3.5 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer border transition ${
+                          isSelected
+                            ? 'bg-amber-400 text-[#3B0808] border-amber-500 shadow-2xs'
+                            : 'bg-[#FFFDF7] hover:bg-amber-100/80 text-slate-800 border-amber-300/80'
+                        }`}
+                      >
+                        <Icon size={14} className="text-[#7C1D1D] shrink-0" />
+                        <span>{labelText}</span>
+                      </button>
+                    );
+                  })}
+
+                  {(reelSearchQuery || reelActiveFilter) && (
+                    <button
+                      type="button"
+                      onClick={clearReelSearchFilter}
+                      className="px-3 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer border border-red-300 bg-red-50 hover:bg-red-100 text-red-700 transition"
+                      title={t.clearFilterBtn}
+                    >
+                      <Delete size={14} className="shrink-0" />
+                      <span>{t.clearFilterBtn}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-[#FDF8EA] border border-amber-300/85 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-2xs">
+              <p className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
+                {reelVoiceCaption || t.reelVoiceDefault}
+              </p>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="hidden sm:flex items-center gap-0.5 text-amber-700/80 px-1">
+                  <span className="w-1 h-2.5 rounded-full bg-amber-600/70" />
+                  <span className="w-1 h-4 rounded-full bg-amber-700" />
+                  <span className="w-1 h-2 rounded-full bg-amber-600/70" />
+                  <span className="w-1 h-5 rounded-full bg-amber-700" />
+                  <span className="w-1 h-3 rounded-full bg-amber-600/70" />
+                  <span className="w-1 h-4.5 rounded-full bg-amber-700" />
+                  <span className="w-1 h-2.5 rounded-full bg-amber-600/70" />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => speakReelGuideMessage(lang)}
+                  className="w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-slate-900 inline-flex items-center justify-center cursor-pointer"
+                  title="Play"
+                >
+                  <Play size={14} className="fill-current" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={stopAudio}
+                  className="w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-slate-900 inline-flex items-center justify-center cursor-pointer"
+                  title="Pause"
+                >
+                  <Pause size={14} className="fill-current" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div className="flex-1 flex items-center gap-2 bg-white border border-amber-300/90 rounded-xl px-4 py-2.5 focus-within:border-[#7C1D1D] shadow-2xs">
+                <Search size={17} className="text-slate-400 shrink-0" />
+                <input
+                  type="text"
+                  value={reelSearchQuery}
+                  onChange={(e) => {
+                    setReelSearchQuery(e.target.value);
+                    setReelActiveFilter('');
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleReelSearch(null, reelSearchQuery);
+                    }
+                  }}
+                  placeholder={t.searchReelPlaceholder}
+                  className="w-full text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                />
+                {(reelSearchQuery || reelActiveFilter) && (
+                  <button
+                    type="button"
+                    onClick={clearReelSearchFilter}
+                    className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-[#7C1D1D] inline-flex items-center gap-1 text-xs font-extrabold cursor-pointer shrink-0"
+                    title={t.clearFilterBtn}
+                  >
+                    <Delete size={15} />
+                  </button>
+                )}
               </div>
 
               <button
@@ -2764,13 +3069,13 @@ export default function App() {
               </form>
             )}
 
-            {reels.length === 0 ? (
+            {filteredReels.length === 0 ? (
               <div className="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-amber-200">
                 {t.noReels}
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                {reels.map((reel, idx) => (
+                {filteredReels.map((reel, idx) => (
                   <div
                     key={getLocalizedField(reel._id || reel.id, 'en') || `reel-${idx}`}
                     className="bg-[#FFFDF8] rounded-2xl overflow-hidden border border-amber-200 shadow-xs flex flex-col justify-between"
