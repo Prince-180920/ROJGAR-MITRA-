@@ -52,6 +52,142 @@ const LANG_OPTIONS = [
   { code: 'hi', label: 'हिं' }
 ];
 
+const LOCATION_COORDS = {
+  kolkata: [22.5726, 88.3639],
+  howrah: [22.5958, 88.2636],
+  'salt lake': [22.5867, 88.4172],
+  bidhannagar: [22.5804, 88.4195],
+  rajarhat: [22.6164, 88.4896],
+  newtown: [22.5937, 88.4847],
+  dum: [22.6289, 88.4211],
+  dumdum: [22.6289, 88.4211],
+  sealdah: [22.5698, 88.3698],
+  barrackpore: [22.7606, 88.3709],
+  murshidabad: [24.1758, 88.2802]
+};
+
+function resolveCoordsForLocation(rawLocation = '') {
+  const lower = String(rawLocation || '').trim().toLowerCase();
+  if (!lower) return [22.5726, 88.3639];
+  for (const [key, coords] of Object.entries(LOCATION_COORDS)) {
+    if (lower.includes(key)) {
+      return coords;
+    }
+  }
+  return [22.5726, 88.3639];
+}
+
+function ensureLeafletLoaded() {
+  return new Promise((resolve, reject) => {
+    if (window.L && typeof window.L.map === 'function') {
+      resolve(window.L);
+      return;
+    }
+
+    if (!document.querySelector('link[data-leaflet-css="true"]')) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      link.setAttribute('data-leaflet-css', 'true');
+      document.head.appendChild(link);
+    }
+
+    const existingScript = document.querySelector('script[data-leaflet-js="true"]');
+    if (existingScript) {
+      existingScript.addEventListener('load', () => resolve(window.L));
+      existingScript.addEventListener('error', reject);
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    script.async = true;
+    script.setAttribute('data-leaflet-js', 'true');
+    script.onload = () => {
+      if (window.L && typeof window.L.map === 'function') {
+        resolve(window.L);
+      } else {
+        reject(new Error('Leaflet failed to initialize'));
+      }
+    };
+    script.onerror = reject;
+    document.body.appendChild(script);
+  });
+}
+
+function DetailLocationMap({ locationText, titleText }) {
+  const mapContainerRef = useRef(null);
+  const mapInstanceRef = useRef(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const [lat, lng] = resolveCoordsForLocation(locationText);
+
+    ensureLeafletLoaded()
+      .then((L) => {
+        if (cancelled || !mapContainerRef.current || !L) return;
+
+        if (mapInstanceRef.current) {
+          try {
+            mapInstanceRef.current.remove();
+          } catch {}
+          mapInstanceRef.current = null;
+        }
+
+        const map = L.map(mapContainerRef.current, {
+          center: [lat, lng],
+          zoom: 13,
+          scrollWheelZoom: false
+        });
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+
+        const pin = L.circleMarker([lat, lng], {
+          radius: 9,
+          color: '#7C1D1D',
+          weight: 3,
+          fillColor: '#EF4444',
+          fillOpacity: 0.9
+        }).addTo(map);
+
+        if (titleText || locationText) {
+          pin.bindPopup(`<strong>${titleText || locationText}</strong><br/>${locationText || ''}`);
+        }
+
+        mapInstanceRef.current = map;
+
+        setTimeout(() => {
+          if (!cancelled && mapInstanceRef.current) {
+            try {
+              mapInstanceRef.current.invalidateSize();
+            } catch {}
+          }
+        }, 120);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+      if (mapInstanceRef.current) {
+        try {
+          mapInstanceRef.current.remove();
+        } catch {}
+        mapInstanceRef.current = null;
+      }
+    };
+  }, [locationText, titleText]);
+
+  return (
+    <div
+      ref={mapContainerRef}
+      style={{ height: '176px', width: '100%', zIndex: 1 }}
+      className="bg-amber-50/70"
+    />
+  );
+}
+
 const QUICK_SKILL_CHIPS = [
   {
     key: 'carpenter',
@@ -2515,12 +2651,11 @@ export default function App() {
               </div>
 
               <div className="lg:col-span-4 bg-[#FFFDF8] rounded-3xl p-4 sm:p-5 border border-amber-300/80 shadow-xs space-y-4">
-                <div className="rounded-2xl overflow-hidden border border-amber-200 bg-gradient-to-br from-emerald-50 via-amber-50 to-sky-50">
-                  <div className="h-36 flex items-center justify-center relative">
-                    <div className="w-11 h-11 rounded-full bg-red-600 text-white flex items-center justify-center shadow-md border-2 border-white">
-                      <MapPin size={20} />
-                    </div>
-                  </div>
+                <div className="rounded-2xl overflow-hidden border border-amber-200 bg-white">
+                  <DetailLocationMap
+                    locationText={tx(selectedJobDetail.location) || t.allLocations}
+                    titleText={tx(selectedJobDetail.title)}
+                  />
                   <div className="bg-white p-3.5 border-t border-amber-200/70 space-y-0.5">
                     <p className="text-xs sm:text-sm font-black text-slate-900">
                       {tx(selectedJobDetail.location) || t.allLocations}
@@ -2559,7 +2694,11 @@ export default function App() {
 
                 <button
                   type="button"
-                  onClick={() => notify(`${t.callOwnerBtn} • ${tx(selectedJobDetail.postedBy) || t.defaultEmployer}`)}
+                  onClick={() =>
+                    notify(
+                      `${t.callOwnerBtn} • ${tx(selectedJobDetail.postedBy) || t.defaultEmployer}`
+                    )
+                  }
                   className="w-full py-3 px-4 rounded-xl bg-white hover:bg-amber-50 text-amber-800 border-2 border-amber-500 text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition"
                 >
                   <Phone size={15} />
@@ -3258,12 +3397,11 @@ export default function App() {
               </div>
 
               <div className="lg:col-span-4 bg-[#FFFDF8] rounded-3xl p-4 sm:p-5 border border-amber-300/80 shadow-xs space-y-4">
-                <div className="rounded-2xl overflow-hidden border border-amber-200 bg-gradient-to-br from-emerald-50 via-amber-50 to-sky-50">
-                  <div className="h-36 flex items-center justify-center relative">
-                    <div className="w-11 h-11 rounded-full bg-red-600 text-white flex items-center justify-center shadow-md border-2 border-white">
-                      <MapPin size={20} />
-                    </div>
-                  </div>
+                <div className="rounded-2xl overflow-hidden border border-amber-200 bg-white">
+                  <DetailLocationMap
+                    locationText={tx(selectedToolDetail.location) || t.allLocations}
+                    titleText={tx(selectedToolDetail.name)}
+                  />
                   <div className="bg-white p-3.5 border-t border-amber-200/70 space-y-0.5">
                     <p className="text-xs sm:text-sm font-black text-slate-900">
                       {tx(selectedToolDetail.location) || t.allLocations}
