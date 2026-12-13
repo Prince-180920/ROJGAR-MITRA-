@@ -43,50 +43,37 @@ const LANG_OPTIONS = [
 ];
 
 const QUICK_SKILL_CHIPS = [
-  { key: 'carpenter', query: 'Carpenter', Icon: Hammer },
-  { key: 'electrician', query: 'Electrician', Icon: Plug },
-  { key: 'delivery', query: 'Delivery', Icon: Truck },
-  { key: 'laborer', query: 'Laborer', Icon: HardHat },
-  { key: 'driver', query: 'Driver', Icon: Car }
-];
-
-const JOB_TERM_TRANSLATIONS = {
-  carpenter: { en: 'Carpenter', bn: 'কাঠমিস্ত্রি', hi: 'बढ़ई' },
-  electrician: { en: 'Electrician', bn: 'ইলেকট্রিশিয়ান', hi: 'इलेक्ट्रीशियन' },
-  electric: { en: 'Electric', bn: 'ইলেকট্রিক', hi: 'इलेक्ट्रिक' },
-  delivery: { en: 'Delivery', bn: 'ডেলিভারি', hi: 'डिलीवरी' },
-  laborer: { en: 'Laborer', bn: 'লেবার / মজদুর', hi: 'मज़दूर' },
-  driver: { en: 'Driver', bn: 'ড্রাইভার', hi: 'ड्राइवर' },
-  plumber: { en: 'Plumber', bn: 'প্লাম্বার', hi: 'प्लंबर' },
-  mason: { en: 'Mason', bn: 'রাজমিস্ত্রি', hi: 'राजमिस्त्री' },
-  painter: { en: 'Painter', bn: 'রংমিস্ত্রি', hi: 'पेंटर' },
-  'delivery executive': { en: 'Delivery Executive', bn: 'ডেলিভারি এক্সিকিউটিভ', hi: 'डिलीवरी एक्ज़ीक्यूटिव' },
-  'delivery partner': { en: 'Delivery Partner', bn: 'ডেলিভারি পার্টনার', hi: 'डिलीवरी पार्टनर' },
-  helper: { en: 'Helper', bn: 'সহকারী', hi: 'हेल्पर' },
-  cook: { en: 'Cook', bn: 'রাঁধুনি', hi: 'रसोइया' },
-  welder: { en: 'Welder', bn: 'ওয়েল্ডার', hi: 'वेल्डर' },
-  mechanic: { en: 'Mechanic', bn: 'মেকানিক', hi: 'मैकेनिक' },
-  kolkata: { en: 'Kolkata', bn: 'কলকাতা', hi: 'कोलकाता' },
-  howrah: { en: 'Howrah', bn: 'হাওড়া', hi: 'हावड़ा' },
-  'salt lake': { en: 'Salt Lake', bn: 'সল্টলেক', hi: 'सॉल्ट लेक' },
-  bidhannagar: { en: 'Bidhannagar', bn: 'বিধাননগর', hi: 'बिधाननगर' },
-  'per day': { en: 'Per Day', bn: 'প্রতি দিন', hi: 'प्रति दिन' },
-  'a day': { en: 'a day', bn: 'প্রতি দিন', hi: 'प्रति दिन' },
-  day: { en: 'Day', bn: 'দিন', hi: 'दिन' },
-  'per month': { en: 'Per Month', bn: 'প্রতি মাস', hi: 'प्रति माह' },
-  month: { en: 'Month', bn: 'মাস', hi: 'माह' },
-  hour: { en: 'Hour', bn: 'ঘণ্টা', hi: 'घंटा' },
-  'palang bana hai': {
-    en: 'Palang bana hai (Bed making & wood work)',
-    bn: 'পালঙ্ক বানানো ও কাঠের কাজ',
-    hi: 'पलंग बनाने व लकड़ी का काम'
+  {
+    key: 'carpenter',
+    query: 'Carpenter',
+    labels: { en: 'Carpenter', bn: 'কাঠমিস্ত্রি', hi: 'बढ़ई' },
+    Icon: Hammer
   },
-  'house wiring': {
-    en: 'House wiring & repair',
-    bn: 'বাড়ির ওয়্যারিং ও মেরামতি',
-    hi: 'घर की वायरिंग व मरम्मत'
+  {
+    key: 'electrician',
+    query: 'Electrician',
+    labels: { en: 'Electrician', bn: 'ইলেকট্রিশিয়ান', hi: 'इलेक्ट्रीशियन' },
+    Icon: Plug
+  },
+  {
+    key: 'delivery',
+    query: 'Delivery',
+    labels: { en: 'Delivery', bn: 'ডেলিভারি', hi: 'डिलीवरी' },
+    Icon: Truck
+  },
+  {
+    key: 'laborer',
+    query: 'Laborer',
+    labels: { en: 'Laborer', bn: 'মজদুর', hi: 'मज़दूर' },
+    Icon: HardHat
+  },
+  {
+    key: 'driver',
+    query: 'Driver',
+    labels: { en: 'Driver', bn: 'ড্রাইভার', hi: 'ड्राइवर' },
+    Icon: Car
   }
-};
+];
 
 function normalizePhone10(val) {
   return String(val || '').replace(/\D/g, '').slice(-10);
@@ -103,32 +90,33 @@ function getJobIdentifier(job) {
   return '';
 }
 
-function translateDynamicJobText(rawVal, targetLang = 'en') {
-  const base = safeText(rawVal, targetLang);
-  if (!base) return '';
+function getLocalizedField(rawVal, targetLang = 'en') {
+  if (!rawVal) return '';
+  if (typeof rawVal === 'string') return rawVal.trim();
+  if (typeof rawVal === 'object') {
+    const langKey = ['en', 'bn', 'hi'].includes(targetLang) ? targetLang : 'en';
+    const picked = rawVal[langKey] || rawVal.en || rawVal.bn || rawVal.hi || '';
+    if (typeof picked === 'string') return picked.trim();
+  }
+  return safeText(rawVal, targetLang).trim();
+}
 
-  const langKey = ['en', 'bn', 'hi'].includes(targetLang) ? targetLang : 'en';
-  let result = base;
+function sanitizeForSpeech(text, targetLang = 'en') {
+  let spoken = String(text || '').trim();
+  if (!spoken) return '';
 
-  const sortedEntries = Object.entries(JOB_TERM_TRANSLATIONS).sort(
-    (a, b) => b[0].length - a[0].length
-  );
-
-  for (const [key, map] of sortedEntries) {
-    const localizedTerm = map[langKey];
-    if (!localizedTerm) continue;
-
-    const allVariants = [key, map.en, map.bn, map.hi].filter(Boolean);
-    for (const variant of allVariants) {
-      const escaped = String(variant).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const regex = new RegExp(escaped, 'gi');
-      if (regex.test(result)) {
-        result = result.replace(regex, localizedTerm);
-      }
-    }
+  if (targetLang === 'bn') {
+    spoken = spoken.replace(/₹/g, ' টাকা ');
+    spoken = spoken.replace(/\//g, ' প্রতি ');
+  } else if (targetLang === 'hi') {
+    spoken = spoken.replace(/₹/g, ' रुपये ');
+    spoken = spoken.replace(/\//g, ' प्रति ');
+  } else {
+    spoken = spoken.replace(/₹/g, ' rupees ');
+    spoken = spoken.replace(/\//g, ' per ');
   }
 
-  return result;
+  return spoken.replace(/\s+/g, ' ').trim().slice(0, 180);
 }
 
 function BrandLogo({ size = 48 }) {
@@ -212,7 +200,7 @@ const UI_TEXT = {
     speakingPrefix: 'AI Speaking',
     noMatchSpeech: (q) => `No matching jobs found for ${q}.`,
     formatJobSpeech: (idx, total, title, location, wage) =>
-      `Job ${idx} of ${total}: ${title}${location ? `, location ${location}` : ''}${wage ? `, wage ${wage}` : ''}.`,
+      `Job ${idx} of ${total}: ${title}${location ? `. Area: ${location}` : ''}${wage ? `. Wage: ${wage}` : ''}.`,
     searchPlaceholder: 'Speak or search job...',
     allLocations: 'Kolkata & Howrah',
     postJobBtn: 'Post Job',
@@ -259,7 +247,7 @@ const UI_TEXT = {
     voiceAssistant: 'মুখে বলুন (কথা বলে কাজ খুঁজুন)',
     voiceSub: 'এখানে টিপে মুখে বলুন: "কলকাতায় কাজ"',
     listenGuideBtn: 'শুনে বুঝুন',
-    guideSpeechText: 'ছুঁয়ে মুখে বলুন আপনি কী কাজ বা এলাকা খুঁজছেন, যেমন কলকাতায় কাজ, কাঠমিস্ত্রি বা ইলেকট্রিশিয়ান।',
+    guideSpeechText: 'ছুঁয়ে মুখে বলুন আপনি কী কাজ খুঁজছেন, যেমন কলকাতায় কাজ, কাঠমিস্ত্রি বা ইলেকট্রিশিয়ান।',
     tapToSpeak: 'ছুঁয়ে বলুন',
     listeningBadge: 'শোনা হচ্ছে...',
     askBtn: 'কাজ খুঁজুন',
@@ -267,7 +255,7 @@ const UI_TEXT = {
     speakingPrefix: 'AI বলছে',
     noMatchSpeech: (q) => `${q} এর জন্য কোনো কাজ পাওয়া যায়নি।`,
     formatJobSpeech: (idx, total, title, location, wage) =>
-      `${total}টির মধ্যে ${idx} নম্বর কাজ: ${title}${location ? `, এলাকা ${location}` : ''}${wage ? `, বেতন ${wage}` : ''}।`,
+      `${total}টির মধ্যে ${idx} নম্বর কাজ: ${title}${location ? `। জায়গা: ${location}` : ''}${wage ? `। পারিশ্রমিক: ${wage}` : ''}।`,
     searchPlaceholder: 'মুখে বলুন বা কাজ লিখুন...',
     allLocations: 'কলকাতা ও হাওড়া',
     postJobBtn: 'নতুন কাজ দিন',
@@ -322,7 +310,7 @@ const UI_TEXT = {
     speakingPrefix: 'AI बोल रहा है',
     noMatchSpeech: (q) => `${q} के लिए कोई काम नहीं मिला।`,
     formatJobSpeech: (idx, total, title, location, wage) =>
-      `${total} में से ${idx}वाँ काम: ${title}${location ? `, जगह ${location}` : ''}${wage ? `, वेतन ${wage}` : ''}।`,
+      `${total} में से ${idx}वाँ काम: ${title}${location ? `। जगह: ${location}` : ''}${wage ? `। वेतन: ${wage}` : ''}।`,
     searchPlaceholder: 'बोलें या काम लिखें...',
     allLocations: 'कोलकाता व हावड़ा',
     postJobBtn: 'नया काम दें',
@@ -424,7 +412,7 @@ export default function App() {
   const [sosStatusMsg, setSosStatusMsg] = useState('');
 
   const t = UI_TEXT[lang] || UI_TEXT.en;
-  const tx = (val) => translateDynamicJobText(val, lang);
+  const tx = (val) => getLocalizedField(val, lang);
 
   const notify = (msg) => {
     setErrorBanner('');
@@ -444,15 +432,15 @@ export default function App() {
 
   const canUserDeleteJob = (job) => {
     if (!user || !job) return false;
-    const currentPhone = normalizePhone10(safeText(user.phone, 'en'));
-    const jobPhone = normalizePhone10(safeText(job.phone || job.postedByPhone, 'en'));
+    const currentPhone = normalizePhone10(getLocalizedField(user.phone, 'en'));
+    const jobPhone = normalizePhone10(getLocalizedField(job.phone || job.postedByPhone, 'en'));
 
     if (currentPhone && jobPhone) {
       return currentPhone === jobPhone;
     }
 
-    const currentName = safeText(user.name, 'en').trim().toLowerCase();
-    const jobPosterName = safeText(job.postedBy, 'en').trim().toLowerCase();
+    const currentName = getLocalizedField(user.name, 'en').trim().toLowerCase();
+    const jobPosterName = getLocalizedField(job.postedBy, 'en').trim().toLowerCase();
     if (currentName && jobPosterName) {
       return currentName === jobPosterName;
     }
@@ -500,16 +488,11 @@ export default function App() {
   };
 
   const speakSingleLine = (line, targetLang, sessionId, onDone) => {
-    const clean = translateDynamicJobText(line, targetLang).slice(0, 180);
+    const clean = sanitizeForSpeech(line, targetLang);
     if (!clean || speechSessionRef.current !== sessionId) {
       onDone && onDone();
       return;
     }
-
-    const audio = new Audio(
-      `${API_BASE_URL}/api/tts?tl=${targetLang}&q=${encodeURIComponent(clean)}`
-    );
-    audioRef.current = audio;
 
     let finished = false;
     const completeOnce = () => {
@@ -520,22 +503,33 @@ export default function App() {
       }
     };
 
-    audio.onended = completeOnce;
-    audio.onerror = () => {
+    const tryBrowserSpeech = () => {
       if (speechSessionRef.current !== sessionId) return;
       try {
-        const utter = new SpeechSynthesisUtterance(clean);
-        utter.lang =
-          targetLang === 'bn' ? 'bn-IN' : targetLang === 'hi' ? 'hi-IN' : 'en-IN';
-        utter.onend = completeOnce;
-        utter.onerror = completeOnce;
-        window.speechSynthesis?.speak(utter);
-      } catch {
-        completeOnce();
-      }
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(clean);
+          utter.lang =
+            targetLang === 'bn' ? 'bn-IN' : targetLang === 'hi' ? 'hi-IN' : 'en-IN';
+          utter.rate = 0.95;
+          utter.onend = completeOnce;
+          utter.onerror = completeOnce;
+          window.speechSynthesis.speak(utter);
+          return;
+        }
+      } catch {}
+      completeOnce();
     };
 
-    audio.play().catch(completeOnce);
+    const audio = new Audio(
+      `${API_BASE_URL}/api/tts?tl=${targetLang}&q=${encodeURIComponent(clean)}`
+    );
+    audioRef.current = audio;
+
+    audio.onended = completeOnce;
+    audio.onerror = tryBrowserSpeech;
+
+    audio.play().catch(tryBrowserSpeech);
   };
 
   const speakGuideMessage = (targetLang = lang) => {
@@ -569,9 +563,9 @@ export default function App() {
     const firstLine = activeCopy.formatJobSpeech(
       1,
       matchingJobs.length,
-      translateDynamicJobText(firstJob.title, targetLang) || 'Job',
-      translateDynamicJobText(firstJob.location, targetLang) || '',
-      translateDynamicJobText(firstJob.wage, targetLang) || ''
+      getLocalizedField(firstJob.title, targetLang) || 'Job',
+      getLocalizedField(firstJob.location, targetLang) || '',
+      getLocalizedField(firstJob.wage, targetLang) || ''
     );
     setAiReply(`${activeCopy.speakingPrefix} (1/${matchingJobs.length}): ${firstLine}`);
 
@@ -586,9 +580,9 @@ export default function App() {
       }
 
       const job = matchingJobs[index];
-      const titleStr = translateDynamicJobText(job.title, targetLang) || 'Job';
-      const locStr = translateDynamicJobText(job.location, targetLang) || '';
-      const wageStr = translateDynamicJobText(job.wage, targetLang) || '';
+      const titleStr = getLocalizedField(job.title, targetLang) || 'Job';
+      const locStr = getLocalizedField(job.location, targetLang) || '';
+      const wageStr = getLocalizedField(job.wage, targetLang) || '';
       const line = activeCopy.formatJobSpeech(
         index + 1,
         matchingJobs.length,
@@ -629,17 +623,8 @@ export default function App() {
       } catch {}
     }
 
-    if (voiceInput || searchQuery) {
-      const localizedQuery = translateDynamicJobText(voiceInput || searchQuery, validLang);
-      if (localizedQuery) {
-        setSearchQuery(localizedQuery);
-        setVoiceInput(localizedQuery);
-      }
-    }
-
     if (aiReply && jobs.length > 0) {
-      const listToSpeak = filteredJobs.length > 0 ? filteredJobs : jobs;
-      speakJobsOneByOne(listToSpeak, voiceInput || searchQuery || 'jobs', validLang, true);
+      speakJobsOneByOne(jobs, voiceInput || searchQuery || 'jobs', validLang, true);
     }
   };
 
@@ -776,9 +761,9 @@ export default function App() {
 
     const qLower = queryText.toLowerCase();
     const matched = jobs.filter((job) => {
-      const titleStr = translateDynamicJobText(job.title, lang).toLowerCase();
-      const locStr = translateDynamicJobText(job.location, lang).toLowerCase();
-      const descStr = translateDynamicJobText(job.description, lang).toLowerCase();
+      const titleStr = getLocalizedField(job.title, lang).toLowerCase();
+      const locStr = getLocalizedField(job.location, lang).toLowerCase();
+      const descStr = getLocalizedField(job.description, lang).toLowerCase();
       const combined = `${titleStr} ${locStr} ${descStr}`;
       return qLower.split(/\s+/).some((word) => word && combined.includes(word));
     });
@@ -788,22 +773,24 @@ export default function App() {
     speakJobsOneByOne(listToShowAndSpeak, queryText, lang, true);
   };
 
-  const handleQuickSkillSearch = (skillKey, englishQuery) => {
-    const localizedSkill = translateDynamicJobText(skillKey, lang) || englishQuery;
+  const handleQuickSkillSearch = (chip) => {
+    const localizedSkill = chip.labels[lang] || chip.labels.en;
     setActiveTab('jobs');
     setSearchQuery(localizedSkill);
     setVoiceInput(localizedSkill);
 
     const matchTerms = [
-      skillKey.toLowerCase(),
-      englishQuery.toLowerCase(),
-      localizedSkill.toLowerCase()
+      chip.key.toLowerCase(),
+      chip.query.toLowerCase(),
+      chip.labels.en.toLowerCase(),
+      chip.labels.bn.toLowerCase(),
+      chip.labels.hi.toLowerCase()
     ];
 
     const matched = jobs.filter((job) => {
-      const titleStr = translateDynamicJobText(job.title, lang).toLowerCase();
-      const locStr = translateDynamicJobText(job.location, lang).toLowerCase();
-      const descStr = translateDynamicJobText(job.description, lang).toLowerCase();
+      const titleStr = getLocalizedField(job.title, lang).toLowerCase();
+      const locStr = getLocalizedField(job.location, lang).toLowerCase();
+      const descStr = getLocalizedField(job.description, lang).toLowerCase();
       const combined = `${titleStr} ${locStr} ${descStr}`;
       return matchTerms.some((term) => term && combined.includes(term));
     });
@@ -887,8 +874,8 @@ export default function App() {
     }
     setJobFormError('');
 
-    const posterName = safeText(user?.name, 'en') || 'Employer';
-    const posterPhone = normalizePhone10(safeText(user?.phone, 'en'));
+    const posterName = getLocalizedField(user?.name, 'en') || 'Employer';
+    const posterPhone = normalizePhone10(getLocalizedField(user?.phone, 'en'));
 
     const newJobPayload = {
       title: jobTitle.trim(),
@@ -938,9 +925,9 @@ export default function App() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          applicantName: safeText(user?.name, 'en') || 'Worker',
-          phone: normalizePhone10(safeText(user?.phone, 'en')),
-          skill: safeText(user?.skill, 'en') || ''
+          applicantName: getLocalizedField(user?.name, 'en') || 'Worker',
+          phone: normalizePhone10(getLocalizedField(user?.phone, 'en')),
+          skill: getLocalizedField(user?.skill, 'en') || ''
         })
       });
     } catch {}
@@ -954,8 +941,8 @@ export default function App() {
 
     const rawId = getJobIdentifier(job);
     const targetKey = String(rawId || fallbackKey);
-    const requesterPhone = normalizePhone10(safeText(user?.phone, 'en'));
-    const requesterName = safeText(user?.name, 'en');
+    const requesterPhone = normalizePhone10(getLocalizedField(user?.phone, 'en'));
+    const requesterName = getLocalizedField(user?.name, 'en');
 
     if (!rawId) {
       setJobs((prev) =>
@@ -1000,7 +987,7 @@ export default function App() {
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        showError(safeText(errData.error, lang) || t.deleteFailedErr);
+        showError(getLocalizedField(errData.error, lang) || t.deleteFailedErr);
         return;
       }
 
@@ -1018,8 +1005,8 @@ export default function App() {
       name: toolName.trim(),
       location: toolLocation.trim() || 'Kolkata',
       rent: toolRent.trim() || '₹150/day',
-      ownerName: safeText(user?.name, 'en') || 'Member',
-      phone: normalizePhone10(safeText(user?.phone, 'en'))
+      ownerName: getLocalizedField(user?.name, 'en') || 'Member',
+      phone: normalizePhone10(getLocalizedField(user?.phone, 'en'))
     };
     try {
       const res = await fetch(`${API_BASE_URL}/api/tools`, {
@@ -1047,7 +1034,7 @@ export default function App() {
     const payload = {
       caption: reelCaption.trim() || 'Skill Reel',
       videoUrl: reelUrl.trim(),
-      uploadedBy: safeText(user?.name, 'en') || 'Member'
+      uploadedBy: getLocalizedField(user?.name, 'en') || 'Member'
     };
     try {
       const res = await fetch(`${API_BASE_URL}/api/reels`, {
@@ -1077,8 +1064,8 @@ export default function App() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            userName: safeText(user?.name, 'en') || 'Guest User',
-            phone: normalizePhone10(safeText(user?.phone, 'en')),
+            userName: getLocalizedField(user?.name, 'en') || 'Guest User',
+            phone: normalizePhone10(getLocalizedField(user?.phone, 'en')),
             location: coords || jobLocation || 'Kolkata',
             lang
           })
@@ -1113,26 +1100,26 @@ export default function App() {
   const cities = Array.from(
     new Set(
       jobs
-        .map((j) => translateDynamicJobText(j.location, lang))
+        .map((j) => getLocalizedField(j.location, lang))
         .filter((loc) => Boolean(loc && loc.trim()))
     )
   );
 
   const filteredJobs = jobs.filter((job) => {
     const q = (voiceActiveFilter || searchQuery).trim().toLowerCase();
-    const titleStr = translateDynamicJobText(job.title, lang).toLowerCase();
-    const locStr = translateDynamicJobText(job.location, lang).toLowerCase();
-    const descStr = translateDynamicJobText(job.description, lang).toLowerCase();
+    const titleStr = getLocalizedField(job.title, lang).toLowerCase();
+    const locStr = getLocalizedField(job.location, lang).toLowerCase();
+    const descStr = getLocalizedField(job.description, lang).toLowerCase();
     const matchesQuery =
       !q || titleStr.includes(q) || locStr.includes(q) || descStr.includes(q);
-    const localizedCity = translateDynamicJobText(job.location, lang);
+    const localizedCity = getLocalizedField(job.location, lang);
     const matchesCity = selectedCity === 'ALL' || localizedCity === selectedCity;
     return matchesQuery && matchesCity;
   });
 
   const displayJobs = filteredJobs.length > 0 ? filteredJobs : jobs;
 
-  const userPhoneClean = normalizePhone10(safeText(user?.phone, 'en'));
+  const userPhoneClean = normalizePhone10(getLocalizedField(user?.phone, 'en'));
   const displayUserName = tx(user?.name) || t.guestName;
   const displayUserRole = tx(user?.role) || t.guestRole;
 
@@ -1176,7 +1163,7 @@ export default function App() {
             >
               {user?.selfie ? (
                 <img
-                  src={safeText(user.selfie, 'en')}
+                  src={getLocalizedField(user.selfie, 'en')}
                   alt={displayUserName}
                   className="w-9 h-9 rounded-full object-cover border-2 border-emerald-400 shrink-0"
                 />
@@ -1316,8 +1303,9 @@ export default function App() {
           </form>
 
           <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            {QUICK_SKILL_CHIPS.map(({ key, query, Icon }) => {
-              const labelText = translateDynamicJobText(key, lang) || query;
+            {QUICK_SKILL_CHIPS.map((chip) => {
+              const { key, query, labels, Icon } = chip;
+              const labelText = labels[lang] || labels.en;
               const isSelected =
                 searchQuery.trim().toLowerCase() === labelText.trim().toLowerCase() ||
                 searchQuery.trim().toLowerCase() === query.trim().toLowerCase();
@@ -1326,7 +1314,7 @@ export default function App() {
                 <button
                   key={key}
                   type="button"
-                  onClick={() => handleQuickSkillSearch(key, query)}
+                  onClick={() => handleQuickSkillSearch(chip)}
                   className={`px-3 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shrink-0 border transition ${
                     isSelected
                       ? 'bg-amber-400 text-[#3B0808] border-amber-500 shadow-2xs'
@@ -1606,7 +1594,7 @@ export default function App() {
                   const jobId = getJobIdentifier(job);
                   const fallbackKey = `job-${idx}`;
                   const keyId = jobId || fallbackKey;
-                  const jobImageSrc = safeText(job.photo || job.imageUrl, 'en');
+                  const jobImageSrc = getLocalizedField(job.photo || job.imageUrl, 'en');
                   const canDelete = canUserDeleteJob(job);
 
                   const alreadyApplied =
@@ -1614,7 +1602,7 @@ export default function App() {
                     (Array.isArray(job.applicants) &&
                       userPhoneClean &&
                       job.applicants.some(
-                        (a) => normalizePhone10(safeText(a.phone, 'en')) === userPhoneClean
+                        (a) => normalizePhone10(getLocalizedField(a.phone, 'en')) === userPhoneClean
                       ));
 
                   return (
@@ -1752,7 +1740,7 @@ export default function App() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {tools.map((tool, idx) => (
                   <div
-                    key={safeText(tool._id || tool.id, 'en') || `tool-${idx}`}
+                    key={getLocalizedField(tool._id || tool.id, 'en') || `tool-${idx}`}
                     className="bg-white rounded-2xl p-4 border border-amber-200 space-y-1 shadow-xs"
                   >
                     <h3 className="font-extrabold text-sm text-[#7C1D1D]">
@@ -1824,12 +1812,12 @@ export default function App() {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 {reels.map((reel, idx) => (
                   <div
-                    key={safeText(reel._id || reel.id, 'en') || `reel-${idx}`}
+                    key={getLocalizedField(reel._id || reel.id, 'en') || `reel-${idx}`}
                     className="bg-white rounded-2xl overflow-hidden border border-amber-200 shadow-xs flex flex-col"
                   >
                     {reel.videoUrl ? (
                       <video
-                        src={safeText(reel.videoUrl, 'en')}
+                        src={getLocalizedField(reel.videoUrl, 'en')}
                         controls
                         className="w-full aspect-[4/3] object-cover bg-black"
                       />
@@ -1858,7 +1846,7 @@ export default function App() {
                 <div className="flex flex-col sm:flex-row items-center gap-4">
                   {user.selfie ? (
                     <img
-                      src={safeText(user.selfie, 'en')}
+                      src={getLocalizedField(user.selfie, 'en')}
                       alt={tx(user.name) || 'Profile'}
                       className="w-24 h-24 rounded-full object-cover border-4 border-emerald-500 shrink-0"
                     />
