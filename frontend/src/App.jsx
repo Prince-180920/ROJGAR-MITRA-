@@ -29,7 +29,8 @@ import {
   HardHat,
   Car,
   Play,
-  Pause
+  Pause,
+  Delete
 } from 'lucide-react';
 import AuthFlow from './components/AuthFlow.jsx';
 import { API_BASE_URL } from './api/api';
@@ -233,6 +234,7 @@ const UI_TEXT = {
     tabProfile: 'Profile',
     sosBtn: 'SOS',
     backBtn: 'Back',
+    clearFilterBtn: 'Clear',
     activeJobsTitle: 'Jobs for You',
     allJobsFilter: 'All Jobs',
     myPostedFilter: 'My Posted',
@@ -303,6 +305,7 @@ const UI_TEXT = {
     tabProfile: 'প্রোফাইল (Profile)',
     sosBtn: 'SOS',
     backBtn: 'পেছনে',
+    clearFilterBtn: 'মুছুন',
     activeJobsTitle: 'আপনার জন্য কাজ (Jobs for You)',
     allJobsFilter: 'সব কাজ (All Jobs)',
     myPostedFilter: 'আমার দেওয়া (My Posted)',
@@ -373,6 +376,7 @@ const UI_TEXT = {
     tabProfile: 'प्रोफ़ाइल (Profile)',
     sosBtn: 'SOS',
     backBtn: 'पीछे',
+    clearFilterBtn: 'मिटाएं',
     activeJobsTitle: 'आपके लिए काम (Jobs for You)',
     allJobsFilter: 'सभी काम',
     myPostedFilter: 'मेरे द्वारा पोस्ट',
@@ -741,7 +745,7 @@ export default function App() {
     stopAudio();
     const sessionId = speechSessionRef.current;
 
-    if (!Array.isArray(matchedJobs) || matchedJobs.length === 0) {
+    if (!Array.isArray(matchedJobs) || matchingJobs.length === 0) {
       const suggestionMsg = activeCopy.noMatchSuggestion(queryText || 'jobs');
       setAiSpeechMeta({ mode: 'suggestion', message: suggestionMsg });
       if (!autoStart) return;
@@ -770,7 +774,7 @@ export default function App() {
         return;
       }
 
-      const job = matchedJobs[index];
+      const job = matchingJobs[index];
       const titleStr = getLocalizedField(job.title, targetLang) || 'Job';
       const locStr = getLocalizedField(job.location, targetLang) || '';
       const wageStr = getLocalizedField(job.wage, targetLang) || '';
@@ -925,15 +929,19 @@ export default function App() {
     } catch {}
   };
 
-  const handleHeaderBack = () => {
+  const clearJobSearchFilter = () => {
     stopAudio();
-    stopJobCamera();
     setSearchQuery('');
     setVoiceInput('');
     setVoiceActiveFilter('');
-    setJobScopeFilter('ALL');
     setSelectedCity('ALL');
     setAiSpeechMeta(null);
+  };
+
+  const handleHeaderBack = () => {
+    stopJobCamera();
+    clearJobSearchFilter();
+    setJobScopeFilter('ALL');
     setShowJobForm(false);
     setJobFormError('');
     setActiveTab('jobs');
@@ -1565,6 +1573,18 @@ export default function App() {
                   </button>
                 );
               })}
+
+              {(searchQuery || voiceActiveFilter) && (
+                <button
+                  type="button"
+                  onClick={clearJobSearchFilter}
+                  className="px-3 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer border border-red-300 bg-red-50 hover:bg-red-100 text-red-700 transition"
+                  title={t.clearFilterBtn}
+                >
+                  <Delete size={14} className="shrink-0" />
+                  <span>{t.clearFilterBtn}</span>
+                </button>
+              )}
             </div>
           </div>
         </section>
@@ -1623,7 +1643,7 @@ export default function App() {
         </div>
 
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
-          <div className="flex-1 flex items-center gap-2.5 bg-white border border-amber-300/90 rounded-xl px-4 py-2.5 focus-within:border-[#7C1D1D] shadow-2xs">
+          <div className="flex-1 flex items-center gap-2 bg-white border border-amber-300/90 rounded-xl px-4 py-2.5 focus-within:border-[#7C1D1D] shadow-2xs">
             <Search size={17} className="text-slate-400 shrink-0" />
             <input
               type="text"
@@ -1642,6 +1662,16 @@ export default function App() {
               placeholder={t.searchPlaceholder}
               className="w-full text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
             />
+            {(searchQuery || voiceActiveFilter) && (
+              <button
+                type="button"
+                onClick={clearJobSearchFilter}
+                className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-[#7C1D1D] inline-flex items-center gap-1 text-xs font-extrabold cursor-pointer shrink-0"
+                title={t.clearFilterBtn}
+              >
+                <Delete size={15} />
+              </button>
+            )}
           </div>
 
           <div className="flex items-center gap-2 bg-white border border-amber-300/90 rounded-xl px-4 py-2.5 shadow-2xs shrink-0">
@@ -1871,12 +1901,22 @@ export default function App() {
             </div>
 
             {displayJobs.length === 0 ? (
-              <div className="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-amber-200 space-y-2">
+              <div className="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-amber-200 space-y-3">
                 <p className="font-bold text-slate-700">{t.noJobs}</p>
                 {hasActiveSearch && (
-                  <p className="text-xs text-amber-800">
-                    {t.noMatchSuggestion(voiceActiveFilter || searchQuery)}
-                  </p>
+                  <>
+                    <p className="text-xs text-amber-800">
+                      {t.noMatchSuggestion(voiceActiveFilter || searchQuery)}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={clearJobSearchFilter}
+                      className="px-4 py-2 rounded-xl bg-[#7C1D1D] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Delete size={14} />
+                      <span>{t.clearFilterBtn}</span>
+                    </button>
+                  </>
                 )}
               </div>
             ) : (
