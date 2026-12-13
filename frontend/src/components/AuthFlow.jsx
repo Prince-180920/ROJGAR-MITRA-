@@ -474,6 +474,7 @@ export default function AuthFlow({
       lang: activeLang
     };
     localStorage.setItem('rojgar_mitra_user_v1', JSON.stringify(enrichedUser));
+    localStorage.setItem('rojgar_mitra_lang_v1', activeLang);
     if (onComplete) onComplete(enrichedUser);
     if (onAuthComplete) onAuthComplete(enrichedUser);
   };
