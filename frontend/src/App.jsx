@@ -359,6 +359,14 @@ const UI_TEXT = {
         : 'You asked for work. Suggestion: try carpenter, electrician, delivery, laborer, or driver in your area.',
     noMatchSuggestion: (q) =>
       `No job found for "${q}". Suggestion: try carpenter, electrician, delivery, laborer, or driver.`,
+    noToolMatchSuggestion: (q) =>
+      `No tool found for "${q}". Suggestion: try hammer, saw, drill, safety gear, or ladder.`,
+    noReelMatchSuggestion: (q) =>
+      `No video reel found for "${q}". Suggestion: try carpentry, wiring, masonry, delivery, or driving.`,
+    formatToolSpeech: (idx, total, name, location, rent) =>
+      `Tool ${idx} of ${total}: ${name}${location ? `, ${location}` : ''}${rent ? `, ${rent}` : ''}`,
+    formatReelSpeech: (idx, total, caption) =>
+      `Video ${idx} of ${total}: ${caption}`,
     tapToSpeak: 'Tap to Speak',
     listeningBadge: 'Listening...',
     askBtn: 'Find Jobs',
@@ -460,6 +468,14 @@ const UI_TEXT = {
         : 'আপনি কাজ চেয়েছেন। সাজেশন: আপনি কাঠমিস্ত্রি, ইলেকট্রিশিয়ান, ডেলিভারি, মজদুর বা ড্রাইভার কাজের জন্য খুঁজতে পারেন।',
     noMatchSuggestion: (q) =>
       `"${q}" এর জন্য কোনো কাজ পাওয়া যায়নি। সাজেশন: কাঠমিস্ত্রি, ইলেকট্রিশিয়ান, ডেলিভারি, মজদুর বা ড্রাইভার লিখে বা বলে খুঁজুন।`,
+    noToolMatchSuggestion: (q) =>
+      `"${q}" এর জন্য কোনো টুল পাওয়া যায়নি। সাজেশন: হাতুড়ি, করাত, ড্রিল, সেফটি কিট বা মই বলে বা লিখে খুঁজুন।`,
+    noReelMatchSuggestion: (q) =>
+      `"${q}" এর জন্য কোনো ভিডিও রিল পাওয়া যায়নি। সাজেশন: কাঠমিস্ত্রি, ওয়্যারিং, রাজমিস্ত্রি, ডেলিভারি বা ড্রাইভিং বলে খুঁজুন।`,
+    formatToolSpeech: (idx, total, name, location, rent) =>
+      `${total}টির মধ্যে ${idx} নম্বর টুল: ${name}${location ? `, ${location}` : ''}${rent ? `, ${rent}` : ''}`,
+    formatReelSpeech: (idx, total, caption) =>
+      `${total}টির মধ্যে ${idx} নম্বর ভিডিও: ${caption}`,
     tapToSpeak: 'ছুঁয়ে বলুন (Tap to Speak)',
     listeningBadge: 'শোনা হচ্ছে...',
     askBtn: 'কাজ খুঁজুন (Find Jobs)',
@@ -561,6 +577,14 @@ const UI_TEXT = {
         : 'आपने काम माँगा है। सुझाव: बढ़ई, इलेक्ट्रीशियन, डिलीवरी, मज़दूर या ड्राइवर के काम खोजें।',
     noMatchSuggestion: (q) =>
       `"${q}" के लिए कोई काम नहीं मिला। सुझाव: बढ़ई, इलेक्ट्रीशियन, डिलीवरी, मज़दूर या ड्राइवर बोलकर या लिखकर खोजें।`,
+    noToolMatchSuggestion: (q) =>
+      `"${q}" के लिए कोई औज़ार नहीं मिला। सुझाव: हथौड़ा, आरी, ड्रिल, सेफ़्टी किट या सीढ़ी बोलकर या लिखकर खोजें।`,
+    noReelMatchSuggestion: (q) =>
+      `"${q}" के लिए कोई वीडियो रील नहीं मिला। सुझाव: बढ़ई, वायरिंग, राजमिस्त्री, डिलीवरी या ड्राइविंग बोलकर खोजें।`,
+    formatToolSpeech: (idx, total, name, location, rent) =>
+      `${total} में से ${idx}वाँ औज़ार: ${name}${location ? `, ${location}` : ''}${rent ? `, ${rent}` : ''}`,
+    formatReelSpeech: (idx, total, caption) =>
+      `${total} में से ${idx}वाँ वीडियो: ${caption}`,
     tapToSpeak: 'टैप कर बोलें (Tap to Speak)',
     listeningBadge: 'सुन रहे हैं...',
     askBtn: 'काम खोजें (Find Jobs)',
@@ -626,7 +650,7 @@ const UI_TEXT = {
     changeVideoBtn: 'वीडियो बदलें',
     reelCaptionPlaceholder: 'रील का शीर्षक या काम का कौशल',
     postReelBtn: 'रील अपलोड करें',
-    missingReelErr: 'गलती हुई है: रील अपलोड करने से पहले रील का शीर्षक लिखें।',
+    missingReelErr: 'गलती हुई है: रील अपলোড करने से पहले रील का शीर्षक लिखें।',
     reelVideoRequiredErr: 'गलती हुई है: स्टोरेज से सीधे एक वीडियो फ़ाइल चुनें!',
     noReels: 'अभी कोई रील अपलोड नहीं हुई है।',
     sosTitle: 'आपातकालीन SOS अलर्ट',
@@ -1010,6 +1034,101 @@ export default function App() {
     });
   };
 
+  const speakMatchedToolsOneByOne = (matchedTools, queryText, targetLang = lang) => {
+    const activeCopy = UI_TEXT[targetLang] || UI_TEXT.en;
+    stopAudio();
+    const sessionId = speechSessionRef.current;
+
+    if (!Array.isArray(matchedTools) || matchedTools.length === 0) {
+      const msg = activeCopy.noToolMatchSuggestion(queryText || 'tools');
+      setToolVoiceCaption(msg);
+      setIsSpeaking(true);
+      speakSingleLine(msg, targetLang, sessionId, () => {
+        if (speechSessionRef.current === sessionId) setIsSpeaking(false);
+      });
+      return;
+    }
+
+    setIsSpeaking(true);
+
+    const readAt = (index) => {
+      if (speechSessionRef.current !== sessionId || index >= matchedTools.length) {
+        if (speechSessionRef.current === sessionId) setIsSpeaking(false);
+        return;
+      }
+
+      const item = matchedTools[index];
+      const nameStr = getLocalizedField(item.name, targetLang) || 'Tool';
+      const locStr = getLocalizedField(item.location, targetLang) || '';
+      const rentStr = getLocalizedField(item.rent || item.rate, targetLang) || '';
+      const line = activeCopy.formatToolSpeech(
+        index + 1,
+        matchedTools.length,
+        nameStr,
+        locStr,
+        rentStr
+      );
+
+      setToolVoiceCaption(line);
+      speakSingleLine(line, targetLang, sessionId, () => {
+        if (speechSessionRef.current !== sessionId) return;
+        if (index + 1 < matchedTools.length) {
+          gapTimerRef.current = setTimeout(() => {
+            readAt(index + 1);
+          }, 550);
+        } else {
+          setIsSpeaking(false);
+        }
+      });
+    };
+
+    readAt(0);
+  };
+
+  const speakMatchedReelsOneByOne = (matchedReels, queryText, targetLang = lang) => {
+    const activeCopy = UI_TEXT[targetLang] || UI_TEXT.en;
+    stopAudio();
+    const sessionId = speechSessionRef.current;
+
+    if (!Array.isArray(matchedReels) || matchedReels.length === 0) {
+      const msg = activeCopy.noReelMatchSuggestion(queryText || 'videos');
+      setReelVoiceCaption(msg);
+      setIsSpeaking(true);
+      speakSingleLine(msg, targetLang, sessionId, () => {
+        if (speechSessionRef.current === sessionId) setIsSpeaking(false);
+      });
+      return;
+    }
+
+    setIsSpeaking(true);
+
+    const readAt = (index) => {
+      if (speechSessionRef.current !== sessionId || index >= matchedReels.length) {
+        if (speechSessionRef.current === sessionId) setIsSpeaking(false);
+        return;
+      }
+
+      const item = matchedReels[index];
+      const capStr =
+        getLocalizedField(item.caption || item.title || item.skill, targetLang) || 'Video Reel';
+      const line = activeCopy.formatReelSpeech(index + 1, matchedReels.length, capStr);
+
+      setReelVoiceCaption(line);
+      speakSingleLine(line, targetLang, sessionId, () => {
+        if (speechSessionRef.current !== sessionId) return;
+        if (index + 1 < matchedReels.length) {
+          gapTimerRef.current = setTimeout(() => {
+            readAt(index + 1);
+          }, 550);
+        } else {
+          setIsSpeaking(false);
+        }
+      });
+    };
+
+    readAt(0);
+  };
+
   const speakMatchedJobsOneByOne = (matchedJobs, queryText, targetLang = lang, autoStart = true) => {
     const activeCopy = UI_TEXT[targetLang] || UI_TEXT.en;
     stopAudio();
@@ -1229,16 +1348,42 @@ export default function App() {
     notify(t.backBtn + ' ✓');
   };
 
+  const handleTabVoiceSearch = (transcriptText) => {
+    const cleanTranscript = String(transcriptText || '').trim();
+    if (!cleanTranscript) {
+      pointOutMistake(t.emptySearchErr, lang);
+      return;
+    }
+
+    if (activeTab === 'tools') {
+      handleToolSearch(null, cleanTranscript);
+      return;
+    }
+
+    if (activeTab === 'reels') {
+      handleReelSearch(null, cleanTranscript);
+      return;
+    }
+
+    handleVoiceSearch(null, cleanTranscript);
+  };
+
   const toggleVoiceListen = () => {
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      const sampleQuery = voiceInput.trim() || searchQuery.trim();
+      const sampleQuery =
+        activeTab === 'tools'
+          ? toolSearchQuery.trim()
+          : activeTab === 'reels'
+          ? reelSearchQuery.trim()
+          : (voiceInput || searchQuery).trim();
+
       if (!sampleQuery) {
         pointOutMistake(t.emptySearchErr, lang);
         return;
       }
-      handleVoiceSearch(null, sampleQuery);
+      handleTabVoiceSearch(sampleQuery);
       return;
     }
 
@@ -1256,9 +1401,8 @@ export default function App() {
     rec.onstart = () => setIsListening(true);
     rec.onresult = (event) => {
       const transcript = event.results?.[0]?.[0]?.transcript || '';
-      setVoiceInput(transcript);
       if (transcript.trim()) {
-        handleVoiceSearch(null, transcript);
+        handleTabVoiceSearch(transcript);
       } else {
         pointOutMistake(t.emptySearchErr, lang);
       }
@@ -1280,7 +1424,6 @@ export default function App() {
       return;
     }
 
-    setActiveTab('jobs');
     setSearchQuery(queryText);
     setVoiceInput(queryText);
 
@@ -1311,7 +1454,6 @@ export default function App() {
 
   const handleQuickSkillSearch = (chip) => {
     const localizedSkill = chip.labels[lang] || chip.labels.en;
-    setActiveTab('jobs');
     setSearchQuery(localizedSkill);
     setVoiceInput(localizedSkill);
     setVoiceActiveFilter(localizedSkill);
@@ -1344,28 +1486,41 @@ export default function App() {
     }
     setToolSearchQuery(queryText);
     setToolActiveFilter(queryText);
-    setToolVoiceCaption(queryText);
 
-    stopAudio();
-    const sessionId = speechSessionRef.current;
-    setIsSpeaking(true);
-    speakSingleLine(queryText, lang, sessionId, () => {
-      if (speechSessionRef.current === sessionId) setIsSpeaking(false);
+    const words = queryText.toLowerCase().split(/\s+/).filter(Boolean);
+    const matched = tools.filter((tool) => {
+      const nameStr = getLocalizedField(tool.name, lang).toLowerCase();
+      const locStr = getLocalizedField(tool.location, lang).toLowerCase();
+      const rentStr = getLocalizedField(tool.rent || tool.rate, lang).toLowerCase();
+      const combined = `${nameStr} ${locStr} ${rentStr}`;
+      return words.some((word) => combined.includes(word));
     });
+
+    speakMatchedToolsOneByOne(matched, queryText, lang);
   };
 
   const handleQuickToolChip = (chip) => {
     const localizedLabel = chip.labels[lang] || chip.labels.en;
     setToolSearchQuery(localizedLabel);
     setToolActiveFilter(chip.query);
-    setToolVoiceCaption(localizedLabel);
 
-    stopAudio();
-    const sessionId = speechSessionRef.current;
-    setIsSpeaking(true);
-    speakSingleLine(localizedLabel, lang, sessionId, () => {
-      if (speechSessionRef.current === sessionId) setIsSpeaking(false);
+    const terms = [
+      chip.key.toLowerCase(),
+      chip.query.toLowerCase(),
+      chip.labels.en.toLowerCase(),
+      chip.labels.bn.toLowerCase(),
+      chip.labels.hi.toLowerCase()
+    ];
+
+    const matched = tools.filter((tool) => {
+      const nameStr = getLocalizedField(tool.name, lang).toLowerCase();
+      const locStr = getLocalizedField(tool.location, lang).toLowerCase();
+      const rentStr = getLocalizedField(tool.rent || tool.rate, lang).toLowerCase();
+      const combined = `${nameStr} ${locStr} ${rentStr}`;
+      return terms.some((term) => term && combined.includes(term));
     });
+
+    speakMatchedToolsOneByOne(matched, localizedLabel, lang);
   };
 
   const handleReelSearch = (e, overrideQuery) => {
@@ -1377,28 +1532,41 @@ export default function App() {
     }
     setReelSearchQuery(queryText);
     setReelActiveFilter(queryText);
-    setReelVoiceCaption(queryText);
 
-    stopAudio();
-    const sessionId = speechSessionRef.current;
-    setIsSpeaking(true);
-    speakSingleLine(queryText, lang, sessionId, () => {
-      if (speechSessionRef.current === sessionId) setIsSpeaking(false);
+    const words = queryText.toLowerCase().split(/\s+/).filter(Boolean);
+    const matched = reels.filter((reel) => {
+      const capStr = getLocalizedField(
+        reel.caption || reel.title || reel.skill,
+        lang
+      ).toLowerCase();
+      return words.some((word) => capStr.includes(word));
     });
+
+    speakMatchedReelsOneByOne(matched, queryText, lang);
   };
 
   const handleQuickReelChip = (chip) => {
     const localizedLabel = chip.labels[lang] || chip.labels.en;
     setReelSearchQuery(localizedLabel);
     setReelActiveFilter(chip.query);
-    setReelVoiceCaption(localizedLabel);
 
-    stopAudio();
-    const sessionId = speechSessionRef.current;
-    setIsSpeaking(true);
-    speakSingleLine(localizedLabel, lang, sessionId, () => {
-      if (speechSessionRef.current === sessionId) setIsSpeaking(false);
+    const terms = [
+      chip.key.toLowerCase(),
+      chip.query.toLowerCase(),
+      chip.labels.en.toLowerCase(),
+      chip.labels.bn.toLowerCase(),
+      chip.labels.hi.toLowerCase()
+    ];
+
+    const matched = reels.filter((reel) => {
+      const capStr = getLocalizedField(
+        reel.caption || reel.title || reel.skill,
+        lang
+      ).toLowerCase();
+      return terms.some((term) => term && capStr.includes(term));
     });
+
+    speakMatchedReelsOneByOne(matched, localizedLabel, lang);
   };
 
   const processImageDataUrl = (rawDataUrl, onDone) => {
