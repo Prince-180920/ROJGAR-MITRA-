@@ -583,9 +583,9 @@ app.get('/api/tools', async (req, res) => {
 app.post('/api/tools', async (req, res) => {
   const translated = await translateToTrilingual({
     name: req.body.name || '',
-    owner: req.body.owner || '',
+    owner: req.body.owner || req.body.ownerName || '',
     location: req.body.location || '',
-    rate: req.body.rate || '₹150 / day'
+    rate: req.body.rate || req.body.rent || '₹150 / day'
   });
 
   const tool = await ToolModel.create({
@@ -597,10 +597,46 @@ app.post('/api/tools', async (req, res) => {
 });
 
 app.delete('/api/tools/:id', async (req, res) => {
-  const filter = buildFlexibleIdFilter(req.params.id);
-  if (!filter) return res.status(400).json({ error: 'Invalid tool ID' });
-  await ToolModel.deleteMany(filter);
-  res.json({ success: true });
+  try {
+    const rawId = String(req.params.id || req.body?.id || '').trim();
+    if (!rawId) {
+      return res.status(400).json({ error: 'Invalid tool ID' });
+    }
+
+    const reqPhone = clean10(req.body?.phone || req.query?.phone || '');
+    const reqOwner = getPlainText(
+      req.body?.ownerName || req.body?.owner || req.query?.ownerName
+    ).toLowerCase();
+
+    const allTools = await ToolModel.find({}).lean();
+    const toolDoc = allTools.find(
+      (item) => String(item._id || '') === rawId || String(item.id || '') === rawId
+    );
+
+    if (!toolDoc) {
+      return res.status(404).json({ error: 'Tool not found' });
+    }
+
+    const toolPhone = clean10(toolDoc.phone || toolDoc.ownerPhone || '');
+    const toolOwner = getPlainText(toolDoc.ownerName || toolDoc.owner).toLowerCase();
+
+    if (toolPhone || toolOwner) {
+      const phoneMatch = Boolean(reqPhone && toolPhone && reqPhone === toolPhone);
+      const ownerMatch = Boolean(reqOwner && toolOwner && reqOwner === toolOwner);
+
+      if (!phoneMatch && !ownerMatch) {
+        return res.status(403).json({
+          error: 'Only the person who shared this tool can delete it.'
+        });
+      }
+    }
+
+    await ToolModel.deleteOne({ _id: toolDoc._id });
+    return res.status(200).json({ success: true, deletedId: rawId });
+  } catch (err) {
+    console.error('DELETE /api/tools/:id error:', err.message);
+    return res.status(500).json({ error: 'Failed to delete tool' });
+  }
 });
 
 app.get('/api/reels', async (req, res) => {
@@ -610,8 +646,8 @@ app.get('/api/reels', async (req, res) => {
 
 app.post('/api/reels', async (req, res) => {
   const translated = await translateToTrilingual({
-    worker: req.body.worker || '',
-    skill: req.body.skill || ''
+    worker: req.body.worker || req.body.uploadedBy || '',
+    skill: req.body.skill || req.body.caption || ''
   });
 
   const reel = await ReelModel.create({
@@ -635,7 +671,7 @@ app.post(
 
       const workerRaw = String(req.query.worker || 'Worker').trim();
       const skillRaw = String(req.query.skill || 'General Skill').trim();
-      const ownerPhone = String(req.query.ownerPhone || '').trim();
+      const ownerPhone = clean10(req.query.ownerPhone || '');
 
       const uploadResult = await new Promise((resolve, reject) => {
         const stream = cloudinary.uploader.upload_stream(
@@ -660,6 +696,9 @@ app.post(
         id: Date.now(),
         worker: translated.worker,
         skill: translated.skill,
+        uploadedBy: workerRaw,
+        caption: skillRaw,
+        phone: ownerPhone,
         duration: '15 sec',
         ownerPhone,
         likes: [],
@@ -719,10 +758,46 @@ app.post('/api/reels/:id/comment', async (req, res) => {
 });
 
 app.delete('/api/reels/:id', async (req, res) => {
-  const filter = buildFlexibleIdFilter(req.params.id);
-  if (!filter) return res.status(400).json({ error: 'Invalid reel ID' });
-  await ReelModel.deleteMany(filter);
-  res.json({ success: true });
+  try {
+    const rawId = String(req.params.id || req.body?.id || '').trim();
+    if (!rawId) {
+      return res.status(400).json({ error: 'Invalid reel ID' });
+    }
+
+    const reqPhone = clean10(req.body?.phone || req.body?.ownerPhone || req.query?.phone || '');
+    const reqUploader = getPlainText(
+      req.body?.uploadedBy || req.body?.worker || req.query?.uploadedBy
+    ).toLowerCase();
+
+    const allReels = await ReelModel.find({}).lean();
+    const reelDoc = allReels.find(
+      (item) => String(item._id || '') === rawId || String(item.id || '') === rawId
+    );
+
+    if (!reelDoc) {
+      return res.status(404).json({ error: 'Reel not found' });
+    }
+
+    const reelPhone = clean10(reelDoc.phone || reelDoc.ownerPhone || '');
+    const reelUploader = getPlainText(reelDoc.uploadedBy || reelDoc.worker).toLowerCase();
+
+    if (reelPhone || reelUploader) {
+      const phoneMatch = Boolean(reqPhone && reelPhone && reqPhone === reelPhone);
+      const uploaderMatch = Boolean(reqUploader && reelUploader && reqUploader === reelUploader);
+
+      if (!phoneMatch && !uploaderMatch) {
+        return res.status(403).json({
+          error: 'Only the person who uploaded this reel can delete it.'
+        });
+      }
+    }
+
+    await ReelModel.deleteOne({ _id: reelDoc._id });
+    return res.status(200).json({ success: true, deletedId: rawId });
+  } catch (err) {
+    console.error('DELETE /api/reels/:id error:', err.message);
+    return res.status(500).json({ error: 'Failed to delete reel' });
+  }
 });
 
 app.get('/api/gemini-tts', async (req, res) => {

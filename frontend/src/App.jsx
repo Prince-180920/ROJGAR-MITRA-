@@ -33,7 +33,8 @@ import {
   Delete,
   Scissors,
   Drill,
-  Clapperboard
+  Clapperboard,
+  Video
 } from 'lucide-react';
 import AuthFlow from './components/AuthFlow.jsx';
 import { API_BASE_URL } from './api/api';
@@ -387,7 +388,9 @@ const UI_TEXT = {
     appliedBadge: 'Applied ✓',
     deleteBtn: 'Delete',
     onlyOwnerDeleteErr: 'Mistake: Only the person who posted this job can delete it.',
-    deleteFailedErr: 'Could not delete job from server. Please try again.',
+    onlyOwnerToolDeleteErr: 'Mistake: Only the person who shared this tool can delete it.',
+    onlyOwnerReelDeleteErr: 'Mistake: Only the person who uploaded this reel can delete it.',
+    deleteFailedErr: 'Could not delete from server. Please try again.',
     noJobs: 'No matching jobs found right now.',
     toolsTitle: 'Working Tools & Equipment',
     toolsSub: 'Hammer, Saw, Drills, Safety Gear & Tools | হাতুড়ি, করাত, ড্রিল মেশিন ও কাজের সরঞ্জাম',
@@ -414,10 +417,14 @@ const UI_TEXT = {
     searchVideosBtn: 'Search Videos',
     searchReelPlaceholder: 'Search video or skill...',
     addReelBtn: 'Add Reel',
+    reelVideoLabel: 'Upload Video from Storage (Required)',
+    reelVideoSub: 'Select a video file directly from your phone or computer storage.',
+    chooseVideoBtn: 'Choose Video File',
+    changeVideoBtn: 'Change Video',
     reelCaptionPlaceholder: 'Reel Title / Skill (e.g. Woodwork Demo)',
-    reelUrlPlaceholder: 'Video URL (optional)',
-    postReelBtn: 'Post Reel',
-    missingReelErr: 'Mistake: Please enter a reel title or video link before posting.',
+    postReelBtn: 'Upload Reel',
+    missingReelErr: 'Mistake: Please enter a reel title before uploading.',
+    reelVideoRequiredErr: 'Mistake: Please select a video file directly from your device storage!',
     noReels: 'No reels uploaded yet.',
     sosTitle: 'Emergency SOS Alert',
     sosDesc: 'Send an immediate safety alert with your current location to support & nearby contacts.',
@@ -482,7 +489,9 @@ const UI_TEXT = {
     appliedBadge: 'আবেদন করা হয়েছে ✓',
     deleteBtn: 'মুছে ফেলুন (Delete)',
     onlyOwnerDeleteErr: 'ভুল হয়েছে: যে ব্যক্তি এই কাজটি পোস্ট করেছেন, শুধু তিনিই এটি ডিলিট করতে পারবেন।',
-    deleteFailedErr: 'সার্ভার থেকে কাজটি ডিলিট করা যায়নি। আবার চেষ্টা করুন।',
+    onlyOwnerToolDeleteErr: 'ভুল হয়েছে: যে ব্যক্তি এই টুলটি শেয়ার করেছেন, শুধু তিনিই এটি ডিলিট করতে পারবেন।',
+    onlyOwnerReelDeleteErr: 'ভুল হয়েছে: যে ব্যক্তি এই রিলটি আপলোড করেছেন, শুধু তিনিই এটি ডিলিট করতে পারবেন।',
+    deleteFailedErr: 'সার্ভার থেকে ডিলিট করা যায়নি। আবার চেষ্টা করুন।',
     noJobs: 'এই মুহূর্তে কোনো মানানসই কাজ পাওয়া যায়নি।',
     toolsTitle: 'কাজের প্রয়োজনীয় যন্ত্রপাতি ও টুলস (Working Tools & Equipment)',
     toolsSub: 'হাতুড়ি, করাত, ড্রিল মেশিন, সেফটি গিয়ার ও কাজের সরঞ্জাম | Hammer, Saw, Drills, Safety Gear & Tools',
@@ -509,10 +518,14 @@ const UI_TEXT = {
     searchVideosBtn: 'ভিডিও খুঁজুন (Search Videos)',
     searchReelPlaceholder: 'ভিডিও বা কাজের নাম খুঁজুন...',
     addReelBtn: 'রিল যোগ করুন (Add Reel)',
+    reelVideoLabel: 'স্টোরেজ থেকে সরাসরি ভিডিও আপলোড করুন (বাধ্যতামূলক)',
+    reelVideoSub: 'আপনার ফোন বা কম্পিউটারের স্টোরেজ থেকে সরাসরি একটি ভিডিও ফাইল বেছে নিন।',
+    chooseVideoBtn: 'ভিডিও ফাইল বেছে নিন',
+    changeVideoBtn: 'ভিডিও বদলান',
     reelCaptionPlaceholder: 'রিলের শিরোনাম বা কাজের দক্ষতা',
-    reelUrlPlaceholder: 'ভিডিও লিংক (ঐচ্ছিক)',
-    postReelBtn: 'রিল পোস্ট করুন',
-    missingReelErr: 'ভুল হয়েছে: রিল পোস্ট করার আগে ক্যাপশন বা ভিডিও লিংক দিন।',
+    postReelBtn: 'রিল আপলোড করুন',
+    missingReelErr: 'ভুল হয়েছে: রিল আপলোড করার আগে রিলের নাম বা শিরোনাম লিখুন।',
+    reelVideoRequiredErr: 'ভুল হয়েছে: স্টোরেজ থেকে সরাসরি একটি ভিডিও ফাইল বেছে নিন!',
     noReels: 'এখনো কোনো রিল আপলোড করা হয়নি।',
     sosTitle: 'জরুরি SOS সতর্কতা',
     sosDesc: 'আপনার বর্তমান অবস্থানসহ দ্রুত জরুরি সতর্কতা পাঠান।',
@@ -577,7 +590,9 @@ const UI_TEXT = {
     appliedBadge: 'आवेदन हो गया ✓',
     deleteBtn: 'हटाएं (Delete)',
     onlyOwnerDeleteErr: 'गलती हुई है: जिसने यह काम पोस्ट किया है, केवल वही इसे हटा सकता है।',
-    deleteFailedErr: 'सर्वर से काम हटाया नहीं जा सका। कृपया फिर प्रयास करें।',
+    onlyOwnerToolDeleteErr: 'गलती हुई है: जिसने यह औज़ार साझा किया है, केवल वही इसे हटा सकता है।',
+    onlyOwnerReelDeleteErr: 'गलती हुई है: जिसने यह रील अपलोड की है, केवल वही इसे हटा सकता है।',
+    deleteFailedErr: 'सर्वर से हटाया नहीं जा सका। कृपया फिर प्रयास करें।',
     noJobs: 'अभी कोई काम नहीं मिला।',
     addToolBtn: 'औज़ार जोड़ें (Share Tool)',
     toolsTitle: 'काम के ज़रूरी औज़ार व उपकरण (Working Tools & Equipment)',
@@ -587,6 +602,7 @@ const UI_TEXT = {
     toolGuideSpeech: 'बोलें कि आपको कौन सा औज़ार चाहिए, जैसे हथौड़ा, आरी, ड्रिल, सेफ़्टी किट या सीढ़ी।',
     searchToolsBtn: 'औज़ार खोजें (Search Tools)',
     searchToolPlaceholder: 'औज़ार या इलाका खोजें...',
+    addToolBtn: 'औज़ार जोड़ें (Share Tool)',
     toolPhotoLabel: 'औज़ार की फ़ोटो (अनिवार्य)',
     toolPhotoSub: 'औज़ार साझा करने से पहले उसकी फ़ोटो अपलोड करें या लें।',
     toolNamePlaceholder: 'औज़ार का नाम (जैसे: हथौड़ा / ड्रिल मशीन)',
@@ -604,10 +620,14 @@ const UI_TEXT = {
     searchVideosBtn: 'वीडियो खोजें (Search Videos)',
     searchReelPlaceholder: 'वीडियो या काम का नाम खोजें...',
     addReelBtn: 'रील जोड़ें (Add Reel)',
+    reelVideoLabel: 'स्टोरेज से सीधे वीडियो अपलोड करें (अनिवार्य)',
+    reelVideoSub: 'अपने फ़ोन या कंप्यूटर के स्टोरेज से सीधे वीडियो फ़ाइल चुनें।',
+    chooseVideoBtn: 'वीडियो फ़ाइल चुनें',
+    changeVideoBtn: 'वीडियो बदलें',
     reelCaptionPlaceholder: 'रील का शीर्षक या काम का कौशल',
-    reelUrlPlaceholder: 'वीडियो लिंक (वैकल्पिक)',
-    postReelBtn: 'रील पोस्ट करें',
-    missingReelErr: 'गलती हुई है: रील जोड़ने से पहले शीर्षक या वीडियो लिंक लिखें।',
+    postReelBtn: 'रील अपलोड करें',
+    missingReelErr: 'गलती हुई है: रील अपलोड करने से पहले रील का शीर्षक लिखें।',
+    reelVideoRequiredErr: 'गलती हुई है: स्टोरेज से सीधे एक वीडियो फ़ाइल चुनें!',
     noReels: 'अभी कोई रील अपलोड नहीं हुई है।',
     sosTitle: 'आपातकालीन SOS अलर्ट',
     sosDesc: 'अपनी लोकेशन के साथ तुरंत आपातकालीन सहायता अलर्ट भेजें।',
@@ -739,7 +759,9 @@ export default function App() {
 
   const [showReelForm, setShowReelForm] = useState(false);
   const [reelCaption, setReelCaption] = useState('');
-  const [reelUrl, setReelUrl] = useState('');
+  const [reelFile, setReelFile] = useState(null);
+  const [reelPreviewUrl, setReelPreviewUrl] = useState('');
+  const reelFileInputRef = useRef(null);
 
   const [showSosModal, setShowSosModal] = useState(false);
   const [sosStatusMsg, setSosStatusMsg] = useState('');
@@ -764,23 +786,39 @@ export default function App() {
     }, 4500);
   };
 
-  const canUserDeleteJob = (job) => {
-    if (!user || !job) return false;
+  const isOwnerOfItem = (item, phoneKeys = [], nameKeys = []) => {
+    if (!user || !item) return false;
     const currentPhone = normalizePhone10(getLocalizedField(user.phone, 'en'));
-    const jobPhone = normalizePhone10(getLocalizedField(job.phone || job.postedByPhone, 'en'));
+    const itemPhone = normalizePhone10(
+      phoneKeys.map((k) => getLocalizedField(item[k], 'en')).find(Boolean) || ''
+    );
 
-    if (currentPhone && jobPhone) {
-      return currentPhone === jobPhone;
+    if (currentPhone && itemPhone) {
+      return currentPhone === itemPhone;
     }
 
     const currentName = getLocalizedField(user.name, 'en').trim().toLowerCase();
-    const jobPosterName = getLocalizedField(job.postedBy, 'en').trim().toLowerCase();
-    if (currentName && jobPosterName) {
-      return currentName === jobPosterName;
+    const itemName = (
+      nameKeys.map((k) => getLocalizedField(item[k], 'en')).find(Boolean) || ''
+    )
+      .trim()
+      .toLowerCase();
+
+    if (currentName && itemName) {
+      return currentName === itemName;
     }
 
     return false;
   };
+
+  const canUserDeleteJob = (job) =>
+    isOwnerOfItem(job, ['phone', 'postedByPhone'], ['postedBy']);
+
+  const canUserDeleteTool = (tool) =>
+    isOwnerOfItem(tool, ['phone', 'ownerPhone'], ['ownerName', 'owner']);
+
+  const canUserDeleteReel = (reel) =>
+    isOwnerOfItem(reel, ['phone', 'ownerPhone'], ['uploadedBy', 'worker']);
 
   const stopJobCamera = () => {
     if (jobStreamRef.current) {
@@ -1477,6 +1515,19 @@ export default function App() {
     stopToolCamera();
   };
 
+  const handleReelVideoFile = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (reelPreviewUrl && reelPreviewUrl.startsWith('blob:')) {
+      try {
+        URL.revokeObjectURL(reelPreviewUrl);
+      } catch {}
+    }
+    const localObjUrl = URL.createObjectURL(file);
+    setReelFile(file);
+    setReelPreviewUrl(localObjUrl);
+  };
+
   const handleCreateJob = async (e) => {
     e.preventDefault();
     if (!jobTitle.trim()) {
@@ -1575,7 +1626,7 @@ export default function App() {
       if (requesterName) params.set('postedBy', requesterName);
       const queryStr = params.toString() ? `?${params.toString()}` : '';
 
-      let res = await fetch(
+      const res = await fetch(
         `${API_BASE_URL}/api/jobs/${encodeURIComponent(rawId)}${queryStr}`,
         {
           method: 'DELETE',
@@ -1587,21 +1638,6 @@ export default function App() {
         }
       );
 
-      if (res.status === 404 || res.status === 405) {
-        res = await fetch(
-          `${API_BASE_URL}/api/jobs/${encodeURIComponent(rawId)}/delete`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              id: rawId,
-              phone: requesterPhone,
-              postedBy: requesterName
-            })
-          }
-        );
-      }
-
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
         pointOutMistake(getLocalizedField(errData.error, lang) || t.deleteFailedErr, lang);
@@ -1609,6 +1645,7 @@ export default function App() {
       }
 
       setJobs((prev) => prev.filter((j) => getItemIdentifier(j) !== rawId));
+      await fetchAllData();
       notify(t.deleteBtn + ' ✓');
     } catch {
       pointOutMistake(t.deleteFailedErr, lang);
@@ -1625,14 +1662,18 @@ export default function App() {
       pointOutMistake(t.toolPhotoRequiredErr, lang);
       return;
     }
+    const ownerName = getLocalizedField(user?.name, 'en') || 'Member';
+    const ownerPhone = normalizePhone10(getLocalizedField(user?.phone, 'en'));
+
     const payload = {
       name: toolName.trim(),
       location: toolLocation.trim() || 'Kolkata',
       rent: toolRent.trim() || '₹150/day',
       photo: toolPhoto,
       imageUrl: toolPhoto,
-      ownerName: getLocalizedField(user?.name, 'en') || 'Member',
-      phone: normalizePhone10(getLocalizedField(user?.phone, 'en'))
+      ownerName,
+      owner: ownerName,
+      phone: ownerPhone
     };
     try {
       const res = await fetch(`${API_BASE_URL}/api/tools`, {
@@ -1657,66 +1698,168 @@ export default function App() {
   };
 
   const handleDeleteTool = async (tool, idx) => {
+    if (!canUserDeleteTool(tool)) {
+      pointOutMistake(t.onlyOwnerToolDeleteErr, lang);
+      return;
+    }
+
     const rawId = getItemIdentifier(tool);
+    const requesterPhone = normalizePhone10(getLocalizedField(user?.phone, 'en'));
+    const requesterName = getLocalizedField(user?.name, 'en');
+
     if (!rawId) {
       setTools((prev) => prev.filter((_, i) => i !== idx));
       notify(t.deleteBtn + ' ✓');
       return;
     }
+
     try {
-      await fetch(`${API_BASE_URL}/api/tools/${encodeURIComponent(rawId)}`, {
-        method: 'DELETE'
-      });
-    } catch {}
-    setTools((prev) => prev.filter((item) => getItemIdentifier(item) !== rawId));
-    notify(t.deleteBtn + ' ✓');
+      const params = new URLSearchParams();
+      if (requesterPhone) params.set('phone', requesterPhone);
+      if (requesterName) params.set('ownerName', requesterName);
+      const queryStr = params.toString() ? `?${params.toString()}` : '';
+
+      const res = await fetch(
+        `${API_BASE_URL}/api/tools/${encodeURIComponent(rawId)}${queryStr}`,
+        {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            phone: requesterPhone,
+            ownerName: requesterName
+          })
+        }
+      );
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        pointOutMistake(getLocalizedField(errData.error, lang) || t.deleteFailedErr, lang);
+        return;
+      }
+
+      setTools((prev) => prev.filter((item) => getItemIdentifier(item) !== rawId));
+      await fetchAllData();
+      notify(t.deleteBtn + ' ✓');
+    } catch {
+      pointOutMistake(t.deleteFailedErr, lang);
+    }
   };
 
   const handleCreateReel = async (e) => {
     e.preventDefault();
-    if (!reelCaption.trim() && !reelUrl.trim()) {
+    if (!reelCaption.trim()) {
       pointOutMistake(t.missingReelErr, lang);
       return;
     }
-    const payload = {
-      caption: reelCaption.trim() || 'Skill Reel',
-      videoUrl: reelUrl.trim(),
-      uploadedBy: getLocalizedField(user?.name, 'en') || 'Member'
-    };
+    if (!reelFile) {
+      pointOutMistake(t.reelVideoRequiredErr, lang);
+      return;
+    }
+
+    const uploaderName = getLocalizedField(user?.name, 'en') || 'Member';
+    const uploaderPhone = normalizePhone10(getLocalizedField(user?.phone, 'en'));
+    const captionVal = reelCaption.trim();
+
     try {
-      const res = await fetch(`${API_BASE_URL}/api/reels`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+      const params = new URLSearchParams({
+        worker: uploaderName,
+        skill: captionVal,
+        ownerPhone: uploaderPhone
       });
+
+      const res = await fetch(
+        `${API_BASE_URL}/api/reels/upload-file?${params.toString()}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': reelFile.type || 'application/octet-stream'
+          },
+          body: reelFile
+        }
+      );
+
       if (res.ok) {
         await fetchAllData();
       } else {
-        setReels((prev) => [{ id: `reel-${Date.now()}`, ...payload }, ...prev]);
+        const fallbackUrl = reelPreviewUrl || URL.createObjectURL(reelFile);
+        setReels((prev) => [
+          {
+            id: `reel-${Date.now()}`,
+            caption: captionVal,
+            videoUrl: fallbackUrl,
+            uploadedBy: uploaderName,
+            phone: uploaderPhone
+          },
+          ...prev
+        ]);
       }
     } catch {
-      setReels((prev) => [{ id: `reel-${Date.now()}`, ...payload }, ...prev]);
+      const fallbackUrl = reelPreviewUrl || URL.createObjectURL(reelFile);
+      setReels((prev) => [
+        {
+          id: `reel-${Date.now()}`,
+          caption: captionVal,
+          videoUrl: fallbackUrl,
+          uploadedBy: uploaderName,
+          phone: uploaderPhone
+        },
+        ...prev
+      ]);
     }
+
     setReelCaption('');
-    setReelUrl('');
+    setReelFile(null);
+    setReelPreviewUrl('');
     setShowReelForm(false);
     notify(t.addReelBtn + ' ✓');
   };
 
   const handleDeleteReel = async (reel, idx) => {
+    if (!canUserDeleteReel(reel)) {
+      pointOutMistake(t.onlyOwnerReelDeleteErr, lang);
+      return;
+    }
+
     const rawId = getItemIdentifier(reel);
+    const requesterPhone = normalizePhone10(getLocalizedField(user?.phone, 'en'));
+    const requesterName = getLocalizedField(user?.name, 'en');
+
     if (!rawId) {
       setReels((prev) => prev.filter((_, i) => i !== idx));
       notify(t.deleteBtn + ' ✓');
       return;
     }
+
     try {
-      await fetch(`${API_BASE_URL}/api/reels/${encodeURIComponent(rawId)}`, {
-        method: 'DELETE'
-      });
-    } catch {}
-    setReels((prev) => prev.filter((item) => getItemIdentifier(item) !== rawId));
-    notify(t.deleteBtn + ' ✓');
+      const params = new URLSearchParams();
+      if (requesterPhone) params.set('phone', requesterPhone);
+      if (requesterName) params.set('uploadedBy', requesterName);
+      const queryStr = params.toString() ? `?${params.toString()}` : '';
+
+      const res = await fetch(
+        `${API_BASE_URL}/api/reels/${encodeURIComponent(rawId)}${queryStr}`,
+        {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            phone: requesterPhone,
+            uploadedBy: requesterName
+          })
+        }
+      );
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        pointOutMistake(getLocalizedField(errData.error, lang) || t.deleteFailedErr, lang);
+        return;
+      }
+
+      setReels((prev) => prev.filter((item) => getItemIdentifier(item) !== rawId));
+      await fetchAllData();
+      notify(t.deleteBtn + ' ✓');
+    } catch {
+      pointOutMistake(t.deleteFailedErr, lang);
+    }
   };
 
   const handleTriggerSos = async () => {
@@ -1801,7 +1944,10 @@ export default function App() {
   const activeReelTerm = (reelActiveFilter || reelSearchQuery).trim().toLowerCase();
   const filteredReels = activeReelTerm
     ? reels.filter((reel) => {
-        const capStr = getLocalizedField(reel.caption || reel.title || reel.skill, lang).toLowerCase();
+        const capStr = getLocalizedField(
+          reel.caption || reel.title || reel.skill,
+          lang
+        ).toLowerCase();
         return capStr.includes(activeReelTerm);
       })
     : reels;
@@ -2782,9 +2928,11 @@ export default function App() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {filteredTools.map((tool, idx) => {
                   const toolImgSrc = getLocalizedField(tool.photo || tool.imageUrl, 'en');
+                  const canDeleteTool = canUserDeleteTool(tool);
+
                   return (
                     <div
-                      key={getLocalizedField(tool._id || tool.id, 'en') || `tool-${idx}`}
+                      key={getItemIdentifier(tool) || `tool-${idx}`}
                       className="bg-[#FFFDF8] rounded-2xl overflow-hidden border border-amber-200/90 shadow-xs flex flex-col justify-between"
                     >
                       <div>
@@ -2819,16 +2967,18 @@ export default function App() {
                         </div>
                       </div>
 
-                      <div className="px-4 pb-4">
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteTool(tool, idx)}
-                          className="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-white bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                        >
-                          <Trash2 size={13} />
-                          <span>{t.deleteBtn}</span>
-                        </button>
-                      </div>
+                      {canDeleteTool && (
+                        <div className="px-4 pb-4">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteTool(tool, idx)}
+                            className="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-white bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <Trash2 size={13} />
+                            <span>{t.deleteBtn}</span>
+                          </button>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -3033,24 +3183,66 @@ export default function App() {
             {showReelForm && (
               <form
                 onSubmit={handleCreateReel}
-                className="bg-white rounded-2xl p-4 sm:p-5 border-2 border-amber-300 shadow-md space-y-3"
+                className="bg-white rounded-2xl p-4 sm:p-5 border-2 border-amber-300 shadow-md space-y-4"
               >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="bg-amber-50/80 border-2 border-dashed border-amber-300 rounded-2xl p-4 space-y-3">
+                  <div className="space-y-0.5">
+                    <p className="text-xs sm:text-sm font-extrabold text-[#7C1D1D] inline-flex items-center gap-1.5">
+                      <Video size={16} />
+                      <span>{t.reelVideoLabel}</span>
+                    </p>
+                    <p className="text-xs text-slate-600">{t.reelVideoSub}</p>
+                  </div>
+
                   <input
-                    type="text"
-                    placeholder={t.reelCaptionPlaceholder}
-                    value={reelCaption}
-                    onChange={(e) => setReelCaption(e.target.value)}
-                    className="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"
+                    ref={reelFileInputRef}
+                    type="file"
+                    accept="video/*"
+                    onChange={handleReelVideoFile}
+                    className="hidden"
                   />
-                  <input
-                    type="text"
-                    placeholder={t.reelUrlPlaceholder}
-                    value={reelUrl}
-                    onChange={(e) => setReelUrl(e.target.value)}
-                    className="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"
-                  />
+
+                  {reelPreviewUrl ? (
+                    <div className="space-y-2.5 bg-white p-3 rounded-xl border border-amber-200">
+                      <video
+                        src={reelPreviewUrl}
+                        controls
+                        className="w-full max-h-56 rounded-xl object-cover bg-black"
+                      />
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-slate-700 truncate">
+                          {reelFile?.name || 'Selected Video'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => reelFileInputRef.current?.click()}
+                          className="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-[#7C1D1D] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <RefreshCw size={14} />
+                          <span>{t.changeVideoBtn}</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => reelFileInputRef.current?.click()}
+                      className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#3B0808] text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-2xs"
+                    >
+                      <Video size={15} />
+                      <span>{t.chooseVideoBtn}</span>
+                    </button>
+                  )}
                 </div>
+
+                <input
+                  type="text"
+                  placeholder={t.reelCaptionPlaceholder}
+                  value={reelCaption}
+                  onChange={(e) => setReelCaption(e.target.value)}
+                  className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"
+                />
+
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
@@ -3075,43 +3267,48 @@ export default function App() {
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                {filteredReels.map((reel, idx) => (
-                  <div
-                    key={getLocalizedField(reel._id || reel.id, 'en') || `reel-${idx}`}
-                    className="bg-[#FFFDF8] rounded-2xl overflow-hidden border border-amber-200 shadow-xs flex flex-col justify-between"
-                  >
-                    <div>
-                      {reel.videoUrl ? (
-                        <video
-                          src={getLocalizedField(reel.videoUrl, 'en')}
-                          controls
-                          className="w-full aspect-[4/3] object-cover bg-black"
-                        />
-                      ) : (
-                        <div className="w-full aspect-[4/3] bg-amber-100/70 text-[#7C1D1D] flex flex-col items-center justify-center gap-1 p-4 text-center">
-                          <Film size={28} />
-                          <span className="text-xs font-extrabold">Skill Reel</span>
+                {filteredReels.map((reel, idx) => {
+                  const canDeleteReel = canUserDeleteReel(reel);
+                  return (
+                    <div
+                      key={getItemIdentifier(reel) || `reel-${idx}`}
+                      className="bg-[#FFFDF8] rounded-2xl overflow-hidden border border-amber-200 shadow-xs flex flex-col justify-between"
+                    >
+                      <div>
+                        {reel.videoUrl ? (
+                          <video
+                            src={getLocalizedField(reel.videoUrl, 'en')}
+                            controls
+                            className="w-full aspect-[4/3] object-cover bg-black"
+                          />
+                        ) : (
+                          <div className="w-full aspect-[4/3] bg-amber-100/70 text-[#7C1D1D] flex flex-col items-center justify-center gap-1 p-4 text-center">
+                            <Film size={28} />
+                            <span className="text-xs font-extrabold">Skill Reel</span>
+                          </div>
+                        )}
+                        <div className="p-3.5">
+                          <p className="text-xs sm:text-sm font-bold text-slate-800">
+                            {tx(reel.caption || reel.title || reel.skill || 'Skill Reel')}
+                          </p>
+                        </div>
+                      </div>
+
+                      {canDeleteReel && (
+                        <div className="px-3.5 pb-3.5">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteReel(reel, idx)}
+                            className="w-full py-2 px-3 rounded-xl text-xs font-extrabold text-white bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <Trash2 size={13} />
+                            <span>{t.deleteBtn}</span>
+                          </button>
                         </div>
                       )}
-                      <div className="p-3.5">
-                        <p className="text-xs sm:text-sm font-bold text-slate-800">
-                          {tx(reel.caption || reel.title || reel.skill || 'Skill Reel')}
-                        </p>
-                      </div>
                     </div>
-
-                    <div className="px-3.5 pb-3.5">
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteReel(reel, idx)}
-                        className="w-full py-2 px-3 rounded-xl text-xs font-extrabold text-white bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        <Trash2 size={13} />
-                        <span>{t.deleteBtn}</span>
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>
