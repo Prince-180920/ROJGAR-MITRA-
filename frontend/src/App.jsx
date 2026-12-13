@@ -122,7 +122,7 @@ function BrandLogo({ size = 48 }) {
     return (
       <div
         style={{ width: size, height: size }}
-        className="rounded-full bg-[#FFFDF7] text-[#7C1D1D] font-black flex items-center justify-center shrink-0 select-none shadow-md border-2 border-amber-300"
+        className="rounded-full bg-[#FFFDF7] text-[#7C1D1D] font-black flex items-center justify-center shrink-0 select-none shadow-md border-2 border-amber-300 text-[10px]"
       >
         RM
       </div>
@@ -1798,7 +1798,8 @@ export default function App() {
                     : 'text-slate-600 hover:bg-amber-50/50'
                 }`}
               >
-                <Icon size={17} />
+                <BrandLogo size={18} />
+                <Icon size={16} />
                 <span className="truncate">{label}</span>
               </button>
             );
