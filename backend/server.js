@@ -25,13 +25,27 @@ function clean10(raw) {
 }
 
 function buildFlexibleIdFilter(rawId) {
-  const filters = [{ id: String(rawId) }];
-  const numId = Number(rawId);
-  if (!Number.isNaN(numId)) filters.push({ id: numId });
-  if (mongoose.Types.ObjectId.isValid(rawId)) {
-    filters.push({ _id: new mongoose.Types.ObjectId(rawId) });
+  const strId = String(rawId || '').trim();
+  const filters = [{ id: strId }];
+  if (/^-?\d+$/.test(strId)) {
+    const numId = Number(strId);
+    if (Number.isSafeInteger(numId)) {
+      filters.push({ id: numId });
+    }
+  }
+  if (/^[a-f\d]{24}$/i.test(strId) && mongoose.Types.ObjectId.isValid(strId)) {
+    filters.push({ _id: new mongoose.Types.ObjectId(strId) });
   }
   return { $or: filters };
+}
+
+function getPlainText(val) {
+  if (!val) return '';
+  if (typeof val === 'string') return val.trim();
+  if (typeof val === 'object') {
+    return String(val.en || val.bn || val.hi || '').trim();
+  }
+  return String(val).trim();
 }
 
 async function googleTranslateText(text, targetLang) {
@@ -361,41 +375,98 @@ app.put('/api/users/update', async (req, res) => {
 });
 
 app.get('/api/jobs', async (req, res) => {
-  const jobs = await JobModel.find({}).sort({ id: -1 }).lean();
-  res.json(jobs);
+  try {
+    const jobs = await JobModel.find({}).sort({ id: -1, createdAt: -1 }).lean();
+    res.json(jobs);
+  } catch (err) {
+    console.error('GET /api/jobs error:', err.message);
+    res.status(500).json({ error: 'Failed to load jobs' });
+  }
 });
 
 app.post('/api/jobs', async (req, res) => {
-  const translated = await translateToTrilingual({
-    title: req.body.title || '',
-    company: req.body.company || 'Local Verified Employer',
-    location: req.body.location || '',
-    wage: req.body.wage || '₹600 / day'
-  });
+  try {
+    const translated = await translateToTrilingual({
+      title: req.body.title || '',
+      company: req.body.company || 'Local Verified Employer',
+      location: req.body.location || '',
+      wage: req.body.wage || '₹600 / day'
+    });
 
-  const job = await JobModel.create({
-    id: Number(req.body.id) || Date.now(),
-    verified: true,
-    appliedUsers: [],
-    ...req.body,
-    ...translated
-  });
-  res.status(201).json(job);
+    const posterPhone = clean10(req.body.phone || req.body.postedByPhone || '');
+    const posterName = String(req.body.postedBy || '').trim();
+
+    const job = await JobModel.create({
+      id: Number(req.body.id) || Date.now(),
+      verified: true,
+      appliedUsers: [],
+      ...req.body,
+      phone: posterPhone,
+      postedBy: posterName,
+      ...translated
+    });
+    res.status(201).json(job);
+  } catch (err) {
+    console.error('POST /api/jobs error:', err.message);
+    res.status(500).json({ error: 'Failed to create job' });
+  }
 });
 
 app.post('/api/jobs/:id/apply', async (req, res) => {
-  const job = await JobModel.findOne(buildFlexibleIdFilter(req.params.id));
-  if (!job) return res.status(404).json({ error: 'Job not found' });
-  const list = Array.isArray(job.appliedUsers) ? job.appliedUsers : [];
-  list.push(req.body);
-  job.appliedUsers = list;
-  await job.save();
-  res.json({ success: true, job });
+  try {
+    const job = await JobModel.findOne(buildFlexibleIdFilter(req.params.id));
+    if (!job) return res.status(404).json({ error: 'Job not found' });
+    const list = Array.isArray(job.appliedUsers) ? job.appliedUsers : [];
+    list.push(req.body);
+    job.appliedUsers = list;
+    await job.save();
+    res.json({ success: true, job });
+  } catch (err) {
+    console.error('POST /api/jobs/:id/apply error:', err.message);
+    res.status(500).json({ error: 'Failed to apply for job' });
+  }
 });
 
 app.delete('/api/jobs/:id', async (req, res) => {
-  await JobModel.deleteMany(buildFlexibleIdFilter(req.params.id));
-  res.json({ success: true });
+  try {
+    const rawId = String(req.params.id || '').trim();
+    if (!rawId) {
+      return res.status(400).json({ error: 'Invalid job ID' });
+    }
+
+    const reqPhone = clean10(req.body?.phone || req.query?.phone || '');
+    const reqPoster = String(req.body?.postedBy || req.query?.postedBy || '')
+      .trim()
+      .toLowerCase();
+
+    const filter = buildFlexibleIdFilter(rawId);
+    const existingJobs = await JobModel.find(filter).lean();
+
+    if (!existingJobs || existingJobs.length === 0) {
+      return res.status(404).json({ error: 'Job not found' });
+    }
+
+    const jobDoc = existingJobs[0];
+    const jobPhone = clean10(jobDoc.phone || jobDoc.postedByPhone || '');
+    const jobPoster = getPlainText(jobDoc.postedBy).toLowerCase();
+
+    if (jobPhone || jobPoster) {
+      const phoneMatch = Boolean(reqPhone && jobPhone && reqPhone === jobPhone);
+      const posterMatch = Boolean(reqPoster && jobPoster && reqPoster === jobPoster);
+
+      if (!phoneMatch && !posterMatch) {
+        return res.status(403).json({
+          error: 'Only the person who posted this job can delete it.'
+        });
+      }
+    }
+
+    await JobModel.deleteMany(filter);
+    return res.status(200).json({ success: true, deletedId: rawId });
+  } catch (err) {
+    console.error('DELETE /api/jobs/:id error:', err.message);
+    return res.status(500).json({ error: 'Failed to delete job on server' });
+  }
 });
 
 app.post('/api/jobs/voice-summary', async (req, res) => {
