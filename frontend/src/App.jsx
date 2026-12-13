@@ -30,7 +30,6 @@ import { safeText } from './safeText.js';
 
 const USER_STORAGE_KEY = 'rojgar_mitra_user_v1';
 const LANG_STORAGE_KEY = 'rojgar_mitra_lang_v1';
-const DELETED_JOB_IDS_KEY = 'rojgar_mitra_deleted_jobs_v1';
 
 const LANG_OPTIONS = [
   { code: 'en', label: 'EN' },
@@ -73,6 +72,10 @@ const JOB_TERM_TRANSLATIONS = {
   }
 };
 
+function normalizePhone10(val) {
+  return String(val || '').replace(/\D/g, '').slice(-10);
+}
+
 function translateDynamicJobText(rawVal, targetLang = 'en') {
   const base = safeText(rawVal, targetLang);
   if (!base) return '';
@@ -99,39 +102,6 @@ function translateDynamicJobText(rawVal, targetLang = 'en') {
   }
 
   return result;
-}
-
-function getStoredDeletedJobIds() {
-  try {
-    const raw = localStorage.getItem(DELETED_JOB_IDS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.map(String) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveDeletedJobId(jobId) {
-  if (!jobId) return;
-  const current = getStoredDeletedJobIds();
-  if (!current.includes(String(jobId))) {
-    const next = [...current, String(jobId)];
-    try {
-      localStorage.setItem(DELETED_JOB_IDS_KEY, JSON.stringify(next));
-    } catch {}
-    return next;
-  }
-  return current;
-}
-
-function removeDeletedJobId(jobId) {
-  if (!jobId) return;
-  const current = getStoredDeletedJobIds().filter((id) => id !== String(jobId));
-  try {
-    localStorage.setItem(DELETED_JOB_IDS_KEY, JSON.stringify(current));
-  } catch {}
-  return current;
 }
 
 function BrandLogo({ size = 48 }) {
@@ -232,6 +202,8 @@ const UI_TEXT = {
     applyBtn: 'Apply Now',
     appliedBadge: 'Applied ✓',
     deleteBtn: 'Delete',
+    onlyOwnerDeleteErr: 'Only the person who posted this job can delete it.',
+    deleteFailedErr: 'Could not delete job from server. Please try again.',
     noJobs: 'No matching jobs found right now.',
     addToolBtn: 'Share Tool',
     noTools: 'No tools listed yet.',
@@ -284,6 +256,8 @@ const UI_TEXT = {
     applyBtn: 'আবেদন করুন',
     appliedBadge: 'আবেদন করা হয়েছে ✓',
     deleteBtn: 'মুছে ফেলুন',
+    onlyOwnerDeleteErr: 'যে ব্যক্তি এই কাজটি পোস্ট করেছেন, শুধু তিনিই এটি ডিলিট করতে পারবেন।',
+    deleteFailedErr: 'সার্ভার থেকে কাজটি ডিলিট করা যায়নি। আবার চেষ্টা করুন।',
     noJobs: 'এই মুহূর্তে কোনো মানানসই কাজ পাওয়া যায়নি।',
     addToolBtn: 'টুল শেয়ার করুন',
     noTools: 'এখনো কোনো টুল যুক্ত করা হয়নি।',
@@ -336,6 +310,8 @@ const UI_TEXT = {
     applyBtn: 'आवेदन करें',
     appliedBadge: 'आवेदन हो गया ✓',
     deleteBtn: 'हटाएं',
+    onlyOwnerDeleteErr: 'जिसने यह काम पोस्ट किया है, केवल वही इसे हटा सकता है।',
+    deleteFailedErr: 'सर्वर से काम हटाया नहीं जा सका। कृपया फिर प्रयास करें।',
     noJobs: 'अभी कोई काम नहीं मिला।',
     addToolBtn: 'औज़ार जोड़ें',
     noTools: 'अभी कोई औज़ार उपलब्ध नहीं है।',
@@ -376,9 +352,9 @@ export default function App() {
   const [jobs, setJobs] = useState([]);
   const [tools, setTools] = useState([]);
   const [reels, setReels] = useState([]);
-  const [deletedJobIds, setDeletedJobIds] = useState(getStoredDeletedJobIds);
   const [appliedJobIds, setAppliedJobIds] = useState([]);
   const [statusBanner, setStatusBanner] = useState('');
+  const [errorBanner, setErrorBanner] = useState('');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCity, setSelectedCity] = useState('ALL');
@@ -420,10 +396,37 @@ export default function App() {
   const tx = (val) => translateDynamicJobText(val, lang);
 
   const notify = (msg) => {
+    setErrorBanner('');
     setStatusBanner(msg);
     setTimeout(() => {
       setStatusBanner((prev) => (prev === msg ? '' : prev));
     }, 3500);
+  };
+
+  const showError = (msg) => {
+    setStatusBanner('');
+    setErrorBanner(msg);
+    setTimeout(() => {
+      setErrorBanner((prev) => (prev === msg ? '' : prev));
+    }, 4000);
+  };
+
+  const canUserDeleteJob = (job) => {
+    if (!user) return false;
+    const currentPhone = normalizePhone10(safeText(user.phone, 'en'));
+    const jobPhone = normalizePhone10(safeText(job.phone || job.postedByPhone, 'en'));
+
+    if (currentPhone && jobPhone) {
+      return currentPhone === jobPhone;
+    }
+
+    const currentName = safeText(user.name, 'en').trim().toLowerCase();
+    const jobPosterName = safeText(job.postedBy, 'en').trim().toLowerCase();
+    if (currentName && jobPosterName) {
+      return currentName === jobPosterName;
+    }
+
+    return false;
   };
 
   const stopJobCamera = () => {
@@ -584,20 +587,12 @@ export default function App() {
       } catch {}
     }
 
-    const activeJobsList = jobs.filter((job, idx) => {
-      const jId = String(safeText(job._id || job.id, 'en') || `job-${idx}`);
-      return !deletedJobIds.includes(jId);
-    });
-
-    if (aiReply && activeJobsList.length > 0) {
-      speakJobsOneByOne(activeJobsList, voiceInput || searchQuery || 'jobs', validLang, true);
+    if (aiReply && jobs.length > 0) {
+      speakJobsOneByOne(jobs, voiceInput || searchQuery || 'jobs', validLang, true);
     }
   };
 
   const fetchAllData = async () => {
-    const currentDeleted = getStoredDeletedJobIds();
-    setDeletedJobIds(currentDeleted);
-
     try {
       const [jobsRes, toolsRes, reelsRes] = await Promise.allSettled([
         fetch(`${API_BASE_URL}/api/jobs`).then((r) => (r.ok ? r.json() : [])),
@@ -611,11 +606,7 @@ export default function App() {
           : Array.isArray(jobsRes.value?.jobs)
           ? jobsRes.value.jobs
           : [];
-        const visibleList = list.filter((j, idx) => {
-          const idStr = String(safeText(j._id || j.id, 'en') || `job-${idx}`);
-          return !currentDeleted.includes(idStr);
-        });
-        setJobs(visibleList);
+        setJobs(list);
       }
 
       if (toolsRes.status === 'fulfilled') {
@@ -735,8 +726,8 @@ export default function App() {
       const titleStr = translateDynamicJobText(job.title, lang).toLowerCase();
       const locStr = translateDynamicJobText(job.location, lang).toLowerCase();
       const descStr = translateDynamicJobText(job.description, lang).toLowerCase();
-      const cityEnglish = safeText(job.location, 'en');
-      const matchesCity = selectedCity === 'ALL' || cityEnglish === selectedCity;
+      const localizedCity = translateDynamicJobText(job.location, lang);
+      const matchesCity = selectedCity === 'ALL' || localizedCity === selectedCity;
       return (
         matchesCity &&
         (titleStr.includes(qLower) || locStr.includes(qLower) || descStr.includes(qLower))
@@ -821,17 +812,18 @@ export default function App() {
     }
     setJobFormError('');
 
-    const generatedId = `job-${Date.now()}`;
+    const posterName = safeText(user?.name, 'en') || 'Employer';
+    const posterPhone = normalizePhone10(safeText(user?.phone, 'en'));
+
     const newJobPayload = {
-      id: generatedId,
       title: jobTitle.trim(),
       location: jobLocation.trim() || 'Kolkata',
       wage: jobWage.trim() || '₹600 / Day',
       description: jobDesc.trim(),
       photo: jobPhoto,
       imageUrl: jobPhoto,
-      postedBy: tx(user?.name) || 'Employer',
-      phone: tx(user?.phone) || ''
+      postedBy: posterName,
+      phone: posterPhone
     };
 
     try {
@@ -841,25 +833,12 @@ export default function App() {
         body: JSON.stringify(newJobPayload)
       });
       if (res.ok) {
-        const created = await res.json().catch(() => null);
-        const createdJob = created?.job || created || {};
-        const finalId = String(createdJob._id || createdJob.id || generatedId);
-        removeDeletedJobId(finalId);
-        setDeletedJobIds(getStoredDeletedJobIds());
-        setJobs((prev) => [
-          {
-            ...newJobPayload,
-            ...createdJob,
-            id: finalId,
-            photo: createdJob.photo || createdJob.imageUrl || jobPhoto
-          },
-          ...prev
-        ]);
+        await fetchAllData();
       } else {
-        setJobs((prev) => [newJobPayload, ...prev]);
+        setJobs((prev) => [{ id: `local-${Date.now()}`, ...newJobPayload }, ...prev]);
       }
     } catch {
-      setJobs((prev) => [newJobPayload, ...prev]);
+      setJobs((prev) => [{ id: `local-${Date.now()}`, ...newJobPayload }, ...prev]);
     }
 
     stopJobCamera();
@@ -884,40 +863,68 @@ export default function App() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          applicantName: tx(user?.name) || 'Worker',
-          phone: tx(user?.phone) || '',
-          skill: tx(user?.skill) || ''
+          applicantName: safeText(user?.name, 'en') || 'Worker',
+          phone: normalizePhone10(safeText(user?.phone, 'en')),
+          skill: safeText(user?.skill, 'en') || ''
         })
       });
     } catch {}
   };
 
-  const handleDeleteJob = async (jobId, fallbackKey) => {
-    const targetKey = String(jobId || fallbackKey);
-    const updatedDeleted = saveDeletedJobId(targetKey) || [];
-    setDeletedJobIds(updatedDeleted);
-    setJobs((prev) =>
-      prev.filter((j, idx) => {
-        const currentId = String(safeText(j._id || j.id, 'en') || `job-${idx}`);
-        return currentId !== targetKey;
-      })
-    );
-    notify(t.deleteBtn + ' ✓');
+  const handleDeleteJob = async (job, fallbackKey) => {
+    if (!canUserDeleteJob(job)) {
+      showError(t.onlyOwnerDeleteErr);
+      return;
+    }
 
-    if (!jobId) return;
-    try {
-      const delRes = await fetch(
-        `${API_BASE_URL}/api/jobs/${encodeURIComponent(jobId)}`,
-        { method: 'DELETE' }
+    const jobId = safeText(job._id || job.id, 'en');
+    const targetKey = String(jobId || fallbackKey);
+    const requesterPhone = normalizePhone10(safeText(user?.phone, 'en'));
+    const requesterName = safeText(user?.name, 'en');
+
+    if (!jobId) {
+      setJobs((prev) =>
+        prev.filter((j, idx) => {
+          const currentId = String(safeText(j._id || j.id, 'en') || `job-${idx}`);
+          return currentId !== targetKey;
+        })
       );
-      if (!delRes.ok) {
-        await fetch(`${API_BASE_URL}/api/jobs/${encodeURIComponent(jobId)}/delete`, {
-          method: 'POST',
+      notify(t.deleteBtn + ' ✓');
+      return;
+    }
+
+    try {
+      const params = new URLSearchParams();
+      if (requesterPhone) params.set('phone', requesterPhone);
+      if (requesterName) params.set('postedBy', requesterName);
+
+      const queryStr = params.toString() ? `?${params.toString()}` : '';
+      const res = await fetch(
+        `${API_BASE_URL}/api/jobs/${encodeURIComponent(jobId)}${queryStr}`,
+        {
+          method: 'DELETE',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: jobId })
-        }).catch(() => {});
+          body: JSON.stringify({
+            phone: requesterPhone,
+            postedBy: requesterName
+          })
+        }
+      );
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        showError(safeText(errData.error, lang) || t.deleteFailedErr);
+        return;
       }
-    } catch {}
+
+      setJobs((prev) =>
+        prev.filter((j) => safeText(j._id || j.id, 'en') !== String(jobId))
+      );
+      await fetchAllData();
+      notify(t.deleteBtn + ' ✓');
+    } catch {
+      showError(t.deleteFailedErr);
+    }
   };
 
   const handleCreateTool = async (e) => {
@@ -927,8 +934,8 @@ export default function App() {
       name: toolName.trim(),
       location: toolLocation.trim() || 'Kolkata',
       rent: toolRent.trim() || '₹150/day',
-      ownerName: tx(user?.name) || 'Member',
-      phone: tx(user?.phone) || ''
+      ownerName: safeText(user?.name, 'en') || 'Member',
+      phone: normalizePhone10(safeText(user?.phone, 'en'))
     };
     try {
       const res = await fetch(`${API_BASE_URL}/api/tools`, {
@@ -937,8 +944,7 @@ export default function App() {
         body: JSON.stringify(payload)
       });
       if (res.ok) {
-        const created = await res.json().catch(() => null);
-        setTools((prev) => [created?.tool || created || payload, ...prev]);
+        await fetchAllData();
       } else {
         setTools((prev) => [{ id: Date.now(), ...payload }, ...prev]);
       }
@@ -957,7 +963,7 @@ export default function App() {
     const payload = {
       caption: reelCaption.trim() || 'Skill Reel',
       videoUrl: reelUrl.trim(),
-      uploadedBy: tx(user?.name) || 'Member'
+      uploadedBy: safeText(user?.name, 'en') || 'Member'
     };
     try {
       const res = await fetch(`${API_BASE_URL}/api/reels`, {
@@ -966,8 +972,7 @@ export default function App() {
         body: JSON.stringify(payload)
       });
       if (res.ok) {
-        const created = await res.json().catch(() => null);
-        setReels((prev) => [created?.reel || created || payload, ...prev]);
+        await fetchAllData();
       } else {
         setReels((prev) => [{ id: Date.now(), ...payload }, ...prev]);
       }
@@ -988,8 +993,8 @@ export default function App() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            userName: tx(user?.name) || 'Guest User',
-            phone: tx(user?.phone) || '',
+            userName: safeText(user?.name, 'en') || 'Guest User',
+            phone: normalizePhone10(safeText(user?.phone, 'en')),
             location: coords || jobLocation || 'Kolkata',
             lang
           })
@@ -1021,20 +1026,15 @@ export default function App() {
     );
   }
 
-  const visibleJobs = jobs.filter((job, idx) => {
-    const idStr = String(safeText(job._id || job.id, 'en') || `job-${idx}`);
-    return !deletedJobIds.includes(idStr);
-  });
-
   const cities = Array.from(
     new Set(
-      visibleJobs
+      jobs
         .map((j) => translateDynamicJobText(j.location, lang))
         .filter((loc) => Boolean(loc && loc.trim()))
     )
   );
 
-  const filteredJobs = visibleJobs.filter((job) => {
+  const filteredJobs = jobs.filter((job) => {
     const q = searchQuery.trim().toLowerCase();
     const titleStr = translateDynamicJobText(job.title, lang).toLowerCase();
     const locStr = translateDynamicJobText(job.location, lang).toLowerCase();
@@ -1046,10 +1046,7 @@ export default function App() {
     return matchesQuery && matchesCity;
   });
 
-  const userPhoneClean = String(tx(user?.phone) || '')
-    .replace(/\D/g, '')
-    .slice(-10);
-
+  const userPhoneClean = normalizePhone10(safeText(user?.phone, 'en'));
   const displayUserName = tx(user?.name) || t.guestName;
   const displayUserRole = tx(user?.role) || t.guestRole;
 
@@ -1156,6 +1153,13 @@ export default function App() {
           </div>
         )}
 
+        {errorBanner && (
+          <div className="bg-red-50 border border-red-300 text-red-700 rounded-xl px-4 py-2.5 text-xs font-extrabold flex items-center gap-2 shadow-xs">
+            <ShieldAlert size={15} className="shrink-0" />
+            <span>{errorBanner}</span>
+          </div>
+        )}
+
         <section className="bg-white rounded-2xl p-4 sm:p-5 border border-amber-200/90 shadow-xs">
           <form
             onSubmit={handleVoiceSearch}
@@ -1212,7 +1216,7 @@ export default function App() {
                 type="button"
                 onClick={() =>
                   speakJobsOneByOne(
-                    filteredJobs.length > 0 ? filteredJobs : visibleJobs,
+                    filteredJobs.length > 0 ? filteredJobs : jobs,
                     voiceInput || searchQuery || 'jobs',
                     lang,
                     true
@@ -1450,15 +1454,14 @@ export default function App() {
                   const fallbackKey = `job-${idx}`;
                   const keyId = jobId || fallbackKey;
                   const jobImageSrc = safeText(job.photo || job.imageUrl, 'en');
+                  const canDelete = canUserDeleteJob(job);
 
                   const alreadyApplied =
                     appliedJobIds.includes(String(keyId)) ||
                     (Array.isArray(job.applicants) &&
                       userPhoneClean &&
                       job.applicants.some(
-                        (a) =>
-                          String(tx(a.phone) || '').replace(/\D/g, '').slice(-10) ===
-                          userPhoneClean
+                        (a) => normalizePhone10(safeText(a.phone, 'en')) === userPhoneClean
                       ));
 
                   return (
@@ -1516,14 +1519,16 @@ export default function App() {
                           <span>{alreadyApplied ? t.appliedBadge : t.applyBtn}</span>
                         </button>
 
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteJob(jobId, fallbackKey)}
-                          className="py-2.5 px-3.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs shrink-0"
-                        >
-                          <Trash2 size={13} />
-                          <span>{t.deleteBtn}</span>
-                        </button>
+                        {canDelete && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteJob(job, fallbackKey)}
+                            className="py-2.5 px-3.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs shrink-0"
+                          >
+                            <Trash2 size={13} />
+                            <span>{t.deleteBtn}</span>
+                          </button>
+                        )}
                       </div>
                     </div>
                   );
