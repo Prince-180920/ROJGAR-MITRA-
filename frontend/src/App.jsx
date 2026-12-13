@@ -280,10 +280,21 @@ const UI_TEXT = {
     onlyOwnerDeleteErr: 'Mistake: Only the person who posted this job can delete it.',
     deleteFailedErr: 'Could not delete job from server. Please try again.',
     noJobs: 'No matching jobs found right now.',
+    toolsTitle: 'Tools & Equipment (টুলস)',
+    toolsSub: 'Share your work tools or rent nearby tools easily.',
     addToolBtn: 'Share Tool',
+    toolNamePlaceholder: 'Tool Name (e.g. Hammer / Drill Machine)',
+    toolLocationPlaceholder: 'Location (e.g. Kolkata)',
+    toolRentPlaceholder: 'Rent (e.g. ₹100 / Day)',
+    saveToolBtn: 'Save Tool',
     missingToolErr: 'Mistake: Please enter a tool name before saving.',
     noTools: 'No tools listed yet.',
+    reelsTitle: 'Skill Video / Reels (ভিডিও / রিলস)',
+    reelsSub: 'Watch work reels or share your skill video with employers.',
     addReelBtn: 'Add Reel',
+    reelCaptionPlaceholder: 'Reel Title / Skill (e.g. Woodwork Demo)',
+    reelUrlPlaceholder: 'Video URL (optional)',
+    postReelBtn: 'Post Reel',
     missingReelErr: 'Mistake: Please enter a reel title or video link before posting.',
     noReels: 'No reels uploaded yet.',
     sosTitle: 'Emergency SOS Alert',
@@ -351,10 +362,21 @@ const UI_TEXT = {
     onlyOwnerDeleteErr: 'ভুল হয়েছে: যে ব্যক্তি এই কাজটি পোস্ট করেছেন, শুধু তিনিই এটি ডিলিট করতে পারবেন।',
     deleteFailedErr: 'সার্ভার থেকে কাজটি ডিলিট করা যায়নি। আবার চেষ্টা করুন।',
     noJobs: 'এই মুহূর্তে কোনো মানানসই কাজ পাওয়া যায়নি।',
-    addToolBtn: 'টুল শেয়ার করুন',
+    toolsTitle: 'টুলস ও যন্ত্রপাতি (Tools)',
+    toolsSub: 'আপনার কাজের যন্ত্রপাতি শেয়ার করুন বা কাছাকাছি থেকে ভাড়া নিন।',
+    addToolBtn: 'টুল শেয়ার করুন (Share Tool)',
+    toolNamePlaceholder: 'টুলের নাম (যেমন: হাতুড়ি / ড্রিল মেশিন)',
+    toolLocationPlaceholder: 'এলাকা (যেমন: কলকাতা)',
+    toolRentPlaceholder: 'ভাড়া (যেমন: ₹100 / দিন)',
+    saveToolBtn: 'টুল সেভ করুন',
     missingToolErr: 'ভুল হয়েছে: টুল সেভ করার আগে টুলের নাম লিখুন।',
     noTools: 'এখনো কোনো টুল যুক্ত করা হয়নি।',
-    addReelBtn: 'রিল যোগ করুন',
+    reelsTitle: 'স্কিল ভিডিও / রিলস (Video / Reels)',
+    reelsSub: 'কাজের ভিডিও রিল দেখুন অথবা নিজের কাজের রিল শেয়ার করুন।',
+    addReelBtn: 'রিল যোগ করুন (Add Reel)',
+    reelCaptionPlaceholder: 'রিলের শিরোনাম বা কাজের দক্ষতা',
+    reelUrlPlaceholder: 'ভিডিও লিংক (ঐচ্ছিক)',
+    postReelBtn: 'রিল পোস্ট করুন',
     missingReelErr: 'ভুল হয়েছে: রিল পোস্ট করার আগে ক্যাপশন বা ভিডিও লিংক দিন।',
     noReels: 'এখনো কোনো রিল আপলোড করা হয়নি।',
     sosTitle: 'জরুরি SOS সতর্কতা',
@@ -422,10 +444,21 @@ const UI_TEXT = {
     onlyOwnerDeleteErr: 'गलती हुई है: जिसने यह काम पोस्ट किया है, केवल वही इसे हटा सकता है।',
     deleteFailedErr: 'सर्वर से काम हटाया नहीं जा सका। कृपया फिर प्रयास करें।',
     noJobs: 'अभी कोई काम नहीं मिला।',
-    addToolBtn: 'औज़ार जोड़ें',
+    addToolBtn: 'औज़ार जोड़ें (Share Tool)',
+    toolsTitle: 'औज़ार व उपकरण (Tools)',
+    toolsSub: 'अपने औज़ार साझा करें या पास से किराए पर लें।',
+    toolNamePlaceholder: 'औज़ार का नाम (जैसे: हथौड़ा / ड्रिल मशीन)',
+    toolLocationPlaceholder: 'इलाका (जैसे: कोलकाता)',
+    toolRentPlaceholder: 'किराया (जैसे: ₹100 / दिन)',
+    saveToolBtn: 'औज़ार सेव करें',
     missingToolErr: 'गलती हुई है: औज़ार सेव करने से पहले उसका नाम लिखें।',
     noTools: 'अभी कोई औज़ार उपलब्ध नहीं है।',
-    addReelBtn: 'रील जोड़ें',
+    reelsTitle: 'स्किल वीडियो / रील्स (Video / Reels)',
+    reelsSub: 'काम के वीडियो रील्स देखें या अपना वीडियो साझा करें।',
+    addReelBtn: 'रील जोड़ें (Add Reel)',
+    reelCaptionPlaceholder: 'रील का शीर्षक या काम का कौशल',
+    reelUrlPlaceholder: 'वीडियो लिंक (वैकल्पिक)',
+    postReelBtn: 'रील पोस्ट करें',
     missingReelErr: 'गलती हुई है: रील जोड़ने से पहले शीर्षक या वीडियो लिंक लिखें।',
     noReels: 'अभी कोई रील अपलोड नहीं हुई है।',
     sosTitle: 'आपातकालीन SOS अलर्ट',
@@ -838,7 +871,12 @@ export default function App() {
       speakSingleLine(line, validLang, speechSessionRef.current, () => {
         setIsSpeaking(false);
       });
-    } else if (aiSpeechMeta?.mode === 'guide' || aiSpeechMeta?.mode === 'need_job' || aiSpeechMeta?.mode === 'empty' || aiSpeechMeta?.mode === 'suggestion') {
+    } else if (
+      aiSpeechMeta?.mode === 'guide' ||
+      aiSpeechMeta?.mode === 'need_job' ||
+      aiSpeechMeta?.mode === 'empty' ||
+      aiSpeechMeta?.mode === 'suggestion'
+    ) {
       speakMetaMessage(aiSpeechMeta, validLang);
     }
   };
@@ -930,6 +968,8 @@ export default function App() {
     clearJobSearchFilter();
     setJobScopeFilter('ALL');
     setShowJobForm(false);
+    setShowToolForm(false);
+    setShowReelForm(false);
     setJobFormError('');
     setActiveTab('jobs');
     notify(t.backBtn + ' ✓');
@@ -1277,6 +1317,22 @@ export default function App() {
     notify(t.addToolBtn + ' ✓');
   };
 
+  const handleDeleteTool = async (tool, idx) => {
+    const rawId = getJobIdentifier(tool);
+    if (!rawId) {
+      setTools((prev) => prev.filter((_, i) => i !== idx));
+      notify(t.deleteBtn + ' ✓');
+      return;
+    }
+    try {
+      await fetch(`${API_BASE_URL}/api/tools/${encodeURIComponent(rawId)}`, {
+        method: 'DELETE'
+      });
+    } catch {}
+    setTools((prev) => prev.filter((item) => getJobIdentifier(item) !== rawId));
+    notify(t.deleteBtn + ' ✓');
+  };
+
   const handleCreateReel = async (e) => {
     e.preventDefault();
     if (!reelCaption.trim() && !reelUrl.trim()) {
@@ -1306,6 +1362,22 @@ export default function App() {
     setReelUrl('');
     setShowReelForm(false);
     notify(t.addReelBtn + ' ✓');
+  };
+
+  const handleDeleteReel = async (reel, idx) => {
+    const rawId = getJobIdentifier(reel);
+    if (!rawId) {
+      setReels((prev) => prev.filter((_, i) => i !== idx));
+      notify(t.deleteBtn + ' ✓');
+      return;
+    }
+    try {
+      await fetch(`${API_BASE_URL}/api/reels/${encodeURIComponent(rawId)}`, {
+        method: 'DELETE'
+      });
+    } catch {}
+    setReels((prev) => prev.filter((item) => getJobIdentifier(item) !== rawId));
+    notify(t.deleteBtn + ' ✓');
   };
 
   const handleTriggerSos = async () => {
@@ -1451,558 +1523,573 @@ export default function App() {
           </div>
         )}
 
-        <section className="bg-[#FDF8EA] rounded-3xl p-4 sm:p-6 border border-amber-300/80 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row items-start gap-4">
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-amber-200/80 via-amber-100 to-orange-100 border border-amber-300 flex items-center justify-center shrink-0 shadow-2xs relative">
-              <HardHat size={34} className="text-[#7C1D1D]" />
-              <span className="w-7 h-7 rounded-full bg-white border border-amber-300 flex items-center justify-center absolute -bottom-1.5 -right-1.5 shadow-xs">
-                <Mic size={14} className="text-red-600" />
-              </span>
-            </div>
+        {activeTab === 'jobs' && (
+          <>
+            <section className="bg-[#FDF8EA] rounded-3xl p-4 sm:p-6 border border-amber-300/80 shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row items-start gap-4">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-amber-200/80 via-amber-100 to-orange-100 border border-amber-300 flex items-center justify-center shrink-0 shadow-2xs relative">
+                  <HardHat size={34} className="text-[#7C1D1D]" />
+                  <span className="w-7 h-7 rounded-full bg-white border border-amber-300 flex items-center justify-center absolute -bottom-1.5 -right-1.5 shadow-xs">
+                    <Mic size={14} className="text-red-600" />
+                  </span>
+                </div>
 
-            <div className="space-y-1.5 min-w-0 flex-1">
-              <h2 className="text-base sm:text-xl font-black text-slate-900 flex items-center gap-2">
-                <Mic size={19} className="text-slate-700 shrink-0" />
-                <span>{t.voiceAssistant}</span>
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-700 font-medium">
-                {t.voiceSub}
-              </p>
-              <div className="pt-0.5 flex flex-wrap items-center gap-2">
+                <div className="space-y-1.5 min-w-0 flex-1">
+                  <h2 className="text-base sm:text-xl font-black text-slate-900 flex items-center gap-2">
+                    <Mic size={19} className="text-slate-700 shrink-0" />
+                    <span>{t.voiceAssistant}</span>
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-700 font-medium">
+                    {t.voiceSub}
+                  </p>
+                  <div className="pt-0.5 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => speakGuideMessage(lang)}
+                      className="px-3.5 py-1.5 rounded-full bg-[#FBF2D8] hover:bg-amber-100 text-slate-900 border border-amber-300/90 text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-2xs"
+                    >
+                      <Volume2 size={14} className="text-[#7C1D1D]" />
+                      <span>{t.listenGuideBtn}</span>
+                      <span className="inline-flex items-center gap-1 text-slate-700">
+                        <Play size={11} className="fill-current" />
+                        <span>{t.playLabel}</span>
+                      </span>
+                    </button>
+
+                    {isSpeaking && (
+                      <button
+                        type="button"
+                        onClick={stopAudio}
+                        className="px-3 py-1.5 rounded-full bg-red-50 text-red-600 border border-red-200 text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Square size={11} />
+                        <span>{t.stopVoice}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <form
+                onSubmit={handleVoiceSearch}
+                className="grid grid-cols-1 md:grid-cols-12 gap-3"
+              >
                 <button
                   type="button"
-                  onClick={() => speakGuideMessage(lang)}
-                  className="px-3.5 py-1.5 rounded-full bg-[#FBF2D8] hover:bg-amber-100 text-slate-900 border border-amber-300/90 text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-2xs"
+                  onClick={toggleVoiceListen}
+                  className={`md:col-span-7 py-3.5 px-5 rounded-2xl text-sm sm:text-base font-black inline-flex items-center justify-center gap-3 cursor-pointer transition shadow-sm border ${
+                    isListening
+                      ? 'bg-red-600 text-white border-red-700 animate-pulse'
+                      : 'bg-gradient-to-r from-[#D98208] via-[#F2B729] to-[#F7C948] hover:from-[#C57405] hover:to-[#EBB82F] text-[#261404] border-amber-500/50'
+                  }`}
                 >
-                  <Volume2 size={14} className="text-[#7C1D1D]" />
-                  <span>{t.listenGuideBtn}</span>
-                  <span className="inline-flex items-center gap-1 text-slate-700">
-                    <Play size={11} className="fill-current" />
-                    <span>{t.playLabel}</span>
-                  </span>
+                  <AudioWaveform size={18} />
+                  <Mic size={18} />
+                  <span>{isListening ? t.listeningBadge : t.tapToSpeak}</span>
+                  <AudioWaveform size={18} />
                 </button>
 
-                {isSpeaking && (
+                <button
+                  type="submit"
+                  className="md:col-span-5 py-3.5 px-5 rounded-2xl bg-[#FFFDF7] hover:bg-amber-50 text-slate-900 border border-amber-300 text-sm sm:text-base font-black inline-flex items-center justify-center gap-2.5 cursor-pointer shadow-2xs transition"
+                >
+                  <Search size={18} className="text-slate-800" />
+                  <span>{t.askBtn}</span>
+                </button>
+              </form>
+
+              <div className="space-y-2">
+                <p className="text-xs font-extrabold text-slate-700">
+                  {t.quickTradeTitle}
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {QUICK_SKILL_CHIPS.map((chip) => {
+                    const { key, query, labels, Icon } = chip;
+                    const labelText = labels[lang] || labels.en;
+                    const isSelected =
+                      searchQuery.trim().toLowerCase() === labelText.trim().toLowerCase() ||
+                      searchQuery.trim().toLowerCase() === query.trim().toLowerCase();
+
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => handleQuickSkillSearch(chip)}
+                        className={`px-3.5 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer border transition ${
+                          isSelected
+                            ? 'bg-amber-400 text-[#3B0808] border-amber-500 shadow-2xs'
+                            : 'bg-[#FFFDF7] hover:bg-amber-100/80 text-slate-800 border-amber-300/80'
+                        }`}
+                      >
+                        <Icon size={14} className="text-[#7C1D1D] shrink-0" />
+                        <span>{labelText}</span>
+                      </button>
+                    );
+                  })}
+
+                  {(searchQuery || voiceActiveFilter) && (
+                    <button
+                      type="button"
+                      onClick={clearJobSearchFilter}
+                      className="px-3 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer border border-red-300 bg-red-50 hover:bg-red-100 text-red-700 transition"
+                      title={t.clearFilterBtn}
+                    >
+                      <Delete size={14} className="shrink-0" />
+                      <span>{t.clearFilterBtn}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            <div className="bg-[#FDF8EA] border border-amber-300/85 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-2xs">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <Volume2 size={18} className="text-amber-700 shrink-0" />
+                <p className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
+                  {aiReply ||
+                    `${t.voiceBarPrefix} (Job 1 of ${Math.max(1, scopedJobs.length)}): "${
+                      scopedJobs[0]
+                        ? `${tx(scopedJobs[0].title)}${
+                            scopedJobs[0].location ? `, ${tx(scopedJobs[0].location)}` : ''
+                          }${scopedJobs[0].wage ? `, ${tx(scopedJobs[0].wage)}` : ''}`
+                        : t.voiceAssistant
+                    }"`}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="hidden sm:flex items-center gap-0.5 text-amber-700/80 px-1">
+                  <span className="w-1 h-2.5 rounded-full bg-amber-600/70" />
+                  <span className="w-1 h-4 rounded-full bg-amber-700" />
+                  <span className="w-1 h-2 rounded-full bg-amber-600/70" />
+                  <span className="w-1 h-5 rounded-full bg-amber-700" />
+                  <span className="w-1 h-3 rounded-full bg-amber-600/70" />
+                  <span className="w-1 h-4.5 rounded-full bg-amber-700" />
+                  <span className="w-1 h-2.5 rounded-full bg-amber-600/70" />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (
+                      aiSpeechMeta?.mode === 'empty' ||
+                      aiSpeechMeta?.mode === 'suggestion' ||
+                      aiSpeechMeta?.mode === 'need_job'
+                    ) {
+                      speakMetaMessage(aiSpeechMeta, lang);
+                    } else {
+                      speakMatchedJobsOneByOne(
+                        displayJobs,
+                        voiceInput || searchQuery || 'jobs',
+                        lang,
+                        true
+                      );
+                    }
+                  }}
+                  className="w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-slate-900 inline-flex items-center justify-center cursor-pointer"
+                  title="Play"
+                >
+                  <Play size={14} className="fill-current" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={stopAudio}
+                  className="w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-slate-900 inline-flex items-center justify-center cursor-pointer"
+                  title="Pause"
+                >
+                  <Pause size={14} className="fill-current" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+              <div className="flex-1 flex items-center gap-2 bg-white border border-amber-300/90 rounded-xl px-4 py-2.5 focus-within:border-[#7C1D1D] shadow-2xs">
+                <Search size={17} className="text-slate-400 shrink-0" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setVoiceInput(e.target.value);
+                    setVoiceActiveFilter('');
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleVoiceSearch(null, searchQuery);
+                    }
+                  }}
+                  placeholder={t.searchPlaceholder}
+                  className="w-full text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                />
+                {(searchQuery || voiceActiveFilter) && (
                   <button
                     type="button"
-                    onClick={stopAudio}
-                    className="px-3 py-1.5 rounded-full bg-red-50 text-red-600 border border-red-200 text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                    onClick={clearJobSearchFilter}
+                    className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-[#7C1D1D] inline-flex items-center gap-1 text-xs font-extrabold cursor-pointer shrink-0"
+                    title={t.clearFilterBtn}
                   >
-                    <Square size={11} />
-                    <span>{t.stopVoice}</span>
+                    <Delete size={15} />
                   </button>
                 )}
               </div>
-            </div>
-          </div>
 
-          <form
-            onSubmit={handleVoiceSearch}
-            className="grid grid-cols-1 md:grid-cols-12 gap-3"
-          >
-            <button
-              type="button"
-              onClick={toggleVoiceListen}
-              className={`md:col-span-7 py-3.5 px-5 rounded-2xl text-sm sm:text-base font-black inline-flex items-center justify-center gap-3 cursor-pointer transition shadow-sm border ${
-                isListening
-                  ? 'bg-red-600 text-white border-red-700 animate-pulse'
-                  : 'bg-gradient-to-r from-[#D98208] via-[#F2B729] to-[#F7C948] hover:from-[#C57405] hover:to-[#EBB82F] text-[#261404] border-amber-500/50'
-              }`}
-            >
-              <AudioWaveform size={18} />
-              <Mic size={18} />
-              <span>{isListening ? t.listeningBadge : t.tapToSpeak}</span>
-              <AudioWaveform size={18} />
-            </button>
-
-            <button
-              type="submit"
-              className="md:col-span-5 py-3.5 px-5 rounded-2xl bg-[#FFFDF7] hover:bg-amber-50 text-slate-900 border border-amber-300 text-sm sm:text-base font-black inline-flex items-center justify-center gap-2.5 cursor-pointer shadow-2xs transition"
-            >
-              <Search size={18} className="text-slate-800" />
-              <span>{t.askBtn}</span>
-            </button>
-          </form>
-
-          <div className="space-y-2">
-            <p className="text-xs font-extrabold text-slate-700">
-              {t.quickTradeTitle}
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
-              {QUICK_SKILL_CHIPS.map((chip) => {
-                const { key, query, labels, Icon } = chip;
-                const labelText = labels[lang] || labels.en;
-                const isSelected =
-                  searchQuery.trim().toLowerCase() === labelText.trim().toLowerCase() ||
-                  searchQuery.trim().toLowerCase() === query.trim().toLowerCase();
-
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => handleQuickSkillSearch(chip)}
-                    className={`px-3.5 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer border transition ${
-                      isSelected
-                        ? 'bg-amber-400 text-[#3B0808] border-amber-500 shadow-2xs'
-                        : 'bg-[#FFFDF7] hover:bg-amber-100/80 text-slate-800 border-amber-300/80'
-                    }`}
-                  >
-                    <Icon size={14} className="text-[#7C1D1D] shrink-0" />
-                    <span>{labelText}</span>
-                  </button>
-                );
-              })}
-
-              {(searchQuery || voiceActiveFilter) && (
-                <button
-                  type="button"
-                  onClick={clearJobSearchFilter}
-                  className="px-3 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer border border-red-300 bg-red-50 hover:bg-red-100 text-red-700 transition"
-                  title={t.clearFilterBtn}
+              <div className="flex items-center gap-2 bg-white border border-amber-300/90 rounded-xl px-4 py-2.5 shadow-2xs shrink-0">
+                <MapPin size={16} className="text-red-500 shrink-0" />
+                <select
+                  value={selectedCity}
+                  onChange={(e) => setSelectedCity(e.target.value)}
+                  className="bg-transparent text-xs sm:text-sm font-bold text-slate-800 focus:outline-none cursor-pointer"
                 >
-                  <Delete size={14} className="shrink-0" />
-                  <span>{t.clearFilterBtn}</span>
-                </button>
-              )}
-            </div>
-          </div>
-        </section>
+                  <option value="ALL">{t.allLocations}</option>
+                  {cities.map((city, cIdx) => (
+                    <option key={`${city}-${cIdx}`} value={city}>
+                      {city}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-        <div className="bg-[#FDF8EA] border border-amber-300/85 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-2xs">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <Volume2 size={18} className="text-amber-700 shrink-0" />
-            <p className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
-              {aiReply ||
-                `${t.voiceBarPrefix} (Job 1 of ${Math.max(1, scopedJobs.length)}): "${
-                  scopedJobs[0]
-                    ? `${tx(scopedJobs[0].title)}${
-                        scopedJobs[0].location ? `, ${tx(scopedJobs[0].location)}` : ''
-                      }${scopedJobs[0].wage ? `, ${tx(scopedJobs[0].wage)}` : ''}`
-                    : t.voiceAssistant
-                }"`}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden sm:flex items-center gap-0.5 text-amber-700/80 px-1">
-              <span className="w-1 h-2.5 rounded-full bg-amber-600/70" />
-              <span className="w-1 h-4 rounded-full bg-amber-700" />
-              <span className="w-1 h-2 rounded-full bg-amber-600/70" />
-              <span className="w-1 h-5 rounded-full bg-amber-700" />
-              <span className="w-1 h-3 rounded-full bg-amber-600/70" />
-              <span className="w-1 h-4.5 rounded-full bg-amber-700" />
-              <span className="w-1 h-2.5 rounded-full bg-amber-600/70" />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (aiSpeechMeta?.mode === 'empty' || aiSpeechMeta?.mode === 'suggestion' || aiSpeechMeta?.mode === 'need_job') {
-                  speakMetaMessage(aiSpeechMeta, lang);
-                } else {
-                  speakMatchedJobsOneByOne(
-                    displayJobs,
-                    voiceInput || searchQuery || 'jobs',
-                    lang,
-                    true
-                  );
-                }
-              }}
-              className="w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-slate-900 inline-flex items-center justify-center cursor-pointer"
-              title="Play"
-            >
-              <Play size={14} className="fill-current" />
-            </button>
-
-            <button
-              type="button"
-              onClick={stopAudio}
-              className="w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-slate-900 inline-flex items-center justify-center cursor-pointer"
-              title="Pause"
-            >
-              <Pause size={14} className="fill-current" />
-            </button>
-          </div>
-        </div>
-
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
-          <div className="flex-1 flex items-center gap-2 bg-white border border-amber-300/90 rounded-xl px-4 py-2.5 focus-within:border-[#7C1D1D] shadow-2xs">
-            <Search size={17} className="text-slate-400 shrink-0" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setVoiceInput(e.target.value);
-                setVoiceActiveFilter('');
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  handleVoiceSearch(null, searchQuery);
-                }
-              }}
-              placeholder={t.searchPlaceholder}
-              className="w-full text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
-            />
-            {(searchQuery || voiceActiveFilter) && (
               <button
                 type="button"
-                onClick={clearJobSearchFilter}
-                className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-[#7C1D1D] inline-flex items-center gap-1 text-xs font-extrabold cursor-pointer shrink-0"
-                title={t.clearFilterBtn}
+                onClick={openJobPostTab}
+                className="px-5 py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 shadow-sm"
               >
-                <Delete size={15} />
+                <Plus size={16} />
+                <span>{t.postJobBtn}</span>
               </button>
-            )}
-          </div>
+            </div>
 
-          <div className="flex items-center gap-2 bg-white border border-amber-300/90 rounded-xl px-4 py-2.5 shadow-2xs shrink-0">
-            <MapPin size={16} className="text-red-500 shrink-0" />
-            <select
-              value={selectedCity}
-              onChange={(e) => setSelectedCity(e.target.value)}
-              className="bg-transparent text-xs sm:text-sm font-bold text-slate-800 focus:outline-none cursor-pointer"
-            >
-              <option value="ALL">{t.allLocations}</option>
-              {cities.map((city, cIdx) => (
-                <option key={`${city}-${cIdx}`} value={city}>
-                  {city}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <button
-            type="button"
-            onClick={openJobPostTab}
-            className="px-5 py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 shadow-sm"
-          >
-            <Plus size={16} />
-            <span>{t.postJobBtn}</span>
-          </button>
-        </div>
-
-        {activeTab === 'jobs' && (
-          <section className="space-y-4">
-            {showJobForm && (
-              <form
-                onSubmit={handleCreateJob}
-                className="bg-white rounded-2xl p-4 sm:p-5 border-2 border-amber-300 shadow-md space-y-4"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm sm:text-base font-black text-[#7C1D1D] inline-flex items-center gap-2">
-                    <Plus size={16} />
-                    <span>{t.postJobBtn}</span>
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      stopJobCamera();
-                      setShowJobForm(false);
-                      setJobFormError('');
-                    }}
-                    className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
-                    title="Close"
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-
-                {jobFormError && (
-                  <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-3.5 py-2.5 text-xs font-extrabold">
-                    {jobFormError}
-                  </div>
-                )}
-
-                <div className="bg-amber-50/80 border-2 border-dashed border-amber-300 rounded-2xl p-4 space-y-3">
-                  <div className="space-y-0.5">
-                    <p className="text-xs sm:text-sm font-extrabold text-[#7C1D1D] inline-flex items-center gap-1.5">
-                      <ImagePlus size={16} />
-                      <span>{t.jobPhotoLabel}</span>
-                    </p>
-                    <p className="text-xs text-slate-600">{t.jobPhotoSub}</p>
+            <section className="space-y-4">
+              {showJobForm && (
+                <form
+                  onSubmit={handleCreateJob}
+                  className="bg-white rounded-2xl p-4 sm:p-5 border-2 border-amber-300 shadow-md space-y-4"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm sm:text-base font-black text-[#7C1D1D] inline-flex items-center gap-2">
+                      <Plus size={16} />
+                      <span>{t.postJobBtn}</span>
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        stopJobCamera();
+                        setShowJobForm(false);
+                        setJobFormError('');
+                      }}
+                      className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
+                      title="Close"
+                    >
+                      <X size={16} />
+                    </button>
                   </div>
 
-                  <input
-                    ref={jobFileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleJobPhotoFile}
-                    className="hidden"
-                  />
+                  {jobFormError && (
+                    <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-3.5 py-2.5 text-xs font-extrabold">
+                      {jobFormError}
+                    </div>
+                  )}
 
-                  {jobPhoto ? (
-                    <div className="flex flex-col sm:flex-row items-center gap-4 bg-white p-3 rounded-xl border border-amber-200">
-                      <img
-                        src={jobPhoto}
-                        alt="Job preview"
-                        className="w-28 h-24 rounded-xl object-cover border border-amber-300 shrink-0"
-                      />
-                      <div className="flex flex-wrap items-center gap-2">
+                  <div className="bg-amber-50/80 border-2 border-dashed border-amber-300 rounded-2xl p-4 space-y-3">
+                    <div className="space-y-0.5">
+                      <p className="text-xs sm:text-sm font-extrabold text-[#7C1D1D] inline-flex items-center gap-1.5">
+                        <ImagePlus size={16} />
+                        <span>{t.jobPhotoLabel}</span>
+                      </p>
+                      <p className="text-xs text-slate-600">{t.jobPhotoSub}</p>
+                    </div>
+
+                    <input
+                      ref={jobFileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleJobPhotoFile}
+                      className="hidden"
+                    />
+
+                    {jobPhoto ? (
+                      <div className="flex flex-col sm:flex-row items-center gap-4 bg-white p-3 rounded-xl border border-amber-200">
+                        <img
+                          src={jobPhoto}
+                          alt="Job preview"
+                          className="w-28 h-24 rounded-xl object-cover border border-amber-300 shrink-0"
+                        />
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => jobFileInputRef.current?.click()}
+                            className="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-[#7C1D1D] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <ImagePlus size={14} />
+                            <span>{t.uploadPhotoBtn}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setJobPhoto('');
+                              startJobCamera();
+                            }}
+                            className="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 text-slate-800 border border-amber-300 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <RefreshCw size={14} />
+                            <span>{t.retakePhotoBtn}</span>
+                          </button>
+                        </div>
+                      </div>
+                    ) : jobCameraOpen ? (
+                      <div className="space-y-2.5 bg-white p-3 rounded-xl border border-amber-200">
+                        <video
+                          ref={jobVideoRef}
+                          autoPlay
+                          playsInline
+                          muted
+                          className="w-full max-h-56 rounded-xl object-cover bg-black"
+                        />
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={captureJobCameraPhoto}
+                            className="px-4 py-2 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Camera size={14} />
+                            <span>{t.capturePhotoBtn}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={stopJobCamera}
+                            className="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer"
+                          >
+                            Close Camera
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-2.5">
                         <button
                           type="button"
                           onClick={() => jobFileInputRef.current?.click()}
-                          className="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-[#7C1D1D] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                          className="px-4 py-2 rounded-xl bg-white hover:bg-amber-100 text-[#7C1D1D] border border-amber-300 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
                         >
                           <ImagePlus size={14} />
                           <span>{t.uploadPhotoBtn}</span>
                         </button>
+
                         <button
                           type="button"
-                          onClick={() => {
-                            setJobPhoto('');
-                            startJobCamera();
-                          }}
-                          className="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 text-slate-800 border border-amber-300 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <RefreshCw size={14} />
-                          <span>{t.retakePhotoBtn}</span>
-                        </button>
-                      </div>
-                    </div>
-                  ) : jobCameraOpen ? (
-                    <div className="space-y-2.5 bg-white p-3 rounded-xl border border-amber-200">
-                      <video
-                        ref={jobVideoRef}
-                        autoPlay
-                        playsInline
-                        muted
-                        className="w-full max-h-56 rounded-xl object-cover bg-black"
-                      />
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={captureJobCameraPhoto}
-                          className="px-4 py-2 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                          onClick={startJobCamera}
+                          className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#3B0808] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
                         >
                           <Camera size={14} />
-                          <span>{t.capturePhotoBtn}</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={stopJobCamera}
-                          className="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer"
-                        >
-                          Close Camera
+                          <span>{t.takePhotoBtn}</span>
                         </button>
                       </div>
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => jobFileInputRef.current?.click()}
-                        className="px-4 py-2 rounded-xl bg-white hover:bg-amber-100 text-[#7C1D1D] border border-amber-300 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
-                      >
-                        <ImagePlus size={14} />
-                        <span>{t.uploadPhotoBtn}</span>
-                      </button>
+                    )}
+                  </div>
 
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      placeholder={t.jobTitlePlaceholder}
+                      value={jobTitle}
+                      onChange={(e) => setJobTitle(e.target.value)}
+                      className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                    />
+                    <input
+                      type="text"
+                      required
+                      placeholder={t.jobLocationPlaceholder}
+                      value={jobLocation}
+                      onChange={(e) => setJobLocation(e.target.value)}
+                      className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                    />
+                    <input
+                      type="text"
+                      placeholder={t.jobWagePlaceholder}
+                      value={jobWage}
+                      onChange={(e) => setJobWage(e.target.value)}
+                      className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                    />
+                    <input
+                      type="text"
+                      placeholder={t.jobDescPlaceholder}
+                      value={jobDesc}
+                      onChange={(e) => setJobDesc(e.target.value)}
+                      className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs sm:text-sm font-extrabold cursor-pointer shadow-xs"
+                  >
+                    {t.postJobBtn}
+                  </button>
+                </form>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <h2 className="text-base sm:text-xl font-black text-slate-900">
+                  {t.activeJobsTitle}
+                </h2>
+
+                <div className="flex items-center gap-4 text-xs sm:text-sm font-bold">
+                  <button
+                    type="button"
+                    onClick={() => setJobScopeFilter('ALL')}
+                    className={`cursor-pointer transition ${
+                      jobScopeFilter === 'ALL'
+                        ? 'text-[#7C1D1D] font-black underline underline-offset-4'
+                        : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    {t.allJobsFilter}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setJobScopeFilter('MINE')}
+                    className={`cursor-pointer transition ${
+                      jobScopeFilter === 'MINE'
+                        ? 'text-[#7C1D1D] font-black underline underline-offset-4'
+                        : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    {t.myPostedFilter}
+                  </button>
+                </div>
+              </div>
+
+              {displayJobs.length === 0 ? (
+                <div className="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-amber-200 space-y-3">
+                  <p className="font-bold text-slate-700">{t.noJobs}</p>
+                  {hasActiveSearch && (
+                    <>
+                      <p className="text-xs text-amber-800">
+                        {t.noMatchSuggestion(voiceActiveFilter || searchQuery)}
+                      </p>
                       <button
                         type="button"
-                        onClick={startJobCamera}
-                        className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#3B0808] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                        onClick={clearJobSearchFilter}
+                        className="px-4 py-2 rounded-xl bg-[#7C1D1D] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
                       >
-                        <Camera size={14} />
-                        <span>{t.takePhotoBtn}</span>
+                        <Delete size={14} />
+                        <span>{t.clearFilterBtn}</span>
                       </button>
-                    </div>
+                    </>
                   )}
                 </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {displayJobs.map((job, idx) => {
+                    const jobId = getJobIdentifier(job);
+                    const fallbackKey = `job-${idx}`;
+                    const keyId = jobId || fallbackKey;
+                    const jobImageSrc = getLocalizedField(job.photo || job.imageUrl, 'en');
+                    const canDelete = canUserDeleteJob(job);
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    placeholder={t.jobTitlePlaceholder}
-                    value={jobTitle}
-                    onChange={(e) => setJobTitle(e.target.value)}
-                    className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
-                  />
-                  <input
-                    type="text"
-                    required
-                    placeholder={t.jobLocationPlaceholder}
-                    value={jobLocation}
-                    onChange={(e) => setJobLocation(e.target.value)}
-                    className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
-                  />
-                  <input
-                    type="text"
-                    placeholder={t.jobWagePlaceholder}
-                    value={jobWage}
-                    onChange={(e) => setJobWage(e.target.value)}
-                    className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
-                  />
-                  <input
-                    type="text"
-                    placeholder={t.jobDescPlaceholder}
-                    value={jobDesc}
-                    onChange={(e) => setJobDesc(e.target.value)}
-                    className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
-                  />
-                </div>
+                    const alreadyApplied =
+                      appliedJobIds.includes(String(keyId)) ||
+                      (Array.isArray(job.applicants) &&
+                        userPhoneClean &&
+                        job.applicants.some(
+                          (a) => normalizePhone10(getLocalizedField(a.phone, 'en')) === userPhoneClean
+                        ));
 
-                <button
-                  type="submit"
-                  className="w-full py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs sm:text-sm font-extrabold cursor-pointer shadow-xs"
-                >
-                  {t.postJobBtn}
-                </button>
-              </form>
-            )}
+                    return (
+                      <div
+                        key={keyId}
+                        className="bg-[#FFFDF8] rounded-2xl overflow-hidden border border-amber-200/90 shadow-xs flex flex-col justify-between"
+                      >
+                        <div>
+                          <div className="h-44 bg-gradient-to-br from-amber-100/90 via-amber-50 to-orange-100/70 flex items-center justify-center border-b border-amber-100 overflow-hidden">
+                            {jobImageSrc ? (
+                              <img
+                                src={jobImageSrc}
+                                alt={tx(job.title) || 'Job'}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-16 h-16 rounded-2xl bg-white/90 text-[#7C1D1D] flex items-center justify-center shadow-xs border border-amber-200">
+                                <Briefcase size={28} />
+                              </div>
+                            )}
+                          </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <h2 className="text-base sm:text-xl font-black text-slate-900">
-                {t.activeJobsTitle}
-              </h2>
+                          <div className="p-4 space-y-2">
+                            <h3 className="font-black text-base text-slate-900">
+                              {tx(job.title)}
+                              {job.location ? ` • ${tx(job.location)}` : ''}
+                            </h3>
 
-              <div className="flex items-center gap-4 text-xs sm:text-sm font-bold">
-                <button
-                  type="button"
-                  onClick={() => setJobScopeFilter('ALL')}
-                  className={`cursor-pointer transition ${
-                    jobScopeFilter === 'ALL'
-                      ? 'text-[#7C1D1D] font-black underline underline-offset-4'
-                      : 'text-slate-500 hover:text-slate-800'
-                  }`}
-                >
-                  {t.allJobsFilter}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setJobScopeFilter('MINE')}
-                  className={`cursor-pointer transition ${
-                    jobScopeFilter === 'MINE'
-                      ? 'text-[#7C1D1D] font-black underline underline-offset-4'
-                      : 'text-slate-500 hover:text-slate-800'
-                  }`}
-                >
-                  {t.myPostedFilter}
-                </button>
-              </div>
-            </div>
+                            {job.wage && (
+                              <p className="text-xs sm:text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                                <Coins size={14} className="text-amber-500 shrink-0" />
+                                <span>{tx(job.wage)}</span>
+                              </p>
+                            )}
 
-            {displayJobs.length === 0 ? (
-              <div className="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-amber-200 space-y-3">
-                <p className="font-bold text-slate-700">{t.noJobs}</p>
-                {hasActiveSearch && (
-                  <>
-                    <p className="text-xs text-amber-800">
-                      {t.noMatchSuggestion(voiceActiveFilter || searchQuery)}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={clearJobSearchFilter}
-                      className="px-4 py-2 rounded-xl bg-[#7C1D1D] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Delete size={14} />
-                      <span>{t.clearFilterBtn}</span>
-                    </button>
-                  </>
-                )}
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {displayJobs.map((job, idx) => {
-                  const jobId = getJobIdentifier(job);
-                  const fallbackKey = `job-${idx}`;
-                  const keyId = jobId || fallbackKey;
-                  const jobImageSrc = getLocalizedField(job.photo || job.imageUrl, 'en');
-                  const canDelete = canUserDeleteJob(job);
-
-                  const alreadyApplied =
-                    appliedJobIds.includes(String(keyId)) ||
-                    (Array.isArray(job.applicants) &&
-                      userPhoneClean &&
-                      job.applicants.some(
-                        (a) => normalizePhone10(getLocalizedField(a.phone, 'en')) === userPhoneClean
-                      ));
-
-                  return (
-                    <div
-                      key={keyId}
-                      className="bg-[#FFFDF8] rounded-2xl overflow-hidden border border-amber-200/90 shadow-xs flex flex-col justify-between"
-                    >
-                      <div>
-                        <div className="h-44 bg-gradient-to-br from-amber-100/90 via-amber-50 to-orange-100/70 flex items-center justify-center border-b border-amber-100 overflow-hidden">
-                          {jobImageSrc ? (
-                            <img
-                              src={jobImageSrc}
-                              alt={tx(job.title) || 'Job'}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-16 h-16 rounded-2xl bg-white/90 text-[#7C1D1D] flex items-center justify-center shadow-xs border border-amber-200">
-                              <Briefcase size={28} />
-                            </div>
-                          )}
+                            {job.description && (
+                              <p className="text-xs text-slate-600 line-clamp-2">
+                                {tx(job.description)}
+                              </p>
+                            )}
+                          </div>
                         </div>
 
-                        <div className="p-4 space-y-2">
-                          <h3 className="font-black text-base text-slate-900">
-                            {tx(job.title)}
-                            {job.location ? ` • ${tx(job.location)}` : ''}
-                          </h3>
-
-                          {job.wage && (
-                            <p className="text-xs sm:text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                              <Coins size={14} className="text-amber-500 shrink-0" />
-                              <span>{tx(job.wage)}</span>
-                            </p>
-                          )}
-
-                          {job.description && (
-                            <p className="text-xs text-slate-600 line-clamp-2">
-                              {tx(job.description)}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="px-4 pb-4 pt-1 flex flex-col gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleApplyJob(jobId, fallbackKey)}
-                          className={`w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition ${
-                            alreadyApplied
-                              ? 'bg-emerald-700 text-white'
-                              : 'bg-gradient-to-b from-[#16A34A] to-[#15803D] hover:from-[#15803D] hover:to-[#166534] text-white shadow-xs'
-                          }`}
-                        >
-                          <Phone size={14} />
-                          <span>{alreadyApplied ? t.appliedBadge : t.applyBtn}</span>
-                        </button>
-
-                        {canDelete && (
+                        <div className="px-4 pb-4 pt-1 flex flex-col gap-2">
                           <button
                             type="button"
-                            onClick={() => handleDeleteJob(job, fallbackKey)}
-                            className="w-full py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                            onClick={() => handleApplyJob(jobId, fallbackKey)}
+                            className={`w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition ${
+                              alreadyApplied
+                                ? 'bg-emerald-700 text-white'
+                                : 'bg-gradient-to-b from-[#16A34A] to-[#15803D] hover:from-[#15803D] hover:to-[#166534] text-white shadow-xs'
+                            }`}
                           >
-                            <Trash2 size={14} />
-                            <span>{t.deleteBtn}</span>
+                            <Phone size={14} />
+                            <span>{alreadyApplied ? t.appliedBadge : t.applyBtn}</span>
                           </button>
-                        )}
+
+                          {canDelete && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteJob(job, fallbackKey)}
+                              className="w-full py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                            >
+                              <Trash2 size={14} />
+                              <span>{t.deleteBtn}</span>
+                            </button>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          </>
         )}
 
         {activeTab === 'tools' && (
           <section className="space-y-4">
-            <div className="flex justify-between items-center gap-2">
-              <h2 className="font-extrabold text-base text-[#7C1D1D]">{t.tabTools}</h2>
+            <div className="bg-[#FDF8EA] rounded-2xl p-4 sm:p-5 border border-amber-300/85 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <h2 className="font-black text-lg sm:text-xl text-slate-900 flex items-center gap-2">
+                  <Wrench size={19} className="text-[#7C1D1D] shrink-0" />
+                  <span>{t.toolsTitle}</span>
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 font-medium">
+                  {t.toolsSub}
+                </p>
+              </div>
+
               <button
                 type="button"
                 onClick={() => setShowToolForm((prev) => !prev)}
-                className="px-4 py-2 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 shadow-sm"
               >
-                <Plus size={14} />
+                <Plus size={16} />
                 <span>{t.addToolBtn}</span>
               </button>
             </div>
@@ -2010,36 +2097,45 @@ export default function App() {
             {showToolForm && (
               <form
                 onSubmit={handleCreateTool}
-                className="bg-white rounded-2xl p-4 border border-amber-300 grid grid-cols-1 sm:grid-cols-3 gap-2"
+                className="bg-white rounded-2xl p-4 sm:p-5 border-2 border-amber-300 shadow-md space-y-3"
               >
-                <input
-                  type="text"
-                  placeholder="Tool name (e.g. Drill Machine)"
-                  value={toolName}
-                  onChange={(e) => setToolName(e.target.value)}
-                  className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
-                />
-                <input
-                  type="text"
-                  required
-                  placeholder="Location"
-                  value={toolLocation}
-                  onChange={(e) => setToolLocation(e.target.value)}
-                  className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
-                />
-                <div className="flex gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <input
                     type="text"
-                    placeholder="Rent (e.g. ₹150/day)"
+                    placeholder={t.toolNamePlaceholder}
+                    value={toolName}
+                    onChange={(e) => setToolName(e.target.value)}
+                    className="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"
+                  />
+                  <input
+                    type="text"
+                    required
+                    placeholder={t.toolLocationPlaceholder}
+                    value={toolLocation}
+                    onChange={(e) => setToolLocation(e.target.value)}
+                    className="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"
+                  />
+                  <input
+                    type="text"
+                    placeholder={t.toolRentPlaceholder}
                     value={toolRent}
                     onChange={(e) => setToolRent(e.target.value)}
-                    className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                    className="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"
                   />
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowToolForm(false)}
+                    className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer"
+                  >
+                    Close
+                  </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-[#7C1D1D] text-white text-xs font-extrabold cursor-pointer shrink-0"
+                    className="px-5 py-2 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold cursor-pointer"
                   >
-                    Save
+                    {t.saveToolBtn}
                   </button>
                 </div>
               </form>
@@ -2050,21 +2146,36 @@ export default function App() {
                 {t.noTools}
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {tools.map((tool, idx) => (
                   <div
                     key={getLocalizedField(tool._id || tool.id, 'en') || `tool-${idx}`}
-                    className="bg-white rounded-2xl p-4 border border-amber-200 space-y-1 shadow-xs"
+                    className="bg-[#FFFDF8] rounded-2xl p-4 border border-amber-200/90 shadow-xs flex flex-col justify-between gap-3"
                   >
-                    <h3 className="font-extrabold text-sm text-[#7C1D1D]">
-                      {tx(tool.name)}
-                    </h3>
-                    <p className="text-xs text-slate-600">{tx(tool.location)}</p>
-                    {(tool.rent || tool.rate) && (
-                      <p className="text-xs font-bold text-emerald-700">
-                        {tx(tool.rent || tool.rate)}
+                    <div className="space-y-1">
+                      <h3 className="font-black text-base text-slate-900">
+                        {tx(tool.name)}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-600 flex items-center gap-1">
+                        <MapPin size={13} className="text-red-500 shrink-0" />
+                        <span>{tx(tool.location)}</span>
                       </p>
-                    )}
+                      {(tool.rent || tool.rate) && (
+                        <p className="text-xs sm:text-sm font-extrabold text-emerald-700 flex items-center gap-1 pt-0.5">
+                          <Coins size={14} className="text-amber-500 shrink-0" />
+                          <span>{tx(tool.rent || tool.rate)}</span>
+                        </p>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteTool(tool, idx)}
+                      className="w-full py-2 px-3 rounded-xl text-xs font-extrabold text-white bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Trash2 size={13} />
+                      <span>{t.deleteBtn}</span>
+                    </button>
                   </div>
                 ))}
               </div>
@@ -2074,14 +2185,23 @@ export default function App() {
 
         {activeTab === 'reels' && (
           <section className="space-y-4">
-            <div className="flex justify-between items-center gap-2">
-              <h2 className="font-extrabold text-base text-[#7C1D1D]">{t.tabReels}</h2>
+            <div className="bg-[#FDF8EA] rounded-2xl p-4 sm:p-5 border border-amber-300/85 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <h2 className="font-black text-lg sm:text-xl text-slate-900 flex items-center gap-2">
+                  <Film size={19} className="text-[#7C1D1D] shrink-0" />
+                  <span>{t.reelsTitle}</span>
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 font-medium">
+                  {t.reelsSub}
+                </p>
+              </div>
+
               <button
                 type="button"
                 onClick={() => setShowReelForm((prev) => !prev)}
-                className="px-4 py-2 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 shadow-sm"
               >
-                <Plus size={14} />
+                <Plus size={16} />
                 <span>{t.addReelBtn}</span>
               </button>
             </div>
@@ -2089,28 +2209,37 @@ export default function App() {
             {showReelForm && (
               <form
                 onSubmit={handleCreateReel}
-                className="bg-white rounded-2xl p-4 border border-amber-300 grid grid-cols-1 sm:grid-cols-2 gap-2"
+                className="bg-white rounded-2xl p-4 sm:p-5 border-2 border-amber-300 shadow-md space-y-3"
               >
-                <input
-                  type="text"
-                  placeholder="Reel title / caption"
-                  value={reelCaption}
-                  onChange={(e) => setReelCaption(e.target.value)}
-                  className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
-                />
-                <div className="flex gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <input
                     type="text"
-                    placeholder="Video URL (optional)"
+                    placeholder={t.reelCaptionPlaceholder}
+                    value={reelCaption}
+                    onChange={(e) => setReelCaption(e.target.value)}
+                    className="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"
+                  />
+                  <input
+                    type="text"
+                    placeholder={t.reelUrlPlaceholder}
                     value={reelUrl}
                     onChange={(e) => setReelUrl(e.target.value)}
-                    className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                    className="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"
                   />
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowReelForm(false)}
+                    className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer"
+                  >
+                    Close
+                  </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-[#7C1D1D] text-white text-xs font-extrabold cursor-pointer shrink-0"
+                    className="px-5 py-2 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold cursor-pointer"
                   >
-                    Post
+                    {t.postReelBtn}
                   </button>
                 </div>
               </form>
@@ -2125,24 +2254,37 @@ export default function App() {
                 {reels.map((reel, idx) => (
                   <div
                     key={getLocalizedField(reel._id || reel.id, 'en') || `reel-${idx}`}
-                    className="bg-white rounded-2xl overflow-hidden border border-amber-200 shadow-xs flex flex-col"
+                    className="bg-[#FFFDF8] rounded-2xl overflow-hidden border border-amber-200 shadow-xs flex flex-col justify-between"
                   >
-                    {reel.videoUrl ? (
-                      <video
-                        src={getLocalizedField(reel.videoUrl, 'en')}
-                        controls
-                        className="w-full aspect-[4/3] object-cover bg-black"
-                      />
-                    ) : (
-                      <div className="w-full aspect-[4/3] bg-amber-100/70 text-[#7C1D1D] flex flex-col items-center justify-center gap-1 p-4 text-center">
-                        <Film size={28} />
-                        <span className="text-xs font-extrabold">Skill Reel</span>
+                    <div>
+                      {reel.videoUrl ? (
+                        <video
+                          src={getLocalizedField(reel.videoUrl, 'en')}
+                          controls
+                          className="w-full aspect-[4/3] object-cover bg-black"
+                        />
+                      ) : (
+                        <div className="w-full aspect-[4/3] bg-amber-100/70 text-[#7C1D1D] flex flex-col items-center justify-center gap-1 p-4 text-center">
+                          <Film size={28} />
+                          <span className="text-xs font-extrabold">Skill Reel</span>
+                        </div>
+                      )}
+                      <div className="p-3.5">
+                        <p className="text-xs sm:text-sm font-bold text-slate-800">
+                          {tx(reel.caption || reel.title || reel.skill || 'Skill Reel')}
+                        </p>
                       </div>
-                    )}
-                    <div className="p-3">
-                      <p className="text-xs font-bold text-slate-800">
-                        {tx(reel.caption || reel.title || reel.skill || 'Skill Reel')}
-                      </p>
+                    </div>
+
+                    <div className="px-3.5 pb-3.5">
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteReel(reel, idx)}
+                        className="w-full py-2 px-3 rounded-xl text-xs font-extrabold text-white bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Trash2 size={13} />
+                        <span>{t.deleteBtn}</span>
+                      </button>
                     </div>
                   </div>
                 ))}
