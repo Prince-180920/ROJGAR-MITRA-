@@ -1,5 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import * as jsxRuntime from 'react/jsx-runtime';
+import * as jsxDevRuntime from 'react/jsx-dev-runtime';
 import App from './App.jsx';
 import './index.css';
 import { safeText } from './safeText.js';
@@ -15,14 +17,12 @@ function normalizeApiUrl(rawUrl) {
       window.location.hostname === '127.0.0.1' ||
       window.location.hostname.endsWith('.trycloudflare.com'));
 
-  // যদি URL-এর ভেতরে Render ব্যাকএন্ডের অংশ বা [https:/...] ঢুকে থাকে
   const renderMatch = rawUrl.match(/rojgar-mitra-1\.onrender\.com(\/api\/.*)/i);
   if (renderMatch && renderMatch[1]) {
     const cleanPath = renderMatch[1].replace(/\/{2,}/g, '/');
     return isLocalTunnel ? cleanPath : `${RENDER_ORIGIN}${cleanPath}`;
   }
 
-  // যদি সাধারণ /api/... দিয়ে শুরু হয় বা origin + /api/... থাকে
   if (rawUrl.startsWith('/api/')) {
     const cleanPath = rawUrl.replace(/\/{2,}/g, '/');
     return isLocalTunnel ? cleanPath : `${RENDER_ORIGIN}${cleanPath}`;
@@ -53,32 +53,72 @@ if (typeof window !== 'undefined' && typeof window.fetch === 'function') {
   };
 }
 
-const originalCreateElement = React.createElement;
-React.createElement = function guardedCreateElement(type, props, ...children) {
-  const currentLang =
-    typeof window !== 'undefined'
-      ? localStorage.getItem('rojgar_mitra_lang_v1') ||
-        localStorage.getItem('lang') ||
-        'en'
-      : 'en';
+function getCurrentLang() {
+  if (typeof window === 'undefined') return 'en';
+  return (
+    localStorage.getItem('rojgar_mitra_lang_v1') ||
+    localStorage.getItem('lang') ||
+    'en'
+  );
+}
 
-  const nextProps = props ? { ...props } : props;
+function sanitizeProps(props, lang) {
+  if (!props || typeof props !== 'object') return props;
+  const next = { ...props };
 
-  if (
-    nextProps &&
-    typeof nextProps.value === 'object' &&
-    nextProps.value !== null
-  ) {
-    nextProps.value = safeText(nextProps.value, 'en');
+  if (typeof next.value === 'object' && next.value !== null) {
+    next.value = safeText(next.value, 'en');
   }
 
+  if (Array.isArray(next.children)) {
+    next.children = next.children.map((ch) =>
+      ch && typeof ch === 'object' && !React.isValidElement(ch)
+        ? safeText(ch, lang)
+        : ch
+    );
+  } else if (
+    next.children &&
+    typeof next.children === 'object' &&
+    !React.isValidElement(next.children)
+  ) {
+    next.children = safeText(next.children, lang);
+  }
+
+  return next;
+}
+
+function wrapJsxRuntime(runtimeModule) {
+  if (!runtimeModule) return;
+  for (const fnName of ['jsx', 'jsxs', 'jsxDEV']) {
+    const orig = runtimeModule[fnName];
+    if (typeof orig === 'function') {
+      try {
+        Object.defineProperty(runtimeModule, fnName, {
+          configurable: true,
+          writable: true,
+          value(type, props, key) {
+            const lang = getCurrentLang();
+            return orig.call(runtimeModule, type, sanitizeProps(props, lang), key);
+          }
+        });
+      } catch {}
+    }
+  }
+}
+
+wrapJsxRuntime(jsxRuntime);
+wrapJsxRuntime(jsxDevRuntime);
+
+const originalCreateElement = React.createElement;
+React.createElement = function guardedCreateElement(type, props, ...children) {
+  const lang = getCurrentLang();
+  const nextProps = sanitizeProps(props, lang);
   const cleanChildren = children.map((child) => {
     if (child && typeof child === 'object' && !React.isValidElement(child)) {
-      return safeText(child, currentLang);
+      return safeText(child, lang);
     }
     return child;
   });
-
   return originalCreateElement.call(React, type, nextProps, ...cleanChildren);
 };
 

@@ -1,5 +1,3 @@
-
-const API_BASE = `${API_BASE_URL}/api`;
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Briefcase,
@@ -22,6 +20,7 @@ import {
 } from 'lucide-react';
 import AuthFlow from './components/AuthFlow.jsx';
 import { API_BASE_URL } from './api/api';
+import { safeText } from './safeText.js';
 
 const USER_STORAGE_KEY = 'rojgar_mitra_user_v1';
 const LANG_STORAGE_KEY = 'rojgar_mitra_lang_v1';
@@ -204,6 +203,7 @@ export default function App() {
   const [sosStatusMsg, setSosStatusMsg] = useState('');
 
   const t = UI_TEXT[lang] || UI_TEXT.en;
+  const tx = (val) => safeText(val, lang);
 
   const handleLanguageChange = (newLang) => {
     const validLang = ['en', 'bn', 'hi'].includes(newLang) ? newLang : 'en';
@@ -235,10 +235,11 @@ export default function App() {
   };
 
   const speakText = (text, targetLang = lang) => {
-    if (!text) return;
+    const clean = safeText(text, targetLang);
+    if (!clean) return;
     stopAudio();
     setIsSpeaking(true);
-    const shortText = String(text).slice(0, 180);
+    const shortText = clean.slice(0, 180);
     const audio = new Audio(
       `${API_BASE_URL}/api/tts?tl=${targetLang}&q=${encodeURIComponent(shortText)}`
     );
@@ -267,22 +268,31 @@ export default function App() {
         fetch(`${API_BASE_URL}/api/reels`).then((r) => (r.ok ? r.json() : []))
       ]);
 
-      if (jobsRes.status === 'fulfilled' && Array.isArray(jobsRes.value)) {
-        setJobs(jobsRes.value);
-      } else if (jobsRes.status === 'fulfilled' && Array.isArray(jobsRes.value?.jobs)) {
-        setJobs(jobsRes.value.jobs);
+      if (jobsRes.status === 'fulfilled') {
+        const list = Array.isArray(jobsRes.value)
+          ? jobsRes.value
+          : Array.isArray(jobsRes.value?.jobs)
+          ? jobsRes.value.jobs
+          : [];
+        setJobs(list);
       }
 
-      if (toolsRes.status === 'fulfilled' && Array.isArray(toolsRes.value)) {
-        setTools(toolsRes.value);
-      } else if (toolsRes.status === 'fulfilled' && Array.isArray(toolsRes.value?.tools)) {
-        setTools(toolsRes.value.tools);
+      if (toolsRes.status === 'fulfilled') {
+        const list = Array.isArray(toolsRes.value)
+          ? toolsRes.value
+          : Array.isArray(toolsRes.value?.tools)
+          ? toolsRes.value.tools
+          : [];
+        setTools(list);
       }
 
-      if (reelsRes.status === 'fulfilled' && Array.isArray(reelsRes.value)) {
-        setReels(reelsRes.value);
-      } else if (reelsRes.status === 'fulfilled' && Array.isArray(reelsRes.value?.reels)) {
-        setReels(reelsRes.value.reels);
+      if (reelsRes.status === 'fulfilled') {
+        const list = Array.isArray(reelsRes.value)
+          ? reelsRes.value
+          : Array.isArray(reelsRes.value?.reels)
+          ? reelsRes.value.reels
+          : [];
+        setReels(list);
       }
     } catch {}
   };
@@ -367,8 +377,8 @@ export default function App() {
       });
       const data = await res.json();
       const replyText =
-        data.reply ||
-        data.message ||
+        safeText(data.reply, lang) ||
+        safeText(data.message, lang) ||
         `Showing matching results for "${queryText}".`;
       setAiReply(replyText);
       speakText(replyText, lang);
@@ -390,8 +400,8 @@ export default function App() {
           location: jobLocation.trim() || 'Kolkata',
           wage: jobWage.trim() || '₹600/day',
           description: jobDesc.trim(),
-          postedBy: user?.name || 'Employer',
-          phone: user?.phone || ''
+          postedBy: tx(user?.name) || 'Employer',
+          phone: tx(user?.phone) || ''
         })
       });
       if (res.ok) {
@@ -414,9 +424,9 @@ export default function App() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          applicantName: user.name || 'Worker',
-          phone: user.phone || '',
-          skill: user.skill || ''
+          applicantName: tx(user.name) || 'Worker',
+          phone: tx(user.phone) || '',
+          skill: tx(user.skill) || ''
         })
       });
       fetchAllData();
@@ -441,8 +451,8 @@ export default function App() {
           name: toolName.trim(),
           location: toolLocation.trim() || 'Kolkata',
           rent: toolRent.trim() || '₹150/day',
-          ownerName: user?.name || 'Member',
-          phone: user?.phone || ''
+          ownerName: tx(user?.name) || 'Member',
+          phone: tx(user?.phone) || ''
         })
       });
       if (res.ok) {
@@ -462,8 +472,8 @@ export default function App() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            userName: user?.name || 'Guest User',
-            phone: user?.phone || '',
+            userName: tx(user?.name) || 'Guest User',
+            phone: tx(user?.phone) || '',
             location: coords || jobLocation || 'Kolkata',
             lang
           })
@@ -496,17 +506,22 @@ export default function App() {
   }
 
   const cities = Array.from(
-    new Set(jobs.map((j) => j.location).filter(Boolean))
+    new Set(
+      jobs
+        .map((j) => safeText(j.location, 'en'))
+        .filter((loc) => Boolean(loc && loc.trim()))
+    )
   );
 
   const filteredJobs = jobs.filter((job) => {
     const q = searchQuery.trim().toLowerCase();
+    const titleStr = safeText(job.title, lang).toLowerCase();
+    const locStr = safeText(job.location, lang).toLowerCase();
+    const descStr = safeText(job.description, lang).toLowerCase();
     const matchesQuery =
-      !q ||
-      String(job.title || '').toLowerCase().includes(q) ||
-      String(job.location || '').toLowerCase().includes(q) ||
-      String(job.description || '').toLowerCase().includes(q);
-    const matchesCity = selectedCity === 'ALL' || job.location === selectedCity;
+      !q || titleStr.includes(q) || locStr.includes(q) || descStr.includes(q);
+    const cityEnglish = safeText(job.location, 'en');
+    const matchesCity = selectedCity === 'ALL' || cityEnglish === selectedCity;
     return matchesQuery && matchesCity;
   });
 
@@ -622,7 +637,7 @@ export default function App() {
 
           {aiReply && (
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs font-semibold text-slate-800 flex items-start justify-between gap-2">
-              <span>{aiReply}</span>
+              <span>{tx(aiReply)}</span>
               <button
                 type="button"
                 onClick={() => speakText(aiReply, lang)}
@@ -654,8 +669,8 @@ export default function App() {
                   className="bg-white border border-amber-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700"
                 >
                   <option value="ALL">{t.allLocations}</option>
-                  {cities.map((city) => (
-                    <option key={city} value={city}>
+                  {cities.map((city, cIdx) => (
+                    <option key={`${city}-${cIdx}`} value={city}>
                       {city}
                     </option>
                   ))}
@@ -723,11 +738,13 @@ export default function App() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {filteredJobs.map((job, idx) => {
-                  const id = job._id || job.id || idx;
+                  const id = safeText(job._id || job.id, 'en') || idx;
                   const alreadyApplied =
                     Array.isArray(job.applicants) &&
                     user?.phone &&
-                    job.applicants.some((a) => a.phone === user.phone);
+                    job.applicants.some(
+                      (a) => safeText(a.phone, 'en') === safeText(user.phone, 'en')
+                    );
 
                   return (
                     <div
@@ -737,27 +754,27 @@ export default function App() {
                       <div className="space-y-1">
                         <div className="flex items-start justify-between gap-2">
                           <h2 className="font-extrabold text-base text-[#7C1D1D]">
-                            {job.title}
+                            {tx(job.title)}
                           </h2>
                           {job.wage && (
                             <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold shrink-0">
-                              {job.wage}
+                              {tx(job.wage)}
                             </span>
                           )}
                         </div>
                         <p className="text-xs text-slate-600 flex items-center gap-1">
                           <MapPin size={13} className="text-[#7C1D1D]" />
-                          <span>{job.location || 'India'}</span>
+                          <span>{tx(job.location) || 'India'}</span>
                         </p>
                         {job.description && (
-                          <p className="text-xs text-slate-500 pt-1">{job.description}</p>
+                          <p className="text-xs text-slate-500 pt-1">{tx(job.description)}</p>
                         )}
                       </div>
 
                       <div className="flex items-center justify-between gap-2 pt-2 border-t border-amber-100">
                         <button
                           type="button"
-                          onClick={() => handleApplyJob(job._id || job.id)}
+                          onClick={() => handleApplyJob(safeText(job._id || job.id, 'en'))}
                           disabled={alreadyApplied}
                           className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${
                             alreadyApplied
@@ -768,16 +785,19 @@ export default function App() {
                           {alreadyApplied ? t.appliedBadge : t.applyBtn}
                         </button>
 
-                        {user?.phone && job.phone === user.phone && (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteJob(job._id || job.id)}
-                            className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
-                            title="Delete"
-                          >
-                            <Trash2 size={15} />
-                          </button>
-                        )}
+                        {user?.phone &&
+                          safeText(job.phone, 'en') === safeText(user.phone, 'en') && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleDeleteJob(safeText(job._id || job.id, 'en'))
+                              }
+                              className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
+                              title="Delete"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          )}
                       </div>
                     </div>
                   );
@@ -848,13 +868,17 @@ export default function App() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {tools.map((tool, idx) => (
                   <div
-                    key={tool._id || tool.id || idx}
+                    key={safeText(tool._id || tool.id, 'en') || idx}
                     className="bg-white rounded-2xl p-4 border border-amber-200 space-y-1"
                   >
-                    <h3 className="font-extrabold text-sm text-[#7C1D1D]">{tool.name}</h3>
-                    <p className="text-xs text-slate-600">{tool.location}</p>
-                    {tool.rent && (
-                      <p className="text-xs font-bold text-emerald-700">{tool.rent}</p>
+                    <h3 className="font-extrabold text-sm text-[#7C1D1D]">
+                      {tx(tool.name)}
+                    </h3>
+                    <p className="text-xs text-slate-600">{tx(tool.location)}</p>
+                    {(tool.rent || tool.rate) && (
+                      <p className="text-xs font-bold text-emerald-700">
+                        {tx(tool.rent || tool.rate)}
+                      </p>
                     )}
                   </div>
                 ))}
@@ -874,19 +898,19 @@ export default function App() {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 {reels.map((reel, idx) => (
                   <div
-                    key={reel._id || reel.id || idx}
+                    key={safeText(reel._id || reel.id, 'en') || idx}
                     className="bg-white rounded-2xl overflow-hidden border border-amber-200 shadow-xs"
                   >
                     {reel.videoUrl && (
                       <video
-                        src={reel.videoUrl}
+                        src={safeText(reel.videoUrl, 'en')}
                         controls
                         className="w-full h-60 object-cover bg-black"
                       />
                     )}
                     <div className="p-3">
                       <p className="text-xs font-bold text-slate-800">
-                        {reel.caption || reel.title || 'Skill Reel'}
+                        {tx(reel.caption || reel.title || reel.skill || 'Skill Reel')}
                       </p>
                     </div>
                   </div>
@@ -902,8 +926,8 @@ export default function App() {
               <div className="flex flex-col sm:flex-row items-center gap-4">
                 {user.selfie ? (
                   <img
-                    src={user.selfie}
-                    alt={user.name || 'Profile'}
+                    src={safeText(user.selfie, 'en')}
+                    alt={tx(user.name) || 'Profile'}
                     className="w-24 h-24 rounded-full object-cover border-4 border-emerald-500"
                   />
                 ) : (
@@ -913,16 +937,16 @@ export default function App() {
                 )}
                 <div className="text-center sm:text-left space-y-1">
                   <h2 className="text-lg font-extrabold text-[#7C1D1D]">
-                    {user.name || 'Verified Member'}
+                    {tx(user.name) || 'Verified Member'}
                   </h2>
                   <p className="text-xs font-semibold text-slate-600">
-                    +91 {user.phone} • {user.role || 'worker'}
+                    +91 {tx(user.phone)} • {tx(user.role) || 'worker'}
                   </p>
                   {user.skill && (
-                    <p className="text-xs text-slate-700">Skill: {user.skill}</p>
+                    <p className="text-xs text-slate-700">Skill: {tx(user.skill)}</p>
                   )}
                   {user.location && (
-                    <p className="text-xs text-slate-500">{user.location}</p>
+                    <p className="text-xs text-slate-500">{tx(user.location)}</p>
                   )}
                 </div>
               </div>
