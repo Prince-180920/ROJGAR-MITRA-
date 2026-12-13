@@ -3575,9 +3575,9 @@ export default function App() {
 
       <nav
         aria-label="Bottom Navigation"
-        className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-amber-200 shadow-lg block"
+        className="fixed bottom-0 inset-x-0 z-40 bg-[#FFFDF8] border-t border-amber-300/90 shadow-lg px-2 py-1.5"
       >
-        <div className="max-w-6xl mx-auto grid grid-cols-4">
+        <div className="max-w-6xl mx-auto grid grid-cols-4 gap-1.5 sm:gap-2.5">
           {[
             { id: 'jobs', label: t.tabJobs, Icon: Briefcase },
             { id: 'tools', label: t.tabTools, Icon: Wrench },
@@ -3590,14 +3590,14 @@ export default function App() {
                 key={id}
                 type="button"
                 onClick={() => navigateToTab(id)}
-                className={`py-2.5 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-sm font-extrabold cursor-pointer transition ${
+                className={`py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-extrabold cursor-pointer transition border ${
                   active
-                    ? 'text-[#7C1D1D] bg-[#FFFDF8] border-t-2 border-[#7C1D1D]'
-                    : 'text-slate-600 hover:bg-amber-50/50'
+                    ? 'text-[#7C1D1D] bg-[#FBF1D3] border-[#7C1D1D]/50 shadow-2xs'
+                    : 'text-slate-700 bg-white hover:bg-amber-50 border-amber-200/80'
                 }`}
               >
-                <BrandLogo size={16} />
-                <Icon size={16} />
+                <BrandLogo size={14} />
+                <Icon size={14} className="shrink-0" />
                 <span className="truncate">{label}</span>
               </button>
             );
