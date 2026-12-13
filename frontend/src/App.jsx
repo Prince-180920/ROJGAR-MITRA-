@@ -141,6 +141,29 @@ function sanitizeForSpeech(text, targetLang = 'en') {
   return spoken.replace(/\s+/g, ' ').trim().slice(0, 180);
 }
 
+function isGenericJobRequest(queryText = '') {
+  const q = String(queryText || '').trim().toLowerCase();
+  if (!q) return false;
+  const genericPhrases = [
+    'kaj chai',
+    'kaaj chai',
+    'kono kaj chai',
+    'kাজ চাই',
+    'কাজ চাই',
+    'কাজ লাগবে',
+    'কাজ খুঁজছি',
+    'job',
+    'jobs',
+    'want job',
+    'need job',
+    'need work',
+    'kaam chahiye',
+    'काम चाहिए',
+    'काम खोज रहा'
+  ];
+  return genericPhrases.some((phrase) => q === phrase || q.includes(phrase));
+}
+
 function BrandLogo({ size = 48 }) {
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -218,7 +241,13 @@ const UI_TEXT = {
     listenGuideBtn: 'Listen to Guide',
     playLabel: 'Play',
     quickTradeTitle: 'Quick trade selector',
-    guideSpeechText: 'Tap and speak your job or area, such as Kolkata job, carpenter, or electrician.',
+    guideSpeechText: 'Tap and speak what work you want, like carpenter, electrician, delivery, laborer, or driver.',
+    needJobSuggestion: (availableTitles = '') =>
+      availableTitles
+        ? `You asked for work. You can look for ${availableTitles}, or say a work name and area like Kolkata carpenter.`
+        : 'You asked for work. You can look for carpenter, electrician, delivery, laborer, or driver in your area.',
+    noMatchSuggestion: (q) =>
+      `No matching job was found for "${q}". Try saying carpenter, electrician, delivery, laborer, or driver.`,
     tapToSpeak: 'Tap to Speak',
     listeningBadge: 'Listening...',
     askBtn: 'Find Jobs',
@@ -226,9 +255,8 @@ const UI_TEXT = {
     voiceBarPrefix: 'Listen on Voice',
     speakingPrefix: 'AI Speaking',
     mistakePrefix: 'Mistake found',
-    emptySearchErr: 'You did not type or speak any job or area. Please enter a job name or location.',
+    emptySearchErr: 'You did not type or speak any job or area. Say what work you want, like carpenter or Kolkata job.',
     missingTitleErr: 'Mistake: Please enter a job title before posting the job.',
-    noMatchSpeech: (q) => `No exact job matched "${q}". Showing all available jobs so you can check.`,
     formatJobSpeech: (idx, total, title, location, wage) =>
       `Job ${idx} of ${total}: ${title}${location ? `, ${location}` : ''}${wage ? `, ${wage}` : ''}`,
     searchPlaceholder: 'Search job or area...',
@@ -283,7 +311,13 @@ const UI_TEXT = {
     listenGuideBtn: 'শুনে বুঝুন',
     playLabel: 'Play',
     quickTradeTitle: 'দ্রুত কাজের ধরন বেছে নিন',
-    guideSpeechText: 'ছুঁয়ে মুখে বলুন আপনি কী কাজ খুঁজছেন, যেমন কলকাতায় কাজ, কাঠমিস্ত্রি বা ইলেকট্রিশিয়ান।',
+    guideSpeechText: 'আপনি কী কাজ করতে চান মুখে বলুন, যেমন কাঠমিস্ত্রি, ইলেকট্রিশিয়ান, ডেলিভারি, মজদুর বা ড্রাইভার।',
+    needJobSuggestion: (availableTitles = '') =>
+      availableTitles
+        ? `আপনি কাজ চেয়েছেন। আপনি ${availableTitles} কাজের জন্য খুঁজতে পারেন, অথবা কাজের নাম ও জায়গা বলুন যেমন কলকাতায় কাঠমিস্ত্রি।`
+        : 'আপনি কাজ চেয়েছেন। আপনি কাঠমিস্ত্রি, ইলেকট্রিশিয়ান, ডেলিভারি, মজদুর বা ড্রাইভার কাজের জন্য খুঁজতে পারেন।',
+    noMatchSuggestion: (q) =>
+      `"${q}" এর সাথে কোনো কাজ মেলেনি। আপনি কাঠমিস্ত্রি, ইলেকট্রিশিয়ান, ডেলিভারি, মজদুর বা ড্রাইভার লিখে বা বলে খুঁজতে পারেন।`,
     tapToSpeak: 'ছুঁয়ে বলুন (Tap to Speak)',
     listeningBadge: 'শোনা হচ্ছে...',
     askBtn: 'কাজ খুঁজুন (Find Jobs)',
@@ -291,9 +325,8 @@ const UI_TEXT = {
     voiceBarPrefix: 'ভয়েসে শুনুন',
     speakingPrefix: 'AI বলছে',
     mistakePrefix: 'ভুল ধরা পড়েছে',
-    emptySearchErr: 'আপনি কোনো কাজের নাম বা এলাকা বলেননি বা লেখেননি। দয়া করে কাজের নাম বা জায়গা বলুন বা লিখুন।',
+    emptySearchErr: 'আপনি কোনো কাজের নাম বা জায়গা বলেননি বা লেখেননি। আপনি কী কাজ চান তা বলুন বা লিখুন।',
     missingTitleErr: 'ভুল হয়েছে: কাজ পোস্ট করার আগে কাজের নাম লিখুন।',
-    noMatchSpeech: (q) => `"${q}" এর সাথে সরাসরি কোনো কাজ মেলেনি। তাই সব চলতি কাজ দেখানো হচ্ছে।`,
     formatJobSpeech: (idx, total, title, location, wage) =>
       `${title}${location ? `, ${location}` : ''}${wage ? `, ${wage}` : ''} (${idx}/${total})`,
     searchPlaceholder: 'কাজ বা এলাকা খুঁজুন...',
@@ -348,7 +381,13 @@ const UI_TEXT = {
     listenGuideBtn: 'सुनकर समझें',
     playLabel: 'Play',
     quickTradeTitle: 'काम का प्रकार चुनें',
-    guideSpeechText: 'टैप कर बोलें कि आप कौन सा काम या इलाका खोज रहे हैं, जैसे कोलकाता में काम, बढ़ई या इलेक्ट्रीशियन।',
+    guideSpeechText: 'बोलें कि आप कौन सा काम चाहते हैं, जैसे बढ़ई, इलेक्ट्रीशियन, डिलीवरी, मज़दूर या ड्राइवर।',
+    needJobSuggestion: (availableTitles = '') =>
+      availableTitles
+        ? `आपने काम माँगा है। आप ${availableTitles} के काम देख सकते हैं, या काम व जगह बोलें जैसे कोलकाता बढ़ई।`
+        : 'आपने काम माँगा है। आप बढ़ई, इलेक्ट्रीशियन, डिलीवरी, मज़दूर या ड्राइवर के काम खोज सकते हैं।',
+    noMatchSuggestion: (q) =>
+      `"${q}" से कोई काम नहीं मिला। आप बढ़ई, इलेक्ट्रीशियन, डिलीवरी, मज़दूर या ड्राइवर बोलकर या लिखकर खोजें।`,
     tapToSpeak: 'टैप कर बोलें (Tap to Speak)',
     listeningBadge: 'सुन रहे हैं...',
     askBtn: 'काम खोजें (Find Jobs)',
@@ -356,9 +395,8 @@ const UI_TEXT = {
     voiceBarPrefix: 'वॉइस में सुनें',
     speakingPrefix: 'AI बोल रहा है',
     mistakePrefix: 'गलती मिली',
-    emptySearchErr: 'आपने कोई काम या जगह नहीं बोली या लिखी है। कृपया काम का नाम या इलाका लिखें या बोलें।',
+    emptySearchErr: 'आपने कोई काम या जगह नहीं बोली या लिखी है। बताएं आपको कैसा काम चाहिए, जैसे बढ़ई या कोलकाता काम।',
     missingTitleErr: 'गलती हुई है: काम पोस्ट करने से पहले काम का नाम लिखें।',
-    noMatchSpeech: (q) => `"${q}" से सीधा कोई काम नहीं मिला। सभी उपलब्ध काम दिखाए जा रहे हैं।`,
     formatJobSpeech: (idx, total, title, location, wage) =>
       `${title}${location ? `, ${location}` : ''}${wage ? `, ${wage}` : ''} (${idx}/${total})`,
     searchPlaceholder: 'काम या इलाका खोजें...',
@@ -403,8 +441,11 @@ function formatSpeechCaption(meta, targetLang = 'en') {
   if (meta.mode === 'mistake') {
     return meta.message || '';
   }
+  if (meta.mode === 'suggestion') {
+    return meta.message || '';
+  }
   if (meta.mode === 'empty') {
-    return activeCopy.noMatchSpeech(meta.query || 'jobs');
+    return activeCopy.noMatchSuggestion(meta.query || 'jobs');
   }
   if (meta.mode === 'job' && meta.job) {
     const titleStr = getLocalizedField(meta.job.title, targetLang) || 'Job';
@@ -658,6 +699,16 @@ export default function App() {
       });
   };
 
+  const speakSuggestionText = (message, targetLang = lang) => {
+    stopAudio();
+    const sessionId = speechSessionRef.current;
+    setAiSpeechMeta({ mode: 'suggestion', message });
+    setIsSpeaking(true);
+    speakSingleLine(message, targetLang, sessionId, () => {
+      if (speechSessionRef.current === sessionId) setIsSpeaking(false);
+    });
+  };
+
   const pointOutMistake = (mistakeText, targetLang = lang) => {
     const activeCopy = UI_TEXT[targetLang] || UI_TEXT.en;
     const spokenMistake = mistakeText.startsWith(activeCopy.mistakePrefix)
@@ -685,17 +736,17 @@ export default function App() {
     });
   };
 
-  const speakJobsOneByOne = (matchingJobs, queryText, targetLang = lang, autoStart = true) => {
+  const speakMatchedJobsOneByOne = (matchedJobs, queryText, targetLang = lang, autoStart = true) => {
     const activeCopy = UI_TEXT[targetLang] || UI_TEXT.en;
     stopAudio();
     const sessionId = speechSessionRef.current;
 
-    if (!Array.isArray(matchingJobs) || matchingJobs.length === 0) {
-      const emptyMeta = { mode: 'empty', query: queryText || 'jobs' };
-      setAiSpeechMeta(emptyMeta);
+    if (!Array.isArray(matchedJobs) || matchedJobs.length === 0) {
+      const suggestionMsg = activeCopy.noMatchSuggestion(queryText || 'jobs');
+      setAiSpeechMeta({ mode: 'suggestion', message: suggestionMsg });
       if (!autoStart) return;
       setIsSpeaking(true);
-      speakSingleLine(formatSpeechCaption(emptyMeta, targetLang), targetLang, sessionId, () => {
+      speakSingleLine(suggestionMsg, targetLang, sessionId, () => {
         if (speechSessionRef.current === sessionId) setIsSpeaking(false);
       });
       return;
@@ -704,8 +755,8 @@ export default function App() {
     const firstMeta = {
       mode: 'job',
       index: 1,
-      total: matchingJobs.length,
-      job: matchingJobs[0]
+      total: matchedJobs.length,
+      job: matchedJobs[0]
     };
     setAiSpeechMeta(firstMeta);
 
@@ -714,18 +765,18 @@ export default function App() {
     setIsSpeaking(true);
 
     const readAt = (index) => {
-      if (speechSessionRef.current !== sessionId || index >= matchingJobs.length) {
+      if (speechSessionRef.current !== sessionId || index >= matchedJobs.length) {
         if (speechSessionRef.current === sessionId) setIsSpeaking(false);
         return;
       }
 
-      const job = matchingJobs[index];
+      const job = matchedJobs[index];
       const titleStr = getLocalizedField(job.title, targetLang) || 'Job';
       const locStr = getLocalizedField(job.location, targetLang) || '';
       const wageStr = getLocalizedField(job.wage, targetLang) || '';
       const line = activeCopy.formatJobSpeech(
         index + 1,
-        matchingJobs.length,
+        matchedJobs.length,
         titleStr,
         locStr,
         wageStr
@@ -734,13 +785,13 @@ export default function App() {
       setAiSpeechMeta({
         mode: 'job',
         index: index + 1,
-        total: matchingJobs.length,
+        total: matchedJobs.length,
         job
       });
 
       speakSingleLine(line, targetLang, sessionId, () => {
         if (speechSessionRef.current !== sessionId) return;
-        if (index + 1 < matchingJobs.length) {
+        if (index + 1 < matchedJobs.length) {
           gapTimerRef.current = setTimeout(() => {
             readAt(index + 1);
           }, 550);
@@ -768,8 +819,36 @@ export default function App() {
       } catch {}
     }
 
-    if (aiSpeechMeta && jobs.length > 0) {
-      speakJobsOneByOne(jobs, voiceInput || searchQuery || 'jobs', validLang, true);
+    if (aiSpeechMeta?.mode === 'job' && aiSpeechMeta?.job) {
+      const activeCopy = UI_TEXT[validLang] || UI_TEXT.en;
+      const line = activeCopy.formatJobSpeech(
+        aiSpeechMeta.index || 1,
+        aiSpeechMeta.total || 1,
+        getLocalizedField(aiSpeechMeta.job.title, validLang) || 'Job',
+        getLocalizedField(aiSpeechMeta.job.location, validLang) || '',
+        getLocalizedField(aiSpeechMeta.job.wage, validLang) || ''
+      );
+      setIsSpeaking(true);
+      speakSingleLine(line, validLang, speechSessionRef.current, () => {
+        setIsSpeaking(false);
+      });
+    } else if (aiSpeechMeta?.mode === 'guide') {
+      speakGuideMessage(validLang);
+    } else if (aiSpeechMeta?.mode === 'suggestion' || aiSpeechMeta?.mode === 'empty') {
+      const activeCopy = UI_TEXT[validLang] || UI_TEXT.en;
+      const msg = isGenericJobRequest(voiceInput || searchQuery)
+        ? activeCopy.needJobSuggestion(
+            Array.from(
+              new Set(
+                jobs
+                  .map((j) => getLocalizedField(j.title, validLang))
+                  .filter(Boolean)
+                  .slice(0, 4)
+              )
+            ).join(', ')
+          )
+        : activeCopy.noMatchSuggestion(voiceInput || searchQuery || 'jobs');
+      speakSuggestionText(msg, validLang);
     }
   };
 
@@ -916,18 +995,37 @@ export default function App() {
     setSearchQuery(queryText);
     setVoiceInput(queryText);
 
+    if (isGenericJobRequest(queryText)) {
+      setVoiceActiveFilter('');
+      const availableTitles = Array.from(
+        new Set(
+          jobs
+            .map((j) => getLocalizedField(j.title, lang))
+            .filter(Boolean)
+            .slice(0, 4)
+        )
+      ).join(', ');
+      speakSuggestionText(t.needJobSuggestion(availableTitles), lang);
+      return;
+    }
+
     const qLower = queryText.toLowerCase();
+    const words = qLower.split(/\s+/).filter(Boolean);
     const matched = jobs.filter((job) => {
       const titleStr = getLocalizedField(job.title, lang).toLowerCase();
       const locStr = getLocalizedField(job.location, lang).toLowerCase();
       const descStr = getLocalizedField(job.description, lang).toLowerCase();
       const combined = `${titleStr} ${locStr} ${descStr}`;
-      return qLower.split(/\s+/).some((word) => word && combined.includes(word));
+      return words.some((word) => combined.includes(word));
     });
 
-    const listToShowAndSpeak = matched.length > 0 ? matched : jobs;
-    setVoiceActiveFilter(matched.length > 0 ? queryText : '');
-    speakJobsOneByOne(listToShowAndSpeak, queryText, lang, true);
+    if (matched.length > 0) {
+      setVoiceActiveFilter(queryText);
+      speakMatchedJobsOneByOne(matched, queryText, lang, true);
+    } else {
+      setVoiceActiveFilter(queryText);
+      speakMatchedJobsOneByOne([], queryText, lang, true);
+    }
   };
 
   const handleQuickSkillSearch = (chip) => {
@@ -935,6 +1033,7 @@ export default function App() {
     setActiveTab('jobs');
     setSearchQuery(localizedSkill);
     setVoiceInput(localizedSkill);
+    setVoiceActiveFilter(localizedSkill);
 
     const matchTerms = [
       chip.key.toLowerCase(),
@@ -952,9 +1051,7 @@ export default function App() {
       return matchTerms.some((term) => term && combined.includes(term));
     });
 
-    const listToShowAndSpeak = matched.length > 0 ? matched : jobs;
-    setVoiceActiveFilter(matched.length > 0 ? localizedSkill : '');
-    speakJobsOneByOne(listToShowAndSpeak, localizedSkill, lang, true);
+    speakMatchedJobsOneByOne(matched, localizedSkill, lang, true);
   };
 
   const processJobImageDataUrl = (rawDataUrl) => {
@@ -1276,19 +1373,22 @@ export default function App() {
   const scopedJobs =
     jobScopeFilter === 'MINE' ? jobs.filter((job) => canUserDeleteJob(job)) : jobs;
 
+  const hasActiveSearch = Boolean((voiceActiveFilter || searchQuery).trim());
+
   const filteredJobs = scopedJobs.filter((job) => {
     const q = (voiceActiveFilter || searchQuery).trim().toLowerCase();
     const titleStr = getLocalizedField(job.title, lang).toLowerCase();
     const locStr = getLocalizedField(job.location, lang).toLowerCase();
     const descStr = getLocalizedField(job.description, lang).toLowerCase();
-    const matchesQuery =
-      !q || titleStr.includes(q) || locStr.includes(q) || descStr.includes(q);
+    const combined = `${titleStr} ${locStr} ${descStr}`;
+    const words = q.split(/\s+/).filter(Boolean);
+    const matchesQuery = !q || words.some((word) => combined.includes(word));
     const localizedCity = getLocalizedField(job.location, lang);
     const matchesCity = selectedCity === 'ALL' || localizedCity === selectedCity;
     return matchesQuery && matchesCity;
   });
 
-  const displayJobs = filteredJobs.length > 0 ? filteredJobs : scopedJobs;
+  const displayJobs = hasActiveSearch ? filteredJobs : scopedJobs;
 
   const userPhoneClean = normalizePhone10(getLocalizedField(user?.phone, 'en'));
   const displayUserName = tx(user?.name) || t.guestName;
@@ -1311,9 +1411,7 @@ export default function App() {
             <BrandLogo size={46} />
 
             <div className="min-w-0">
-              <h1
-                className="font-black text-base sm:text-2xl leading-tight tracking-tight truncate text-white"
-              >
+              <h1 className="font-black text-base sm:text-2xl leading-tight tracking-tight truncate text-white">
                 {t.appName}
               </h1>
               <p className="text-[11px] sm:text-xs text-amber-100/90 font-medium truncate">
@@ -1476,11 +1574,11 @@ export default function App() {
             <Volume2 size={18} className="text-amber-700 shrink-0" />
             <p className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
               {aiReply ||
-                `${t.voiceBarPrefix} (Job 1 of ${Math.max(1, displayJobs.length)}): "${
-                  displayJobs[0]
-                    ? `${tx(displayJobs[0].title)}${
-                        displayJobs[0].location ? `, ${tx(displayJobs[0].location)}` : ''
-                      }${displayJobs[0].wage ? `, ${tx(displayJobs[0].wage)}` : ''}`
+                `${t.voiceBarPrefix} (Job 1 of ${Math.max(1, scopedJobs.length)}): "${
+                  scopedJobs[0]
+                    ? `${tx(scopedJobs[0].title)}${
+                        scopedJobs[0].location ? `, ${tx(scopedJobs[0].location)}` : ''
+                      }${scopedJobs[0].wage ? `, ${tx(scopedJobs[0].wage)}` : ''}`
                     : t.voiceAssistant
                 }"`}
             </p>
@@ -1500,7 +1598,7 @@ export default function App() {
             <button
               type="button"
               onClick={() =>
-                speakJobsOneByOne(
+                speakMatchedJobsOneByOne(
                   displayJobs,
                   voiceInput || searchQuery || 'jobs',
                   lang,
@@ -1773,8 +1871,13 @@ export default function App() {
             </div>
 
             {displayJobs.length === 0 ? (
-              <div className="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-amber-200">
-                {t.noJobs}
+              <div className="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-amber-200 space-y-2">
+                <p className="font-bold text-slate-700">{t.noJobs}</p>
+                {hasActiveSearch && (
+                  <p className="text-xs text-amber-800">
+                    {t.noMatchSuggestion(voiceActiveFilter || searchQuery)}
+                  </p>
+                )}
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
