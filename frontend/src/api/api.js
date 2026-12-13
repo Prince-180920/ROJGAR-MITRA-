@@ -1,4 +1,8 @@
-const API_BASE = 'api';
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || 'https://rojgar-mitra-1.onrender.com'
+).replace(/\/+$/, '');
+
+const API_BASE = `${API_BASE_URL}/api`;
 
 // ১. Auth API সেকশন
 export const authAPI = {
@@ -8,7 +12,7 @@ export const authAPI = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ phone })
     }).then((r) => r.json()),
-
+    
   verifyOtp: (phone, otp) =>
     fetch(`${API_BASE}/auth/verify-otp`, {
       method: 'POST',

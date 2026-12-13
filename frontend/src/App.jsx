@@ -1,3 +1,5 @@
+
+const API_BASE = `${API_BASE_URL}/api`;
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Briefcase,
@@ -18,7 +20,7 @@ import {
   Sparkles,
   Camera
 } from 'lucide-react';
-import AuthFlow from './AuthFlow.jsx';
+import AuthFlow from './components/AuthFlow.jsx';
 import { API_BASE_URL } from './api/api';
 
 const USER_STORAGE_KEY = 'rojgar_mitra_user_v1';
