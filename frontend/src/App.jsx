@@ -30,12 +30,109 @@ import { safeText } from './safeText.js';
 
 const USER_STORAGE_KEY = 'rojgar_mitra_user_v1';
 const LANG_STORAGE_KEY = 'rojgar_mitra_lang_v1';
+const DELETED_JOB_IDS_KEY = 'rojgar_mitra_deleted_jobs_v1';
 
 const LANG_OPTIONS = [
   { code: 'en', label: 'EN' },
   { code: 'bn', label: 'বাং' },
   { code: 'hi', label: 'हिं' }
 ];
+
+const JOB_TERM_TRANSLATIONS = {
+  carpenter: { en: 'Carpenter', bn: 'কাঠমিস্ত্রি', hi: 'बढ़ई' },
+  electrician: { en: 'Electrician', bn: 'ইলেকট্রিশিয়ান', hi: 'इलेक्ट्रीशियन' },
+  plumber: { en: 'Plumber', bn: 'প্লাম্বার', hi: 'प्लंबर' },
+  mason: { en: 'Mason', bn: 'রাজমিস্ত্রি', hi: 'राजमिस्त्री' },
+  painter: { en: 'Painter', bn: 'রংমিস্ত্রি', hi: 'पेंटर' },
+  driver: { en: 'Driver', bn: 'চালক', hi: 'ड्राइवर' },
+  'delivery executive': { en: 'Delivery Executive', bn: 'ডেলিভারি এক্সিকিউটিভ', hi: 'डिलीवरी एक्ज़ीक्यूटिव' },
+  'delivery partner': { en: 'Delivery Partner', bn: 'ডেলিভারি পার্টনার', hi: 'डिलीवरी पार्टनर' },
+  helper: { en: 'Helper', bn: 'সহকারী', hi: 'हेल्पर' },
+  cook: { en: 'Cook', bn: 'রাঁধুনি', hi: 'रसोइया' },
+  welder: { en: 'Welder', bn: 'ওয়েল্ডার', hi: 'वेल्डर' },
+  mechanic: { en: 'Mechanic', bn: 'মেকানিক', hi: 'मैकेनिक' },
+  kolkata: { en: 'Kolkata', bn: 'কলকাতা', hi: 'कोलकाता' },
+  howrah: { en: 'Howrah', bn: 'হাওড়া', hi: 'हावड़ा' },
+  'salt lake': { en: 'Salt Lake', bn: 'সল্টলেক', hi: 'सॉल्ट लेक' },
+  bidhannagar: { en: 'Bidhannagar', bn: 'বিধাননগর', hi: 'बिधाननगर' },
+  'per day': { en: 'Per Day', bn: 'প্রতি দিন', hi: 'प्रति दिन' },
+  'a day': { en: 'a day', bn: 'প্রতি দিন', hi: 'प्रति दिन' },
+  day: { en: 'Day', bn: 'দিন', hi: 'दिन' },
+  'per month': { en: 'Per Month', bn: 'প্রতি মাস', hi: 'प्रति माह' },
+  month: { en: 'Month', bn: 'মাস', hi: 'माह' },
+  hour: { en: 'Hour', bn: 'ঘণ্টা', hi: 'घंटा' },
+  'palang bana hai': {
+    en: 'Palang bana hai (Bed making & wood work)',
+    bn: 'পালঙ্ক বানানো ও কাঠের কাজ',
+    hi: 'पलंग बनाने व लकड़ी का काम'
+  },
+  'house wiring': {
+    en: 'House wiring & repair',
+    bn: 'বাড়ির ওয়্যারিং ও মেরামতি',
+    hi: 'घर की वायरिंग व मरम्मत'
+  }
+};
+
+function translateDynamicJobText(rawVal, targetLang = 'en') {
+  const base = safeText(rawVal, targetLang);
+  if (!base) return '';
+
+  const langKey = ['en', 'bn', 'hi'].includes(targetLang) ? targetLang : 'en';
+  let result = base;
+
+  const sortedEntries = Object.entries(JOB_TERM_TRANSLATIONS).sort(
+    (a, b) => b[0].length - a[0].length
+  );
+
+  for (const [key, map] of sortedEntries) {
+    const localizedTerm = map[langKey];
+    if (!localizedTerm) continue;
+
+    const allVariants = [key, map.en, map.bn, map.hi].filter(Boolean);
+    for (const variant of allVariants) {
+      const escaped = String(variant).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(escaped, 'gi');
+      if (regex.test(result)) {
+        result = result.replace(regex, localizedTerm);
+      }
+    }
+  }
+
+  return result;
+}
+
+function getStoredDeletedJobIds() {
+  try {
+    const raw = localStorage.getItem(DELETED_JOB_IDS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveDeletedJobId(jobId) {
+  if (!jobId) return;
+  const current = getStoredDeletedJobIds();
+  if (!current.includes(String(jobId))) {
+    const next = [...current, String(jobId)];
+    try {
+      localStorage.setItem(DELETED_JOB_IDS_KEY, JSON.stringify(next));
+    } catch {}
+    return next;
+  }
+  return current;
+}
+
+function removeDeletedJobId(jobId) {
+  if (!jobId) return;
+  const current = getStoredDeletedJobIds().filter((id) => id !== String(jobId));
+  try {
+    localStorage.setItem(DELETED_JOB_IDS_KEY, JSON.stringify(current));
+  } catch {}
+  return current;
+}
 
 function BrandLogo({ size = 48 }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -279,6 +376,7 @@ export default function App() {
   const [jobs, setJobs] = useState([]);
   const [tools, setTools] = useState([]);
   const [reels, setReels] = useState([]);
+  const [deletedJobIds, setDeletedJobIds] = useState(getStoredDeletedJobIds);
   const [appliedJobIds, setAppliedJobIds] = useState([]);
   const [statusBanner, setStatusBanner] = useState('');
 
@@ -319,7 +417,7 @@ export default function App() {
   const [sosStatusMsg, setSosStatusMsg] = useState('');
 
   const t = UI_TEXT[lang] || UI_TEXT.en;
-  const tx = (val) => safeText(val, lang);
+  const tx = (val) => translateDynamicJobText(val, lang);
 
   const notify = (msg) => {
     setStatusBanner(msg);
@@ -348,21 +446,6 @@ export default function App() {
     });
   };
 
-  const handleLanguageChange = (newLang) => {
-    const validLang = ['en', 'bn', 'hi'].includes(newLang) ? newLang : 'en';
-    setLang(validLang);
-    try {
-      localStorage.setItem(LANG_STORAGE_KEY, validLang);
-    } catch {}
-    if (user) {
-      const updated = { ...user, lang: validLang };
-      setUser(updated);
-      try {
-        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(updated));
-      } catch {}
-    }
-  };
-
   const stopAudio = () => {
     speechSessionRef.current += 1;
     if (gapTimerRef.current) {
@@ -383,7 +466,7 @@ export default function App() {
   };
 
   const speakSingleLine = (line, targetLang, sessionId, onDone) => {
-    const clean = safeText(line, targetLang).slice(0, 180);
+    const clean = translateDynamicJobText(line, targetLang).slice(0, 180);
     if (!clean || speechSessionRef.current !== sessionId) {
       onDone && onDone();
       return;
@@ -421,20 +504,33 @@ export default function App() {
     audio.play().catch(completeOnce);
   };
 
-  const speakJobsOneByOne = (matchingJobs, queryText, targetLang = lang) => {
+  const speakJobsOneByOne = (matchingJobs, queryText, targetLang = lang, autoStart = true) => {
     const activeCopy = UI_TEXT[targetLang] || UI_TEXT.en;
     stopAudio();
     const sessionId = speechSessionRef.current;
 
     if (!Array.isArray(matchingJobs) || matchingJobs.length === 0) {
-      const emptyMsg = activeCopy.noMatchSpeech(queryText);
+      const emptyMsg = activeCopy.noMatchSpeech(queryText || 'jobs');
       setAiReply(emptyMsg);
+      if (!autoStart) return;
       setIsSpeaking(true);
       speakSingleLine(emptyMsg, targetLang, sessionId, () => {
         if (speechSessionRef.current === sessionId) setIsSpeaking(false);
       });
       return;
     }
+
+    const firstJob = matchingJobs[0];
+    const firstLine = activeCopy.formatJobSpeech(
+      1,
+      matchingJobs.length,
+      translateDynamicJobText(firstJob.title, targetLang) || 'Job',
+      translateDynamicJobText(firstJob.location, targetLang) || '',
+      translateDynamicJobText(firstJob.wage, targetLang) || ''
+    );
+    setAiReply(`${activeCopy.speakingPrefix} (1/${matchingJobs.length}): ${firstLine}`);
+
+    if (!autoStart) return;
 
     setIsSpeaking(true);
 
@@ -445,9 +541,9 @@ export default function App() {
       }
 
       const job = matchingJobs[index];
-      const titleStr = safeText(job.title, targetLang) || 'Job';
-      const locStr = safeText(job.location, targetLang) || '';
-      const wageStr = safeText(job.wage, targetLang) || '';
+      const titleStr = translateDynamicJobText(job.title, targetLang) || 'Job';
+      const locStr = translateDynamicJobText(job.location, targetLang) || '';
+      const wageStr = translateDynamicJobText(job.wage, targetLang) || '';
       const line = activeCopy.formatJobSpeech(
         index + 1,
         matchingJobs.length,
@@ -473,7 +569,35 @@ export default function App() {
     readAt(0);
   };
 
+  const handleLanguageChange = (newLang) => {
+    const validLang = ['en', 'bn', 'hi'].includes(newLang) ? newLang : 'en';
+    stopAudio();
+    setLang(validLang);
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, validLang);
+    } catch {}
+    if (user) {
+      const updated = { ...user, lang: validLang };
+      setUser(updated);
+      try {
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(updated));
+      } catch {}
+    }
+
+    const activeJobsList = jobs.filter((job, idx) => {
+      const jId = String(safeText(job._id || job.id, 'en') || `job-${idx}`);
+      return !deletedJobIds.includes(jId);
+    });
+
+    if (aiReply && activeJobsList.length > 0) {
+      speakJobsOneByOne(activeJobsList, voiceInput || searchQuery || 'jobs', validLang, true);
+    }
+  };
+
   const fetchAllData = async () => {
+    const currentDeleted = getStoredDeletedJobIds();
+    setDeletedJobIds(currentDeleted);
+
     try {
       const [jobsRes, toolsRes, reelsRes] = await Promise.allSettled([
         fetch(`${API_BASE_URL}/api/jobs`).then((r) => (r.ok ? r.json() : [])),
@@ -487,7 +611,11 @@ export default function App() {
           : Array.isArray(jobsRes.value?.jobs)
           ? jobsRes.value.jobs
           : [];
-        setJobs(list);
+        const visibleList = list.filter((j, idx) => {
+          const idStr = String(safeText(j._id || j.id, 'en') || `job-${idx}`);
+          return !currentDeleted.includes(idStr);
+        });
+        setJobs(visibleList);
       }
 
       if (toolsRes.status === 'fulfilled') {
@@ -604,9 +732,9 @@ export default function App() {
 
     const qLower = queryText.toLowerCase();
     const matched = jobs.filter((job) => {
-      const titleStr = safeText(job.title, lang).toLowerCase();
-      const locStr = safeText(job.location, lang).toLowerCase();
-      const descStr = safeText(job.description, lang).toLowerCase();
+      const titleStr = translateDynamicJobText(job.title, lang).toLowerCase();
+      const locStr = translateDynamicJobText(job.location, lang).toLowerCase();
+      const descStr = translateDynamicJobText(job.description, lang).toLowerCase();
       const cityEnglish = safeText(job.location, 'en');
       const matchesCity = selectedCity === 'ALL' || cityEnglish === selectedCity;
       return (
@@ -616,7 +744,7 @@ export default function App() {
     });
 
     const listToSpeak = matched.length > 0 ? matched : jobs;
-    speakJobsOneByOne(listToSpeak, queryText, lang);
+    speakJobsOneByOne(listToSpeak, queryText, lang, true);
   };
 
   const processJobImageDataUrl = (rawDataUrl) => {
@@ -693,7 +821,9 @@ export default function App() {
     }
     setJobFormError('');
 
+    const generatedId = `job-${Date.now()}`;
     const newJobPayload = {
+      id: generatedId,
       title: jobTitle.trim(),
       location: jobLocation.trim() || 'Kolkata',
       wage: jobWage.trim() || '₹600 / Day',
@@ -713,19 +843,23 @@ export default function App() {
       if (res.ok) {
         const created = await res.json().catch(() => null);
         const createdJob = created?.job || created || {};
+        const finalId = String(createdJob._id || createdJob.id || generatedId);
+        removeDeletedJobId(finalId);
+        setDeletedJobIds(getStoredDeletedJobIds());
         setJobs((prev) => [
           {
             ...newJobPayload,
             ...createdJob,
+            id: finalId,
             photo: createdJob.photo || createdJob.imageUrl || jobPhoto
           },
           ...prev
         ]);
       } else {
-        setJobs((prev) => [{ id: Date.now(), ...newJobPayload }, ...prev]);
+        setJobs((prev) => [newJobPayload, ...prev]);
       }
     } catch {
-      setJobs((prev) => [{ id: Date.now(), ...newJobPayload }, ...prev]);
+      setJobs((prev) => [newJobPayload, ...prev]);
     }
 
     stopJobCamera();
@@ -760,6 +894,8 @@ export default function App() {
 
   const handleDeleteJob = async (jobId, fallbackKey) => {
     const targetKey = String(jobId || fallbackKey);
+    const updatedDeleted = saveDeletedJobId(targetKey) || [];
+    setDeletedJobIds(updatedDeleted);
     setJobs((prev) =>
       prev.filter((j, idx) => {
         const currentId = String(safeText(j._id || j.id, 'en') || `job-${idx}`);
@@ -767,9 +903,12 @@ export default function App() {
       })
     );
     notify(t.deleteBtn + ' ✓');
+
     if (!jobId) return;
     try {
-      await fetch(`${API_BASE_URL}/api/jobs/${jobId}`, { method: 'DELETE' });
+      await fetch(`${API_BASE_URL}/api/jobs/${encodeURIComponent(jobId)}`, {
+        method: 'DELETE'
+      });
     } catch {}
   };
 
@@ -874,23 +1013,28 @@ export default function App() {
     );
   }
 
+  const visibleJobs = jobs.filter((job, idx) => {
+    const idStr = String(safeText(job._id || job.id, 'en') || `job-${idx}`);
+    return !deletedJobIds.includes(idStr);
+  });
+
   const cities = Array.from(
     new Set(
-      jobs
-        .map((j) => safeText(j.location, 'en'))
+      visibleJobs
+        .map((j) => translateDynamicJobText(j.location, lang))
         .filter((loc) => Boolean(loc && loc.trim()))
     )
   );
 
-  const filteredJobs = jobs.filter((job) => {
+  const filteredJobs = visibleJobs.filter((job) => {
     const q = searchQuery.trim().toLowerCase();
-    const titleStr = safeText(job.title, lang).toLowerCase();
-    const locStr = safeText(job.location, lang).toLowerCase();
-    const descStr = safeText(job.description, lang).toLowerCase();
+    const titleStr = translateDynamicJobText(job.title, lang).toLowerCase();
+    const locStr = translateDynamicJobText(job.location, lang).toLowerCase();
+    const descStr = translateDynamicJobText(job.description, lang).toLowerCase();
     const matchesQuery =
       !q || titleStr.includes(q) || locStr.includes(q) || descStr.includes(q);
-    const cityEnglish = safeText(job.location, 'en');
-    const matchesCity = selectedCity === 'ALL' || cityEnglish === selectedCity;
+    const localizedCity = translateDynamicJobText(job.location, lang);
+    const matchesCity = selectedCity === 'ALL' || localizedCity === selectedCity;
     return matchesQuery && matchesCity;
   });
 
@@ -1059,7 +1203,12 @@ export default function App() {
               <button
                 type="button"
                 onClick={() =>
-                  speakJobsOneByOne(filteredJobs.length > 0 ? filteredJobs : jobs, voiceInput || searchQuery || 'jobs', lang)
+                  speakJobsOneByOne(
+                    filteredJobs.length > 0 ? filteredJobs : visibleJobs,
+                    voiceInput || searchQuery || 'jobs',
+                    lang,
+                    true
+                  )
                 }
                 className="p-1.5 rounded-lg bg-white border border-amber-200 text-[#7C1D1D] shrink-0 cursor-pointer"
                 title="Read one by one"
