@@ -17,7 +17,8 @@ import {
   PhoneCall,
   Camera,
   ArrowLeft,
-  HelpCircle,
+  Phone,
+  Coins,
   AudioWaveform
 } from 'lucide-react';
 import AuthFlow from './components/AuthFlow.jsx';
@@ -40,7 +41,7 @@ function BrandLogo({ size = 48 }) {
     return (
       <div
         style={{ width: size, height: size }}
-        className="rounded-2xl bg-[#FFFDF7] text-[#7C1D1D] font-black flex items-center justify-center shrink-0 select-none shadow-md"
+        className="rounded-full bg-[#FFFDF7] text-[#7C1D1D] font-black flex items-center justify-center shrink-0 select-none shadow-md border-2 border-amber-300"
       >
         RM
       </div>
@@ -50,13 +51,13 @@ function BrandLogo({ size = 48 }) {
   return (
     <div
       style={{ width: size, height: size }}
-      className="rounded-2xl bg-[#FFFDF7] p-1 flex items-center justify-center shrink-0 shadow-md overflow-hidden"
+      className="rounded-full bg-[#FFFDF7] p-0.5 flex items-center justify-center shrink-0 shadow-md border-2 border-amber-300 overflow-hidden"
     >
       <img
         src="/logo.png"
         alt="Rojgar Mitra"
         onError={() => setImgFailed(true)}
-        className="w-full h-full object-contain"
+        className="w-full h-full object-cover rounded-full"
       />
     </div>
   );
@@ -64,12 +65,12 @@ function BrandLogo({ size = 48 }) {
 
 function InlineLanguagePicker({ lang = 'en', onChange }) {
   return (
-    <div className="inline-flex items-center rounded-full px-1 py-0.5 border border-amber-400/70 bg-[#530D0D]/90 text-amber-100 shadow-inner">
+    <div className="inline-flex items-center rounded-full px-1 py-0.5 border border-amber-300/70 bg-[#4A0B0B]/95 text-amber-100 shadow-inner">
       {LANG_OPTIONS.map((item, idx) => {
         const active = lang === item.code;
         return (
           <React.Fragment key={item.code}>
-            {idx > 0 && <span className="text-amber-300/35 text-xs select-none">|</span>}
+            {idx > 0 && <span className="text-amber-200/35 text-xs select-none">|</span>}
             <button
               type="button"
               onClick={() => onChange && onChange(item.code)}
@@ -94,23 +95,25 @@ const UI_TEXT = {
     tagline: 'Trusted Jobs, Tools & Voice Support',
     loginBtn: 'Login / Sign Up',
     logout: 'Logout',
+    guestName: 'Guest User',
+    guestRole: 'Visitor',
     tabJobs: 'Jobs',
     tabTools: 'Tools',
     tabReels: 'Reels',
     tabProfile: 'Profile',
     sosBtn: 'SOS',
     backBtn: 'Back',
-    jobSectionHeading: 'Job Search & Posting',
+    activeJobsTitle: 'Jobs for You',
     voiceAssistant: 'Voice Job Search',
-    voicePlaceholder: 'Speak or type e.g., electrician in Kolkata...',
+    voiceSub: 'Tap here & speak: "Kolkata job"',
+    voicePlaceholder: 'Type job or area...',
     tapToSpeak: 'Tap to Speak',
     listeningBadge: 'Listening...',
     askBtn: 'Find Jobs',
     stopVoice: 'Stop Voice',
-    searchPlaceholder: 'Search jobs by skill, location, or company...',
-    allLocations: 'All Areas',
+    searchPlaceholder: 'Type job or area...',
+    allLocations: 'Kolkata (Kolkata & Howrah)',
     postJobBtn: 'Post Job',
-    addJobBtn: 'Add Job',
     applyBtn: 'Apply Now',
     appliedBadge: 'Applied ✓',
     deleteBtn: 'Delete',
@@ -126,26 +129,28 @@ const UI_TEXT = {
   },
   bn: {
     appName: 'রোজগার মিত্র',
-    tagline: 'কাজ, যন্ত্রপাতি ও ভয়েস সহায়তার বিশ্বস্ত প্ল্যাটফর্ম',
+    tagline: 'কাজ, যন্ত্রপাতি ও ভয়েস সাপোর্ট',
     loginBtn: 'লগইন / সাইন আপ',
     logout: 'লগআউট',
-    tabJobs: 'কাজ',
+    guestName: 'অতিথি ব্যবহারকারী',
+    guestRole: 'ভিজিটর',
+    tabJobs: 'চাকরি',
     tabTools: 'টুলস',
-    tabReels: 'রিলস',
-    tabProfile: 'প্রোফাইল',
+    tabReels: 'ভিডিও / রিলস',
+    tabProfile: 'আমার প্রোফাইল',
     sosBtn: 'SOS',
     backBtn: 'পেছনে',
-    jobSectionHeading: 'চাকরি খুঁজুন ও পোস্ট করুন',
-    voiceAssistant: 'ভয়েস দিয়ে চাকরি খুঁজুন',
-    voicePlaceholder: 'বলুন বা টাইপ করুন যেমন: কলকাতায় ইলেকট্রিশিয়ান কাজ...',
-    tapToSpeak: 'বলুন',
+    activeJobsTitle: 'চলতি কাজ',
+    voiceAssistant: 'মুখে বলুন ও কাজ খুঁজুন',
+    voiceSub: 'এখানে ছুঁয়ে মুখে বলুন: "কলকাতায় কাজ"',
+    voicePlaceholder: 'কাজের নাম বা এলাকা লিখুন...',
+    tapToSpeak: 'ছুঁয়ে বলুন',
     listeningBadge: 'শোনা হচ্ছে...',
-    askBtn: 'চাকরি খুঁজুন',
+    askBtn: 'খুঁজুন',
     stopVoice: 'ভয়েস বন্ধ করুন',
-    searchPlaceholder: 'দক্ষতা বা এলাকা দিয়ে খুঁজুন...',
-    allLocations: 'সব এলাকা',
-    postJobBtn: 'চাকরি যুক্ত করুন',
-    addJobBtn: 'কাজ দিন',
+    searchPlaceholder: 'কাজের নাম বা এলাকা লিখুন...',
+    allLocations: 'কলকাতা (কলকাতা ও হাওড়া)',
+    postJobBtn: 'চাকরি যোগ করুন',
     applyBtn: 'আবেদন করুন',
     appliedBadge: 'আবেদন করা হয়েছে ✓',
     deleteBtn: 'মুছে ফেলুন',
@@ -161,26 +166,28 @@ const UI_TEXT = {
   },
   hi: {
     appName: 'रोज़गार मित्र',
-    tagline: 'काम, औज़ार और वॉइस सहायता का भरोसेमंद मंच',
+    tagline: 'काम, औज़ार और वॉइस सपोर्ट',
     loginBtn: 'लॉगिन / साइन अप',
     logout: 'लॉगआउट',
+    guestName: 'अतिथि उपयोगकर्ता',
+    guestRole: 'विज़िटर',
     tabJobs: 'काम',
     tabTools: 'औज़ार',
-    tabReels: 'रील्स',
-    tabProfile: 'प्रोफ़ाइल',
+    tabReels: 'वीडियो / रील्स',
+    tabProfile: 'मेरी प्रोफ़ाइल',
     sosBtn: 'SOS',
     backBtn: 'पीछे',
-    jobSectionHeading: 'काम खोजें और पोस्ट करें',
-    voiceAssistant: 'आवाज़ से काम खोजें',
-    voicePlaceholder: 'बोलें या टाइप करें जैसे: कोलकाता में इलेक्ट्रीशियन काम...',
-    tapToSpeak: 'बोलें',
+    activeJobsTitle: 'उपलब्ध काम',
+    voiceAssistant: 'बोलें और काम खोजें',
+    voiceSub: 'यहाँ टैप कर बोलें: "कोलकाता में काम"',
+    voicePlaceholder: 'काम या इलाका लिखें...',
+    tapToSpeak: 'टैप कर बोलें',
     listeningBadge: 'सुन रहे हैं...',
-    askBtn: 'काम खोजें',
+    askBtn: 'खोजें',
     stopVoice: 'आवाज़ रोकें',
-    searchPlaceholder: 'कौशल या जगह से खोजें...',
-    allLocations: 'सभी इलाके',
+    searchPlaceholder: 'काम या इलाका लिखें...',
+    allLocations: 'कोलकाता (कोलकाता व हावड़ा)',
     postJobBtn: 'काम जोड़ें',
-    addJobBtn: 'काम दें',
     applyBtn: 'आवेदन करें',
     appliedBadge: 'आवेदन हो गया ✓',
     deleteBtn: 'हटाएं',
@@ -391,13 +398,14 @@ export default function App() {
     } catch {}
   };
 
-  const handleResetFiltersBack = () => {
+  const handleHeaderBack = () => {
     stopAudio();
     setSearchQuery('');
     setVoiceInput('');
     setSelectedCity('ALL');
     setAiReply('');
     setShowJobForm(false);
+    setActiveTab('jobs');
     notify(t.backBtn + ' ✓');
   };
 
@@ -405,7 +413,7 @@ export default function App() {
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      const sampleQuery = voiceInput.trim() || 'electrician in Kolkata';
+      const sampleQuery = voiceInput.trim() || 'Kolkata';
       setVoiceInput(sampleQuery);
       handleVoiceSearch(null, sampleQuery);
       return;
@@ -655,15 +663,28 @@ export default function App() {
     .replace(/\D/g, '')
     .slice(-10);
 
+  const displayUserName = tx(user?.name) || t.guestName;
+  const displayUserRole = tx(user?.role) || t.guestRole;
+
   return (
     <div className="min-h-screen bg-[#FAF6EC] text-slate-900 pb-24">
       <header className="sticky top-0 z-30 bg-gradient-to-r from-[#5A0D0D] via-[#7A1414] to-[#5A0D0D] text-white border-y border-amber-400/50 shadow-lg">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={handleHeaderBack}
+              className="px-3 py-1.5 rounded-full bg-white/95 hover:bg-amber-50 text-[#5C1212] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shrink-0 shadow-xs"
+            >
+              <ArrowLeft size={14} />
+              <span>{t.backBtn}</span>
+            </button>
+
             <BrandLogo size={46} />
+
             <div className="min-w-0">
               <h1
-                className="font-black text-lg sm:text-2xl leading-tight tracking-tight truncate text-[#FFE89E]"
+                className="font-black text-base sm:text-2xl leading-tight tracking-tight truncate text-[#FFE89E]"
                 style={{ textShadow: '0 2px 10px rgba(251, 191, 36, 0.35)' }}
               >
                 {t.appName}
@@ -674,8 +695,35 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <InlineLanguagePicker lang={lang} onChange={handleLanguageChange} />
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('profile')}
+              className="hidden md:flex items-center gap-2 text-left cursor-pointer pl-1"
+              title={t.tabProfile}
+            >
+              {user?.selfie ? (
+                <img
+                  src={safeText(user.selfie, 'en')}
+                  alt={displayUserName}
+                  className="w-9 h-9 rounded-full object-cover border-2 border-emerald-400 shrink-0"
+                />
+              ) : (
+                <div className="w-9 h-9 rounded-full bg-amber-100 text-[#7C1D1D] flex items-center justify-center border-2 border-emerald-400 shrink-0">
+                  <UserIcon size={16} />
+                </div>
+              )}
+              <div className="leading-tight">
+                <p className="text-xs font-extrabold text-white truncate max-w-[120px]">
+                  {displayUserName}
+                </p>
+                <p className="text-[10px] text-amber-200 font-semibold capitalize">
+                  {displayUserRole}
+                </p>
+              </div>
+            </button>
 
             <button
               type="button"
@@ -694,16 +742,17 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="px-3.5 py-1.5 rounded-full bg-[#FBF1D3] hover:bg-[#F3E2B3] text-[#5C1212] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="px-2.5 py-1.5 rounded-full bg-[#FBF1D3] hover:bg-[#F3E2B3] text-[#5C1212] text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer shadow-xs"
+                title={t.logout}
               >
                 <LogOut size={13} />
-                <span>{t.logout}</span>
+                <span className="hidden sm:inline">{t.logout}</span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setShowAuth(true)}
-                className="px-3.5 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-[#4A0E0E] text-xs font-extrabold cursor-pointer shadow-xs"
+                className="px-3 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-[#4A0E0E] text-xs font-extrabold cursor-pointer shadow-xs"
               >
                 {t.loginBtn}
               </button>
@@ -712,33 +761,7 @@ export default function App() {
         </div>
       </header>
 
-      <div className="bg-white border-b border-amber-200/80 shadow-2xs">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={handleResetFiltersBack}
-            className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-amber-50 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
-          >
-            <ArrowLeft size={14} />
-            <span>{t.backBtn}</span>
-          </button>
-
-          <h2 className="text-sm sm:text-base font-extrabold text-slate-900 truncate text-center">
-            {t.jobSectionHeading}
-          </h2>
-
-          <button
-            type="button"
-            onClick={() => notify(`${t.jobSectionHeading} — ${t.tagline}`)}
-            className="w-7 h-7 rounded-full border border-slate-300 text-slate-500 hover:text-[#7C1D1D] hover:border-[#7C1D1D] flex items-center justify-center cursor-pointer shrink-0"
-            title="Help"
-          >
-            <HelpCircle size={15} />
-          </button>
-        </div>
-      </div>
-
-      <main className="max-w-6xl mx-auto px-3 sm:px-6 pt-4 space-y-4">
+      <main className="max-w-6xl mx-auto px-3 sm:px-6 pt-4 space-y-5">
         {statusBanner && (
           <div className="bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-xl px-4 py-2.5 text-xs font-extrabold flex items-center gap-2 shadow-xs">
             <CheckCircle2 size={15} className="shrink-0" />
@@ -746,62 +769,57 @@ export default function App() {
           </div>
         )}
 
-        <section className="bg-white rounded-2xl p-4 sm:p-5 border border-amber-200/90 shadow-xs space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-slate-900">
-              <Mic size={16} className="text-red-600 shrink-0" />
-              <span>{t.voiceAssistant}</span>
+        <section className="bg-white rounded-2xl p-4 sm:p-5 border border-amber-200/90 shadow-xs">
+          <form
+            onSubmit={handleVoiceSearch}
+            className="flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+          >
+            <div className="space-y-0.5 shrink-0">
+              <div className="flex items-center gap-2 text-sm sm:text-base font-black text-slate-900">
+                <Mic size={18} className="text-red-600 shrink-0" />
+                <span>{t.voiceAssistant}</span>
+              </div>
+              <p className="text-xs text-slate-500 font-medium">{t.voiceSub}</p>
             </div>
 
-            {isSpeaking && (
-              <button
-                type="button"
-                onClick={stopAudio}
-                className="text-xs font-bold text-red-600 inline-flex items-center gap-1 cursor-pointer"
-              >
-                <Square size={12} />
-                <span>{t.stopVoice}</span>
-              </button>
-            )}
-          </div>
-
-          <form onSubmit={handleVoiceSearch} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            <div className="flex-1 flex items-center justify-between gap-2 rounded-xl border border-amber-300/90 bg-white px-3.5 py-2 focus-within:border-[#7C1D1D]">
-              <input
-                type="text"
-                value={voiceInput}
-                onChange={(e) => setVoiceInput(e.target.value)}
-                placeholder={t.voicePlaceholder}
-                className="w-full bg-transparent text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
-              />
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 flex-1 lg:justify-end">
+              {isSpeaking && (
+                <button
+                  type="button"
+                  onClick={stopAudio}
+                  className="px-3 py-2 rounded-xl bg-red-50 text-red-600 border border-red-200 text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer shrink-0"
+                >
+                  <Square size={12} />
+                  <span>{t.stopVoice}</span>
+                </button>
+              )}
 
               <button
                 type="button"
                 onClick={toggleVoiceListen}
-                className={`px-3 py-1.5 rounded-lg text-white inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition ${
+                className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shrink-0 transition ${
                   isListening
-                    ? 'bg-red-600 animate-pulse'
-                    : 'bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-600 hover:to-amber-500 text-[#3B0808]'
+                    ? 'bg-red-600 text-white animate-pulse'
+                    : 'bg-gradient-to-r from-amber-500 via-amber-400 to-amber-300 hover:from-amber-600 hover:to-amber-400 text-[#3B0808] shadow-sm'
                 }`}
               >
-                <Mic size={14} className={isListening ? 'text-white' : 'text-[#3B0808]'} />
-                <span className="text-[11px] font-extrabold leading-tight">
-                  {isListening ? t.listeningBadge : t.tapToSpeak}
-                </span>
-                <AudioWaveform size={14} className={isListening ? 'text-white' : 'text-[#3B0808]'} />
+                <Mic size={15} />
+                <span>{isListening ? t.listeningBadge : t.tapToSpeak}</span>
+                <AudioWaveform size={15} />
+              </button>
+
+              <button
+                type="submit"
+                className="px-4 py-2.5 rounded-xl bg-white hover:bg-amber-50 text-slate-900 border border-slate-300 text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shrink-0 shadow-2xs"
+              >
+                <Search size={15} className="text-slate-700" />
+                <span>{t.askBtn}</span>
               </button>
             </div>
-
-            <button
-              type="submit"
-              className="px-5 py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs sm:text-sm font-extrabold cursor-pointer shrink-0 shadow-xs"
-            >
-              {t.askBtn}
-            </button>
           </form>
 
           {aiReply && (
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs font-semibold text-slate-800 flex items-start justify-between gap-2">
+            <div className="mt-3 bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs font-semibold text-slate-800 flex items-start justify-between gap-2">
               <span>{tx(aiReply)}</span>
               <button
                 type="button"
@@ -816,18 +834,9 @@ export default function App() {
 
         {activeTab === 'jobs' && (
           <section className="space-y-4">
-            <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
-              <button
-                type="button"
-                onClick={handleResetFiltersBack}
-                className="px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-amber-50 text-slate-800 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-              >
-                <ArrowLeft size={14} />
-                <span>{t.backBtn}</span>
-              </button>
-
-              <div className="flex-1 flex items-center gap-2 bg-white border border-amber-300/90 rounded-xl px-3.5 py-2 focus-within:border-[#7C1D1D]">
-                <Search size={16} className="text-slate-400 shrink-0" />
+            <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+              <div className="flex-1 flex items-center gap-2.5 bg-white border border-amber-300/90 rounded-xl px-4 py-2.5 focus-within:border-[#7C1D1D] shadow-2xs">
+                <Search size={17} className="text-slate-400 shrink-0" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -837,41 +846,30 @@ export default function App() {
                 />
               </div>
 
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
-                <div className="flex items-center gap-1.5 bg-white border border-amber-300/90 rounded-xl px-3 py-2">
-                  <MapPin size={15} className="text-red-500 shrink-0" />
-                  <select
-                    value={selectedCity}
-                    onChange={(e) => setSelectedCity(e.target.value)}
-                    className="bg-transparent text-xs font-extrabold text-slate-800 focus:outline-none cursor-pointer"
-                  >
-                    <option value="ALL">{t.allLocations}</option>
-                    {cities.map((city, cIdx) => (
-                      <option key={`${city}-${cIdx}`} value={city}>
-                        {city}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setShowJobForm((prev) => !prev)}
-                  className="px-4 py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shrink-0 shadow-xs"
+              <div className="flex items-center gap-2 bg-white border border-amber-300/90 rounded-xl px-4 py-2.5 shadow-2xs shrink-0">
+                <MapPin size={16} className="text-red-500 shrink-0" />
+                <select
+                  value={selectedCity}
+                  onChange={(e) => setSelectedCity(e.target.value)}
+                  className="bg-transparent text-xs sm:text-sm font-bold text-slate-800 focus:outline-none cursor-pointer"
                 >
-                  <Plus size={14} />
-                  <span>{t.postJobBtn}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShowJobForm(true)}
-                  className="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-[#7C1D1D] border border-amber-300 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
-                >
-                  <Plus size={14} />
-                  <span>{t.addJobBtn}</span>
-                </button>
+                  <option value="ALL">{t.allLocations}</option>
+                  {cities.map((city, cIdx) => (
+                    <option key={`${city}-${cIdx}`} value={city}>
+                      {city}
+                    </option>
+                  ))}
+                </select>
               </div>
+
+              <button
+                type="button"
+                onClick={() => setShowJobForm((prev) => !prev)}
+                className="px-5 py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 shadow-sm"
+              >
+                <Plus size={16} />
+                <span>{t.postJobBtn}</span>
+              </button>
             </div>
 
             {showJobForm && (
@@ -897,7 +895,7 @@ export default function App() {
                 />
                 <input
                   type="text"
-                  placeholder="Wage (e.g. ₹500 / Day)"
+                  placeholder="Wage (e.g. ₹500 - ₹700 / Day)"
                   value={jobWage}
                   onChange={(e) => setJobWage(e.target.value)}
                   className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
@@ -918,12 +916,16 @@ export default function App() {
               </form>
             )}
 
+            <h2 className="text-base sm:text-lg font-black text-slate-900 pt-1">
+              {t.activeJobsTitle}
+            </h2>
+
             {filteredJobs.length === 0 ? (
               <div className="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-amber-200">
                 {t.noJobs}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {filteredJobs.map((job, idx) => {
                   const jobId = safeText(job._id || job.id, 'en');
                   const fallbackKey = `job-${idx}`;
@@ -942,45 +944,56 @@ export default function App() {
                   return (
                     <div
                       key={keyId}
-                      className="bg-white rounded-2xl p-5 border border-amber-200/90 shadow-xs flex flex-col justify-between gap-4"
+                      className="bg-white rounded-2xl overflow-hidden border border-amber-200/90 shadow-xs flex flex-col justify-between"
                     >
-                      <div className="space-y-1.5">
-                        <div className="flex items-start justify-between gap-2">
-                          <h3 className="font-extrabold text-base sm:text-lg text-slate-900">
-                            {tx(job.title)}
-                          </h3>
-                          {job.wage && (
-                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold shrink-0">
-                              {tx(job.wage)}
-                            </span>
-                          )}
+                      <div>
+                        <div className="h-32 bg-gradient-to-br from-amber-100/90 via-amber-50 to-orange-100/70 flex items-center justify-center border-b border-amber-100">
+                          <div className="w-16 h-16 rounded-2xl bg-white/90 text-[#7C1D1D] flex items-center justify-center shadow-xs border border-amber-200">
+                            <Briefcase size={28} />
+                          </div>
                         </div>
 
-                        <p className="text-xs text-slate-600 font-medium">
-                          {tx(job.location) || 'Kolkata'}
-                          {job.description ? ` • ${tx(job.description)}` : ''}
-                        </p>
+                        <div className="p-4 space-y-1.5">
+                          <h3 className="font-black text-base text-slate-900">
+                            {tx(job.title)}
+                            {job.location ? ` - ${tx(job.location)}` : ''}
+                          </h3>
+
+                          {job.wage && (
+                            <p className="text-xs sm:text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                              <Coins size={14} className="text-amber-500 shrink-0" />
+                              <span>{tx(job.wage)}</span>
+                            </p>
+                          )}
+
+                          {job.description && (
+                            <p className="text-xs text-slate-600 line-clamp-2">
+                              {tx(job.description)}
+                            </p>
+                          )}
+                        </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-3 pt-1">
+                      <div className="px-4 pb-4 pt-1 flex items-center justify-between gap-2.5">
                         <button
                           type="button"
                           onClick={() => handleApplyJob(jobId, fallbackKey)}
-                          className={`px-4 py-2 rounded-lg text-xs font-extrabold cursor-pointer transition ${
+                          className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition ${
                             alreadyApplied
-                              ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                              : 'bg-[#7C1D1D] hover:bg-[#5C1212] text-white shadow-2xs'
+                              ? 'bg-emerald-700 text-white'
+                              : 'bg-gradient-to-b from-[#16A34A] to-[#15803D] hover:from-[#15803D] hover:to-[#166534] text-white shadow-xs'
                           }`}
                         >
-                          {alreadyApplied ? t.appliedBadge : t.applyBtn}
+                          <Phone size={13} />
+                          <span>{alreadyApplied ? t.appliedBadge : t.applyBtn}</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleDeleteJob(jobId, fallbackKey)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-red-600 bg-white hover:bg-red-50 border border-red-200 cursor-pointer"
+                          className="py-2.5 px-3.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs shrink-0"
                         >
-                          <Trash2 size={14} />
+                          <Trash2 size={13} />
                           <span>{t.deleteBtn}</span>
                         </button>
                       </div>
@@ -1050,7 +1063,7 @@ export default function App() {
                 {t.noTools}
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {tools.map((tool, idx) => (
                   <div
                     key={safeText(tool._id || tool.id, 'en') || `tool-${idx}`}
@@ -1155,32 +1168,43 @@ export default function App() {
         {activeTab === 'profile' && (
           <section className="bg-white rounded-2xl p-5 border border-amber-200 shadow-xs space-y-4">
             {user ? (
-              <div className="flex flex-col sm:flex-row items-center gap-4">
-                {user.selfie ? (
-                  <img
-                    src={safeText(user.selfie, 'en')}
-                    alt={tx(user.name) || 'Profile'}
-                    className="w-24 h-24 rounded-full object-cover border-4 border-emerald-500 shrink-0"
-                  />
-                ) : (
-                  <div className="w-24 h-24 rounded-full bg-amber-100 text-[#7C1D1D] flex items-center justify-center shrink-0">
-                    <Camera size={28} />
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex flex-col sm:flex-row items-center gap-4">
+                  {user.selfie ? (
+                    <img
+                      src={safeText(user.selfie, 'en')}
+                      alt={tx(user.name) || 'Profile'}
+                      className="w-24 h-24 rounded-full object-cover border-4 border-emerald-500 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-24 h-24 rounded-full bg-amber-100 text-[#7C1D1D] flex items-center justify-center shrink-0">
+                      <Camera size={28} />
+                    </div>
+                  )}
+                  <div className="text-center sm:text-left space-y-1 min-w-0">
+                    <h2 className="text-lg font-extrabold text-[#7C1D1D] truncate">
+                      {tx(user.name) || 'Verified Member'}
+                    </h2>
+                    <p className="text-xs font-semibold text-slate-600">
+                      +91 {tx(user.phone)} • {tx(user.role) || 'worker'}
+                    </p>
+                    {user.skill && (
+                      <p className="text-xs text-slate-700">Skill: {tx(user.skill)}</p>
+                    )}
+                    {user.location && (
+                      <p className="text-xs text-slate-500">{tx(user.location)}</p>
+                    )}
                   </div>
-                )}
-                <div className="text-center sm:text-left space-y-1 min-w-0">
-                  <h2 className="text-lg font-extrabold text-[#7C1D1D] truncate">
-                    {tx(user.name) || 'Verified Member'}
-                  </h2>
-                  <p className="text-xs font-semibold text-slate-600">
-                    +91 {tx(user.phone)} • {tx(user.role) || 'worker'}
-                  </p>
-                  {user.skill && (
-                    <p className="text-xs text-slate-700">Skill: {tx(user.skill)}</p>
-                  )}
-                  {user.location && (
-                    <p className="text-xs text-slate-500">{tx(user.location)}</p>
-                  )}
                 </div>
+
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-[#7C1D1D] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <LogOut size={14} />
+                  <span>{t.logout}</span>
+                </button>
               </div>
             ) : (
               <div className="text-center space-y-3 py-4">
@@ -1215,12 +1239,14 @@ export default function App() {
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
-                className={`py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-extrabold cursor-pointer ${
-                  active ? 'text-[#7C1D1D] bg-[#FBF1D3]/70' : 'text-slate-600 hover:bg-amber-50/50'
+                className={`py-2.5 flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold cursor-pointer transition ${
+                  active
+                    ? 'text-[#7C1D1D] bg-[#FBF1D3] border-t-2 border-[#7C1D1D]'
+                    : 'text-slate-600 hover:bg-amber-50/50'
                 }`}
               >
-                <Icon size={18} />
-                <span>{label}</span>
+                <Icon size={17} />
+                <span className="truncate">{label}</span>
               </button>
             );
           })}
