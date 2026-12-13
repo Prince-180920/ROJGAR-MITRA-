@@ -1,343 +1,1058 @@
-import React, { useState } from 'react';
-import { Phone, ShieldCheck, User, Briefcase, ArrowRight, CheckCircle2 } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  Phone,
+  Lock,
+  Camera,
+  RefreshCw,
+  CheckCircle2,
+  ArrowLeft,
+  ArrowRight,
+  User,
+  Briefcase,
+  MapPin,
+  ShieldCheck,
+  KeyRound,
+  AlertCircle,
+  Volume2,
+  Square,
+  X
+} from 'lucide-react';
+import LanguagePicker from './LanguagePicker';
 
-const API_BASE = 'http://localhost:5000/api';
-const ACCOUNTS_DB_KEY = 'rm_saved_accounts_v2';
+const SAVED_SELFIES_KEY = 'rm_user_selfies_v1';
 
-const AUTH_TEXT = {
-  bn: {
-    appTitle: 'Rojgar Mitra',
-    tagline: 'সবার জন্য রোজগার',
-    loginTitle: 'ফোন নম্বর দিয়ে লগইন করুন',
-    loginSub: 'আগের অ্যাকাউন্ট থাকলে সরাসরি খুলে যাবে',
-    phonePlaceholder: '১০ সংখ্যার মোবাইল নম্বর দিন',
-    sendOtp: 'OTP পাঠান',
-    otpTitle: 'OTP যাচাই করুন',
-    otpSub: 'ডেমো OTP: 1234',
-    verifyBtn: 'যাচাই করুন ও এগিয়ে যান',
-    foundAccount: 'পুরোনো অ্যাকাউন্ট পাওয়া গেছে! সরাসরি লগইন হবে।',
-    createProfile: 'আপনার প্রোফাইল তৈরি করুন',
-    nameLabel: 'আপনার পুরো নাম *',
-    namePh: 'যেমন: রাহুল দাস',
-    roleLabel: 'আপনি কী করতে চান?',
-    workerOption: 'কাজ খুঁজছি (Worker)',
-    employerOption: 'কর্মী খুঁজছি (Employer)',
-    skillLabel: 'প্রধান দক্ষতা / কাজের ধরন',
-    finishBtn: 'শুরু করুন'
-  },
-  hi: {
-    appTitle: 'Rojgar Mitra',
-    tagline: 'सबको रोज़गार',
-    loginTitle: 'फ़ोन नंबर से लॉगिन करें',
-    loginSub: 'पुराना अकाउंट होने पर सीधे खुल जाएगा',
-    phonePlaceholder: '10 अंकों का मोबाइल नंबर लिखें',
-    sendOtp: 'OTP भेजें',
-    otpTitle: 'OTP सत्यापित करें',
-    otpSub: 'डेमो OTP: 1234',
-    verifyBtn: 'सत्यापित करें',
-    foundAccount: 'पुराना अकाउंट मिल गया है! सीधे लॉगिन होगा।',
-    createProfile: 'अपनी प्रोफ़ाइल बनाएं',
-    nameLabel: 'आपका पूरा नाम *',
-    namePh: 'जैसे: राहुल दास',
-    roleLabel: 'आप क्या करना चाहते हैं?',
-    workerOption: 'काम चाहिए (Worker)',
-    employerOption: 'कर्मचारी चाहिए (Employer)',
-    skillLabel: 'मुख्य कौशल / काम',
-    finishBtn: 'शुरू करें'
-  },
-  en: {
-    appTitle: 'Rojgar Mitra',
-    tagline: 'Sabko Rojgar',
-    loginTitle: 'Login with Phone Number',
-    loginSub: 'Returning users will log in directly to their saved account',
-    phonePlaceholder: 'Enter 10-digit mobile number',
-    sendOtp: 'Send OTP',
-    otpTitle: 'Verify OTP',
-    otpSub: 'Demo OTP: 1234',
-    verifyBtn: 'Verify & Continue',
-    foundAccount: 'Existing account found! Logging you in directly.',
-    createProfile: 'Create Your Profile',
-    nameLabel: 'Your Full Name *',
-    namePh: 'e.g., Rahul Das',
-    roleLabel: 'Select Your Role',
-    workerOption: 'Looking for Work (Worker)',
-    employerOption: 'Hiring Workers (Employer)',
-    skillLabel: 'Primary Skill / Category',
-    finishBtn: 'Get Started'
-  }
-};
-
-function getSavedAccounts() {
-  try {
-    return JSON.parse(localStorage.getItem(ACCOUNTS_DB_KEY) || '{}');
-  } catch {
+async function readApiPayload(res) {
+  const rawText = await res.text();
+  if (!rawText || !rawText.trim()) {
     return {};
+  }
+  try {
+    return JSON.parse(rawText);
+  } catch {
+    return { error: rawText };
   }
 }
 
-function saveAccountLocally(clean10, userObj) {
+function getSavedSelfieForPhone(phoneNum) {
   try {
-    const all = getSavedAccounts();
-    all[clean10] = userObj;
-    localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(all));
+    const clean = String(phoneNum || '').replace(/\D/g, '').slice(-10);
+    if (!clean) return '';
+    const map = JSON.parse(localStorage.getItem(SAVED_SELFIES_KEY) || '{}');
+    return map[clean] || '';
+  } catch {
+    return '';
+  }
+}
+
+function saveSelfieForPhone(phoneNum, dataUrl) {
+  try {
+    const clean = String(phoneNum || '').replace(/\D/g, '').slice(-10);
+    if (!clean || !dataUrl || !String(dataUrl).startsWith('data:image')) return;
+    const map = JSON.parse(localStorage.getItem(SAVED_SELFIES_KEY) || '{}');
+    map[clean] = dataUrl;
+    localStorage.setItem(SAVED_SELFIES_KEY, JSON.stringify(map));
   } catch {}
 }
 
-export default function AuthFlow({ lang = 'bn', language, onComplete, onLogin }) {
-  const activeLang = AUTH_TEXT[lang] ? lang : AUTH_TEXT[language] ? language : 'bn';
-  const t = AUTH_TEXT[activeLang];
+const SECURITY_QUESTIONS = [
+  {
+    value: "What is your mother's first name?",
+    en: "What is your mother's first name?",
+    bn: 'আপনার মায়ের প্রথম নাম কী?',
+    hi: 'आपकी माँ का पहला नाम क्या है?'
+  },
+  {
+    value: 'What is your city name?',
+    en: 'What is your city name?',
+    bn: 'আপনার শহরের নাম কী?',
+    hi: 'आपके शहर का नाम क्या है?'
+  },
+  {
+    value: 'What is your favorite food?',
+    en: 'What is your favorite food?',
+    bn: 'আপনার প্রিয় খাবার কী?',
+    hi: 'आपका पसंदीदा खाना क्या है?'
+  }
+];
 
-  const [step, setStep] = useState('phone');
+function getLocalizedQuestion(qVal, lang) {
+  const found = SECURITY_QUESTIONS.find(
+    (item) =>
+      item.value === qVal ||
+      item.en === qVal ||
+      item.bn === qVal ||
+      item.hi === qVal
+  );
+  if (found) return found[lang] || found.en;
+  return String(qVal || '');
+}
+
+const AUTH_COPY = {
+  en: {
+    back: 'Back',
+    title: 'Rojgar Mitra Verification',
+    sub: 'OTP + PIN + One-Time Live Selfie for Trusted Workers & Employers',
+    phoneLabel: '10-Digit Mobile Number',
+    sendOtp: 'Send OTP',
+    sending: 'Sending OTP...',
+    otpLabel: 'Enter 4-Digit OTP',
+    verifyOtp: 'Verify OTP',
+    verifying: 'Verifying...',
+    selfieTitle: 'One-Time Live Selfie Verification',
+    selfieSub: 'Take a clear selfie once while creating your account. You will not need to take it again on future logins.',
+    openCamera: 'Open Camera',
+    captureBtn: 'Capture Selfie',
+    retakeBtn: 'Retake Selfie',
+    selfieVerified: 'Live Selfie Captured ✓',
+    selfieRequiredErr: 'One-time live selfie is required for new registration! Please capture your selfie first.',
+    pinTitle: 'Enter Your 4-Digit Secret PIN',
+    forgotPin: 'Forgot PIN?',
+    loginBtn: 'Verify PIN & Login',
+    wrongPinPopupTitle: 'Wrong PIN!',
+    wrongPinPopupMsg: 'Incorrect PIN! Please enter your exact 4-digit PIN or use Forgot PIN.',
+    popupOkBtn: 'Try Again',
+    regTitle: 'Create Verified Profile',
+    nameLabel: 'Full Name / Company Name',
+    roleWorker: 'Worker (Looking for Work)',
+    roleEmployer: 'Employer (Hiring Workers)',
+    skillLabel: 'Primary Skill (e.g. Electrician, Mason)',
+    locationLabel: 'City / Area (e.g. Kolkata)',
+    createPinLabel: 'Create 4-Digit Secret PIN',
+    secQuestionLabel: 'Security Question (For PIN Recovery)',
+    secAnswerLabel: 'Your Secret Answer',
+    registerBtn: 'Complete Registration & Login',
+    resetTitle: 'Reset Security PIN',
+    newPinLabel: 'New 4-Digit PIN',
+    resetBtn: 'Reset PIN & Login',
+    listenGuide: 'Listen Voice Guide',
+    stopGuide: 'Stop Voice',
+    buildResetSpeech: (qText) =>
+      `Forgot PIN recovery. Your security question is: ${qText}. Please enter your secret answer, choose a new 4-digit PIN, and tap Reset PIN and Login.`
+  },
+  bn: {
+    back: 'পেছনে যান',
+    title: 'রোজগার মিত্র ভেরিফিকেশন',
+    sub: 'সুরক্ষার জন্য OTP + PIN + একবারের লাইভ সেলফি ভেরিফিকেশন',
+    phoneLabel: '১০ সংখ্যার মোবাইল নম্বর',
+    sendOtp: 'OTP পাঠান',
+    sending: 'OTP পাঠানো হচ্ছে...',
+    otpLabel: '৪ সংখ্যার OTP লিখুন',
+    verifyOtp: 'OTP যাচাই করুন',
+    verifying: 'যাচাই হচ্ছে...',
+    selfieTitle: 'একবারের লাইভ সেলফি ভেরিফিকেশন',
+    selfieSub: 'নতুন অ্যাকাউন্ট খোলার সময় শুধু একবার একটি পরিষ্কার সেলফি তুলুন। পরের বার লগইনে আর সেলফি লাগবে না।',
+    openCamera: 'ক্যামেরা চালু করুন',
+    captureBtn: 'সেলফি তুলুন',
+    retakeBtn: 'আবার তুলুন',
+    selfieVerified: 'সেলফি তোলা হয়েছে ✓',
+    selfieRequiredErr: 'নতুন অ্যাকাউন্টের জন্য একবার সেলফি তোলা বাধ্যতামূলক! আগে ক্যামেরা দিয়ে সেলফি তুলুন।',
+    pinTitle: 'আপনার ৪ সংখ্যার গোপন PIN দিন',
+    forgotPin: 'PIN ভুলে গেছেন?',
+    loginBtn: 'PIN যাচাই করে লগইন করুন',
+    wrongPinPopupTitle: 'ভুল PIN!',
+    wrongPinPopupMsg: 'ভুল PIN দিয়েছেন! সঠিক ৪ সংখ্যার PIN দিন অথবা Forgot PIN চাপুন।',
+    popupOkBtn: 'আবার চেষ্টা করুন',
+    regTitle: 'নতুন ভেরিফায়েড প্রোফাইল তৈরি করুন',
+    nameLabel: 'আপনার নাম / প্রতিষ্ঠানের নাম',
+    roleWorker: 'কর্মী (কাজ খুঁজছি)',
+    roleEmployer: 'নিয়োগকর্তা (কর্মী চাই)',
+    skillLabel: 'প্রধান দক্ষতা (যেমন: ইলেকট্রিশিয়ান, রাজমিস্ত্রি)',
+    locationLabel: 'শহর / এলাকা (যেমন: কলকাতা)',
+    createPinLabel: 'নতুন ৪ সংখ্যার PIN সেট করুন',
+    secQuestionLabel: 'সিকিউরিটি প্রশ্ন (PIN পুনরুদ্ধারের জন্য)',
+    secAnswerLabel: 'আপনার গোপন উত্তর',
+    registerBtn: 'সেলফি সহ রেজিস্টার করুন',
+    resetTitle: 'গোপন PIN পরিবর্তন করুন',
+    newPinLabel: 'নতুন ৪ সংখ্যার PIN',
+    resetBtn: 'PIN পরিবর্তন ও লগইন',
+    listenGuide: 'ভয়েস গাইড শুনুন',
+    stopGuide: 'ভয়েস বন্ধ করুন',
+    buildResetSpeech: (qText) =>
+      `PIN পুনরুদ্ধার পেজ। আপনার সিকিউরিটি প্রশ্ন হলো: ${qText}। অনুগ্রহ করে আপনার গোপন উত্তর লিখুন, একটি নতুন ৪ সংখ্যার PIN দিন এবং PIN পরিবর্তন ও লগইন বাটনে চাপুন।`
+  },
+  hi: {
+    back: 'पीछे जाएं',
+    title: 'रोज़गार मित्र वेरिफ़िकेशन',
+    sub: 'सुरक्षा के लिए OTP + PIN + एक बार की लाइव सेल्फ़ी वेरिफ़िकेशन',
+    phoneLabel: '10 अंकों का मोबाइल नंबर',
+    sendOtp: 'OTP भेजें',
+    sending: 'OTP भेजा जा रहा है...',
+    otpLabel: '4 अंकों का OTP दर्ज करें',
+    verifyOtp: 'OTP सत्यापित करें',
+    verifying: 'जाँच हो रही है...',
+    selfieTitle: 'एक बार की लाइव सेल्फ़ी वेरिफ़िकेशन',
+    selfieSub: 'नया अकाउंट बनाते समय केवल एक बार साफ़ सेल्फ़ी लें। अगली बार लॉगिन करने पर दोबारा सेल्फ़ी नहीं लगेगी।',
+    openCamera: 'कैमरा खोलें',
+    captureBtn: 'सेल्फ़ी लें',
+    retakeBtn: 'दोबारा लें',
+    selfieVerified: 'लाइव सेल्फ़ी ली गई ✓',
+    selfieRequiredErr: 'नए रजिस्ट्रेशन के लिए एक बार सेल्फ़ी लेना अनिवार्य है! पहले सेल्फ़ी लें।',
+    pinTitle: 'अपना 4 अंकों का गुप्त PIN डालें',
+    forgotPin: 'PIN भूल गए?',
+    loginBtn: 'PIN से लॉगिन करें',
+    wrongPinPopupTitle: 'गलत PIN!',
+    wrongPinPopupMsg: 'गलत PIN डाला गया है! सही 4 अंकों का PIN डालें या Forgot PIN दबाएं।',
+    popupOkBtn: 'फिर से कोशिश करें',
+    regTitle: 'नई सत्यापित प्रोफ़ाइल बनाएं',
+    nameLabel: 'आपका नाम / कंपनी का नाम',
+    roleWorker: 'श्रमिक (काम चाहिए)',
+    roleEmployer: 'नियोक्ता (कर्मचारी चाहिए)',
+    skillLabel: 'मुख्य कौशल (जैसे: इलेक्ट्रीशियन, राजमिस्त्री)',
+    locationLabel: 'शहर / इलाका (जैसे: कोलकाता)',
+    createPinLabel: 'नया 4 अंकों का PIN बनाएं',
+    secQuestionLabel: 'सुरक्षा प्रश्न (PIN रीसेट के लिए)',
+    secAnswerLabel: 'आपका गुप्त उत्तर',
+    registerBtn: 'सेल्फ़ी के साथ रजिस्टर करें',
+    resetTitle: 'नया PIN सेट करें',
+    newPinLabel: 'नया 4 अंकों का PIN',
+    resetBtn: 'PIN बदलें और लॉगिन करें',
+    listenGuide: 'वॉइस गाइड सुनें',
+    stopGuide: 'वॉइस रोकें',
+    buildResetSpeech: (qText) =>
+      `PIN रीसेट पेज। आपका सुरक्षा प्रश्न है: ${qText}। कृपया अपना गुप्त उत्तर लिखें, नया 4 अंकों का PIN डालें और PIN बदलें और लॉगिन करें बटन दबाएं।`
+  }
+};
+
+export default function AuthFlow({
+  currentLang = 'en',
+  onLangChange,
+  onBack,
+  onComplete,
+  onAuthComplete
+}) {
+  const activeLang = ['en', 'bn', 'hi'].includes(currentLang) ? currentLang : 'en';
+  const c = AUTH_COPY[activeLang] || AUTH_COPY.en;
+
+  const [step, setStep] = useState('phone'); // phone | otp | pin | register | reset
   const [phone, setPhone] = useState('');
-  const [otp, setOtp] = useState('1234');
+  const [otp, setOtp] = useState('');
+  const [demoOtpHint, setDemoOtpHint] = useState('');
+  const [pin, setPin] = useState('');
+  const [securityQuestion, setSecurityQuestion] = useState("What is your mother's first name?");
+  const [securityAnswer, setSecurityAnswer] = useState('');
+  const [newPin, setNewPin] = useState('');
+
   const [name, setName] = useState('');
   const [role, setRole] = useState('worker');
-  const [skill, setSkill] = useState('ডেলিভারি / ড্রাইভার');
+  const [skill, setSkill] = useState('');
+  const [location, setLocation] = useState('Kolkata');
+
+  // One-Time Live Selfie State (Only for New Account Registration)
+  const [selfieDataUrl, setSelfieDataUrl] = useState('');
+  const [cameraActive, setCameraActive] = useState(false);
+  const [cameraError, setCameraError] = useState('');
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+
+  // Voice Guide State for Forgot PIN
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const audioRef = useRef(null);
+  const speakSessionRef = useRef(0);
+
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [wrongPinPopup, setWrongPinPopup] = useState('');
 
-  const clean10 = phone.replace(/[^0-9]/g, '').slice(-10);
-  const existingLocalUser = clean10.length === 10 ? getSavedAccounts()[clean10] : null;
-
-  const finishLogin = (userData) => {
-    const digits = String(userData.phone || '').replace(/[^0-9]/g, '').slice(-10);
-    if (digits.length === 10) {
-      saveAccountLocally(digits, userData);
-    }
-    localStorage.setItem('rojgar_mitra_user_v1', JSON.stringify(userData));
-    localStorage.setItem('rm_user', JSON.stringify(userData));
-    if (onComplete) onComplete(userData);
-    if (onLogin) onLogin(userData);
+  const triggerWrongPinAlert = (msg) => {
+    const finalMsg = msg || c.wrongPinPopupMsg;
+    setErrorMsg(finalMsg);
+    setWrongPinPopup(finalMsg);
+    try {
+      window.alert(`${c.wrongPinPopupTitle}\n${finalMsg}`);
+    } catch {}
   };
 
-  const handleSendOtp = (e) => {
+  const stopSpeech = () => {
+    speakSessionRef.current += 1;
+    try {
+      window.speechSynthesis?.cancel();
+    } catch {}
+    if (audioRef.current) {
+      try {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      } catch {}
+      audioRef.current = null;
+    }
+    setIsSpeaking(false);
+  };
+
+  const speakGuide = (text, targetLang = activeLang) => {
+    if (!text) return;
+    stopSpeech();
+
+    const sessionId = speakSessionRef.current;
+    const chunks = text
+      .split(/(?<=[।.?!])\s+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    if (chunks.length === 0) return;
+    setIsSpeaking(true);
+
+    const playChunk = (index) => {
+      if (speakSessionRef.current !== sessionId || index >= chunks.length) {
+        if (speakSessionRef.current === sessionId) setIsSpeaking(false);
+        return;
+      }
+
+      const chunk = chunks[index].slice(0, 180);
+      const url = `/api/tts?tl=${targetLang}&q=${encodeURIComponent(chunk)}`;
+      const audio = new Audio(url);
+      audioRef.current = audio;
+
+      audio.onended = () => playChunk(index + 1);
+      audio.onerror = () => {
+        if (speakSessionRef.current !== sessionId) return;
+        try {
+          const utter = new SpeechSynthesisUtterance(chunk);
+          utter.lang =
+            targetLang === 'bn' ? 'bn-IN' : targetLang === 'hi' ? 'hi-IN' : 'en-IN';
+          utter.rate = 0.95;
+          utter.onend = () => playChunk(index + 1);
+          utter.onerror = () => setIsSpeaking(false);
+          window.speechSynthesis?.speak(utter);
+        } catch {
+          setIsSpeaking(false);
+        }
+      };
+
+      audio.play().catch(() => {
+        if (speakSessionRef.current === sessionId) setIsSpeaking(false);
+      });
+    };
+
+    playChunk(0);
+  };
+
+  const stopCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    setCameraActive(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      stopCamera();
+      stopSpeech();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (step !== 'reset') {
+      stopSpeech();
+    }
+  }, [step, activeLang]);
+
+  useEffect(() => {
+    if (step === 'register' && !selfieDataUrl) {
+      startCamera();
+    } else {
+      stopCamera();
+    }
+  }, [step, selfieDataUrl]);
+
+  const startCamera = async () => {
+    setCameraError('');
+    try {
+      stopCamera();
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 480 } },
+        audio: false
+      });
+      streamRef.current = stream;
+      setCameraActive(true);
+      setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          videoRef.current.play().catch(() => {});
+        }
+      }, 100);
+    } catch {
+      setCameraActive(false);
+      setCameraError('Camera permission denied or unavailable. Use the camera capture button below.');
+    }
+  };
+
+  const captureSelfieFromStream = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    const canvas = document.createElement('canvas');
+    const size = Math.min(video.videoWidth || 360, video.videoHeight || 360);
+    canvas.width = 320;
+    canvas.height = 320;
+    const ctx = canvas.getContext('2d');
+
+    const sx = ((video.videoWidth || 360) - size) / 2;
+    const sy = ((video.videoHeight || 360) - size) / 2;
+
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, sx, sy, size, size, 0, 0, 320, 320);
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+    setSelfieDataUrl(dataUrl);
+    saveSelfieForPhone(phone, dataUrl);
+    setErrorMsg('');
+    stopCamera();
+  };
+
+  const handleFallbackCameraFile = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 320;
+        canvas.height = 320;
+        const ctx = canvas.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 320, 320);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        setSelfieDataUrl(dataUrl);
+        saveSelfieForPhone(phone, dataUrl);
+        setErrorMsg('');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const finishAuthSuccess = (loggedUser) => {
+    stopCamera();
+    stopSpeech();
+    const userPhone = loggedUser?.phone || phone;
+    const validServerSelfie =
+      loggedUser?.selfie && String(loggedUser.selfie).startsWith('data:image')
+        ? loggedUser.selfie
+        : '';
+    const preservedSelfie =
+      validServerSelfie || selfieDataUrl || getSavedSelfieForPhone(userPhone);
+
+    if (preservedSelfie) {
+      saveSelfieForPhone(userPhone, preservedSelfie);
+    }
+
+    const enrichedUser = {
+      ...loggedUser,
+      selfie: preservedSelfie,
+      lang: activeLang
+    };
+    localStorage.setItem('rojgar_mitra_user_v1', JSON.stringify(enrichedUser));
+    if (onComplete) onComplete(enrichedUser);
+    if (onAuthComplete) onAuthComplete(enrichedUser);
+  };
+
+  const handleSendOtp = async (e) => {
     e.preventDefault();
-    if (clean10.length < 10) {
-      alert('সঠিক ১০ সংখ্যার মোবাইল নম্বর দিন');
+    setErrorMsg('');
+    const cleanPhone = phone.replace(/\D/g, '').slice(-10);
+    if (cleanPhone.length !== 10) {
+      setErrorMsg('Please enter a valid 10-digit mobile number.');
       return;
     }
-    setStep('otp');
+    setLoading(true);
+    try {
+      const res = await fetch('/api/auth/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: cleanPhone })
+      });
+      const data = await readApiPayload(res);
+      if (!res.ok) throw new Error(data.error || `Failed to send OTP (${res.status})`);
+      setDemoOtpHint(data.demoOtp || '');
+      setStep('otp');
+    } catch (err) {
+      setErrorMsg(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
-    if (!otp || otp.length < 4) return;
+    setErrorMsg('');
     setLoading(true);
+    try {
+      const res = await fetch('/api/auth/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, otp })
+      });
+      const data = await readApiPayload(res);
+      if (!res.ok) throw new Error(data.error || `Invalid OTP (${res.status})`);
 
-    // ১. প্রথমে লোকাল সেভ করা অ্যাকাউন্ট চেক করা
-    const localMatch = getSavedAccounts()[clean10];
-    if (localMatch && localMatch.name) {
+      if (data.isExisting) {
+        if (data.securityQuestion) setSecurityQuestion(data.securityQuestion);
+        setStep('pin');
+      } else {
+        setStep('register');
+      }
+    } catch (err) {
+      setErrorMsg(err.message);
+    } finally {
       setLoading(false);
-      finishLogin(localMatch);
+    }
+  };
+
+  const handleVerifyPinLogin = async (e) => {
+    e.preventDefault();
+    setErrorMsg('');
+    setWrongPinPopup('');
+    const cleanPin = String(pin || '').trim();
+    if (cleanPin.length !== 4) {
+      triggerWrongPinAlert(c.wrongPinPopupMsg);
       return;
     }
-
-    // ২. ব্যাকএন্ড সার্ভারে পুরোনো অ্যাকাউন্ট আছে কি না চেক করা
-    try {
-      const res = await fetch(`${API_BASE}/auth/check-user`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: clean10 })
-      });
-      const data = await res.json();
-      if (data.exists && data.user) {
-        setLoading(false);
-        finishLogin(data.user);
-        return;
-      }
-    } catch {
-      // Backend offline হলেও সমস্যা নেই
-    }
-
-    setLoading(false);
-    // একদম নতুন নম্বর হলে তবেই প্রোফাইল তৈরি করতে বলবে
-    setStep('profile');
-  };
-
-  const handleCreateProfile = async (e) => {
-    e.preventDefault();
     setLoading(true);
-
-    const newUserObj = {
-      name: name.trim() || 'Rojgar Mitra User',
-      phone: `+91 ${clean10}`,
-      role,
-      skill
-    };
-
     try {
-      const res = await fetch(`${API_BASE}/auth/save-user`, {
+      const existingSelfie = getSavedSelfieForPhone(phone);
+      const res = await fetch('/api/auth/verify-pin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newUserObj)
+        body: JSON.stringify({
+          phone,
+          pin: cleanPin,
+          ...(existingSelfie ? { selfie: existingSelfie } : {})
+        })
       });
-      const data = await res.json();
-      if (data.success && data.user) {
-        setLoading(false);
-        finishLogin(data.user);
+      const data = await readApiPayload(res);
+      if (!res.ok) {
+        triggerWrongPinAlert(data.error || c.wrongPinPopupMsg);
         return;
       }
-    } catch {
-      // Offline fallback
+      finishAuthSuccess(data.user);
+    } catch (err) {
+      triggerWrongPinAlert(err?.message || c.wrongPinPopupMsg);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
-    finishLogin(newUserObj);
   };
+
+ const handleRegisterSubmit = async (e) => {
+    e.preventDefault();
+    if (loading) return;
+    setErrorMsg('');
+    if (!selfieDataUrl) {
+      setErrorMsg(c.selfieRequiredErr);
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          phone,
+          role,
+          skill: skill || (role === 'employer' ? 'Verified Employer' : 'General Worker'),
+          location,
+          pin,
+          securityQuestion,
+          securityAnswer,
+          selfie: selfieDataUrl
+        })
+      });
+      const data = await readApiPayload(res);
+      if (data?.user) {
+        finishAuthSuccess(data.user);
+        return;
+      }
+      if (!res.ok) {
+        throw new Error(data.error || `Registration failed (${res.status})`);
+      }
+    } catch (err) {
+      setErrorMsg(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+  const handleResetPinSubmit = async (e) => {
+    e.preventDefault();
+    setErrorMsg('');
+    setLoading(true);
+    try {
+      const existingSelfie = getSavedSelfieForPhone(phone);
+      const res = await fetch('/api/auth/reset-pin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          phone,
+          answer: securityAnswer,
+          newPin,
+          ...(existingSelfie ? { selfie: existingSelfie } : {})
+        })
+      });
+      const data = await readApiPayload(res);
+      if (!res.ok) throw new Error(data.error || `PIN reset failed (${res.status})`);
+      finishAuthSuccess(data.user);
+    } catch (err) {
+      setErrorMsg(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const renderOneTimeSelfieBox = () => (
+    <div className="bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-4 space-y-3 text-center">
+      <div className="flex items-center justify-center gap-1.5 text-xs font-extrabold text-[#7C1D1D]">
+        <Camera size={15} />
+        <span>{c.selfieTitle} *</span>
+      </div>
+      <p className="text-[11px] text-slate-600">{c.selfieSub}</p>
+
+      {selfieDataUrl ? (
+        <div className="space-y-2.5">
+          <div className="relative w-28 h-28 mx-auto">
+            <img
+              src={selfieDataUrl}
+              alt="Captured Selfie"
+              className="w-28 h-28 rounded-full object-cover border-4 border-emerald-500 shadow-md mx-auto"
+            />
+            <span className="absolute -bottom-1 right-0 bg-emerald-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow">
+              ✓
+            </span>
+          </div>
+          <p className="text-xs font-extrabold text-emerald-700">{c.selfieVerified}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setSelfieDataUrl('');
+              startCamera();
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-amber-100 text-[#7C1D1D] border border-amber-300 text-xs font-bold cursor-pointer"
+          >
+            <RefreshCw size={13} />
+            <span>{c.retakeBtn}</span>
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {cameraActive ? (
+            <div className="space-y-2.5">
+              <div className="w-36 h-36 mx-auto rounded-full overflow-hidden border-4 border-[#7C1D1D] bg-black shadow-inner">
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="w-full h-full object-cover scale-x-[-1]"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={captureSelfieFromStream}
+                className="px-5 py-2 rounded-full bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-md cursor-pointer"
+              >
+                <Camera size={14} />
+                <span>{c.captureBtn}</span>
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={startCamera}
+                className="px-4 py-2 rounded-full bg-[#7C1D1D] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Camera size={14} />
+                <span>{c.openCamera}</span>
+              </button>
+
+              {cameraError && (
+                <p className="text-[11px] text-amber-800">{cameraError}</p>
+              )}
+
+              <label className="block">
+                <span className="inline-block px-3.5 py-1.5 rounded-full bg-white border border-amber-300 text-[11px] font-bold text-slate-700 cursor-pointer hover:bg-amber-100">
+                  📷 Capture via Device Camera
+                </span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="user"
+                  onChange={handleFallbackCameraFile}
+                  className="hidden"
+                />
+              </label>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  const localizedResetQuestion = getLocalizedQuestion(securityQuestion, activeLang);
 
   return (
-    <div className="min-h-screen bg-[#FFFDF9] flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white border border-amber-200 rounded-3xl p-7 shadow-md">
-        <div className="text-center mb-6">
-          <div className="w-14 h-14 rounded-2xl bg-[#7C1D1D] text-white font-bold text-2xl flex items-center justify-center mx-auto mb-3 shadow">
-            RM
+    <div className="min-h-screen flex items-center justify-center p-4">
+      {/* WRONG PIN POPUP MODAL */}
+      {wrongPinPopup && (
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl border-2 border-red-200 text-center space-y-4">
+            <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+              <AlertCircle size={26} />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-lg font-extrabold text-red-700">
+                {c.wrongPinPopupTitle}
+              </h3>
+              <p className="text-xs font-semibold text-slate-600">{wrongPinPopup}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setWrongPinPopup('');
+                setPin('');
+              }}
+              className="w-full py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <X size={14} />
+              <span>{c.popupOkBtn}</span>
+            </button>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">{t.appTitle}</h1>
-          <p className="text-sm text-[#8B1E1E] font-medium">{t.tagline}</p>
+        </div>
+      )}
+
+      <div className="max-w-md w-full bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-7 shadow-2xl border border-amber-200 space-y-5">
+        {/* Top Bar: Back + Language Picker */}
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              stopCamera();
+              stopSpeech();
+              if (step === 'phone' && onBack) onBack();
+              else setStep('phone');
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-[#7C1D1D] border border-amber-200 text-xs font-extrabold cursor-pointer"
+          >
+            <ArrowLeft size={14} />
+            <span>{c.back}</span>
+          </button>
+
+          <LanguagePicker
+            lang={activeLang}
+            onChange={(l) => {
+              stopSpeech();
+              if (onLangChange) onLangChange(l);
+            }}
+            variant="light"
+          />
         </div>
 
+        {/* Logo & Header */}
+        <div className="text-center space-y-1">
+          <img
+            src="/logo.png"
+            alt="Rojgar Mitra"
+            className="w-16 h-16 rounded-2xl object-contain mx-auto bg-white p-1 border border-amber-200 shadow-xs"
+          />
+          <h1 className="text-xl font-extrabold text-[#7C1D1D]">{c.title}</h1>
+          <p className="text-xs text-slate-500">{c.sub}</p>
+        </div>
+
+        {errorMsg && (
+          <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-3.5 py-2.5 text-xs font-bold flex items-center gap-2">
+            <AlertCircle size={15} className="shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {/* STEP 1: PHONE */}
         {step === 'phone' && (
           <form onSubmit={handleSendOtp} className="space-y-4">
-            <div>
-              <h2 className="text-lg font-bold text-gray-900">{t.loginTitle}</h2>
-              <p className="text-xs text-gray-500 mt-0.5">{t.loginSub}</p>
-            </div>
-
-            <div className="flex items-center border-2 border-amber-200 focus-within:border-[#7C1D1D] rounded-xl overflow-hidden bg-amber-50/30">
-              <span className="px-3.5 py-3 font-bold text-gray-700 bg-amber-100/60 border-r border-amber-200">
-                +91
-              </span>
-              <input
-                type="tel"
-                required
-                maxLength={10}
-                placeholder={t.phonePlaceholder}
-                value={phone}
-                onChange={(e) => setPhone(e.target.value.replace(/[^0-9]/g, ''))}
-                className="w-full px-3.5 py-3 bg-transparent focus:outline-none font-semibold text-gray-900"
-              />
-            </div>
-
-            {existingLocalUser && (
-              <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-emerald-800 flex items-center gap-2">
-                <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />
-                <span>
-                  {t.foundAccount} ({existingLocalUser.name})
+            <div className="space-y-1.5">
+              <label className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+                <Phone size={14} className="text-[#7C1D1D]" />
+                <span>{c.phoneLabel}</span>
+              </label>
+              <div className="flex items-center rounded-2xl border border-amber-300 bg-amber-50/40 overflow-hidden">
+                <span className="px-3.5 py-3 text-sm font-extrabold text-[#7C1D1D] bg-amber-100/80 border-r border-amber-200">
+                  +91
                 </span>
+                <input
+                  type="tel"
+                  required
+                  maxLength={10}
+                  placeholder="9830011223"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
+                  className="w-full px-3.5 py-3 text-sm font-bold bg-transparent focus:outline-none"
+                />
               </div>
-            )}
+            </div>
 
             <button
               type="submit"
-              className="w-full py-3.5 rounded-xl bg-[#7C1D1D] hover:bg-[#601414] text-white font-bold flex items-center justify-center gap-2 transition"
+              disabled={loading}
+              className="w-full py-3.5 rounded-2xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer"
             >
-              <Phone size={18} /> {t.sendOtp}
+              <span>{loading ? c.sending : c.sendOtp}</span>
+              <ArrowRight size={16} />
             </button>
           </form>
         )}
 
+        {/* STEP 2: OTP */}
         {step === 'otp' && (
           <form onSubmit={handleVerifyOtp} className="space-y-4">
-            <div>
-              <h2 className="text-lg font-bold text-gray-900">{t.otpTitle}</h2>
-              <p className="text-xs text-emerald-700 font-semibold mt-0.5">
-                +91 {clean10} • {t.otpSub}
-              </p>
+            {demoOtpHint && (
+              <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-2.5 text-center text-xs font-extrabold">
+                Demo OTP: <span className="text-base tracking-widest">{demoOtpHint}</span>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+                <ShieldCheck size={14} className="text-[#7C1D1D]" />
+                <span>{c.otpLabel}</span>
+              </label>
+              <input
+                type="text"
+                required
+                maxLength={4}
+                placeholder="1234"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                className="w-full px-4 py-3 rounded-2xl border border-amber-300 text-center text-lg font-black tracking-[0.5em]"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 rounded-2xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer"
+            >
+              <span>{loading ? c.verifying : c.verifyOtp}</span>
+              <ArrowRight size={16} />
+            </button>
+          </form>
+        )}
+
+        {/* STEP 3A: EXISTING USER PIN ONLY */}
+        {step === 'pin' && (
+          <form onSubmit={handleVerifyPinLogin} className="space-y-4">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+                  <Lock size={14} className="text-[#7C1D1D]" />
+                  <span>{c.pinTitle}</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep('reset');
+                    setTimeout(() => {
+                      speakGuide(c.buildResetSpeech(localizedResetQuestion), activeLang);
+                    }, 150);
+                  }}
+                  className="text-xs font-bold text-[#7C1D1D] underline cursor-pointer"
+                >
+                  {c.forgotPin}
+                </button>
+              </div>
+
+              <input
+                type="password"
+                required
+                maxLength={4}
+                placeholder="••••"
+                value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+                className="w-full px-4 py-3 rounded-2xl border border-amber-300 text-center text-lg font-black tracking-[0.5em]"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 rounded-2xl bg-[#7C1D1D] hover:bg-[#5C1212] disabled:opacity-50 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer"
+            >
+              <CheckCircle2 size={16} />
+              <span>{c.loginBtn}</span>
+            </button>
+          </form>
+        )}
+
+        {/* STEP 3B: NEW USER REGISTRATION + ONE-TIME SELFIE */}
+        {step === 'register' && (
+          <form onSubmit={handleRegisterSubmit} className="space-y-3">
+            {renderOneTimeSelfieBox()}
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setRole('worker')}
+                className={`py-2.5 px-2 rounded-xl border text-xs font-extrabold cursor-pointer ${
+                  role === 'worker'
+                    ? 'bg-[#7C1D1D] text-white border-[#7C1D1D]'
+                    : 'bg-amber-50 text-slate-700 border-amber-200'
+                }`}
+              >
+                👷 {c.roleWorker}
+              </button>
+              <button
+                type="button"
+                onClick={() => setRole('employer')}
+                className={`py-2.5 px-2 rounded-xl border text-xs font-extrabold cursor-pointer ${
+                  role === 'employer'
+                    ? 'bg-[#7C1D1D] text-white border-[#7C1D1D]'
+                    : 'bg-amber-50 text-slate-700 border-amber-200'
+                }`}
+              >
+                🏢 {c.roleEmployer}
+              </button>
+            </div>
+
+            <div className="relative">
+              <User size={15} className="absolute left-3.5 top-3.5 text-slate-400" />
+              <input
+                type="text"
+                required
+                placeholder={c.nameLabel}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div className="relative">
+                <Briefcase size={14} className="absolute left-3 top-3 text-slate-400" />
+                <input
+                  type="text"
+                  placeholder={c.skillLabel}
+                  value={skill}
+                  onChange={(e) => setSkill(e.target.value)}
+                  className="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-300 text-xs"
+                />
+              </div>
+              <div className="relative">
+                <MapPin size={14} className="absolute left-3 top-3 text-slate-400" />
+                <input
+                  type="text"
+                  required
+                  placeholder={c.locationLabel}
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  className="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-300 text-xs"
+                />
+              </div>
+            </div>
+
+            <input
+              type="password"
+              required
+              maxLength={4}
+              placeholder={c.createPinLabel}
+              value={pin}
+              onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold"
+            />
+
+            <select
+              value={securityQuestion}
+              onChange={(e) => setSecurityQuestion(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white"
+            >
+              {SECURITY_QUESTIONS.map((q) => (
+                <option key={q.value} value={q.value}>
+                  {q[activeLang] || q.en}
+                </option>
+              ))}
+            </select>
+
+            <input
+              type="text"
+              required
+              placeholder={c.secAnswerLabel}
+              value={securityAnswer}
+              onChange={(e) => setSecurityAnswer(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+            />
+
+            <button
+              type="submit"
+              disabled={loading || !selfieDataUrl}
+              className="w-full py-3.5 rounded-2xl bg-[#7C1D1D] hover:bg-[#5C1212] disabled:opacity-50 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer"
+            >
+              <CheckCircle2 size={16} />
+              <span>{c.registerBtn}</span>
+            </button>
+          </form>
+        )}
+
+        {/* STEP 3C: FORGOT PIN RESET WITH TRILINGUAL VOICE GUIDE */}
+        {step === 'reset' && (
+          <form onSubmit={handleResetPinSubmit} className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-extrabold text-slate-800">{c.resetTitle}</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  if (isSpeaking) stopSpeech();
+                  else speakGuide(c.buildResetSpeech(localizedResetQuestion), activeLang);
+                }}
+                className={`px-3 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 border cursor-pointer transition ${
+                  isSpeaking
+                    ? 'bg-red-600 text-white border-red-600'
+                    : 'bg-amber-100 hover:bg-amber-200 text-[#7C1D1D] border-amber-300'
+                }`}
+              >
+                {isSpeaking ? <Square size={12} /> : <Volume2 size={14} />}
+                <span>{isSpeaking ? c.stopGuide : c.listenGuide}</span>
+              </button>
+            </div>
+
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs font-bold text-[#7C1D1D] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <KeyRound size={14} className="shrink-0" />
+                <span>{localizedResetQuestion}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => speakGuide(localizedResetQuestion, activeLang)}
+                title={c.listenGuide}
+                className="p-1.5 rounded-full bg-white hover:bg-amber-100 text-[#7C1D1D] border border-amber-300 shrink-0 cursor-pointer"
+              >
+                <Volume2 size={13} />
+              </button>
             </div>
 
             <input
               type="text"
               required
-              maxLength={6}
-              value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              className="w-full text-center tracking-[0.5em] text-xl font-bold border-2 border-amber-200 focus:border-[#7C1D1D] rounded-xl py-3 focus:outline-none"
+              placeholder={c.secAnswerLabel}
+              value={securityAnswer}
+              onChange={(e) => setSecurityAnswer(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+            />
+
+            <input
+              type="password"
+              required
+              maxLength={4}
+              placeholder={c.newPinLabel}
+              value={newPin}
+              onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold"
             />
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 rounded-xl bg-[#7C1D1D] hover:bg-[#601414] text-white font-bold flex items-center justify-center gap-2 transition"
+              className="w-full py-3.5 rounded-2xl bg-[#7C1D1D] hover:bg-[#5C1212] disabled:opacity-50 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer"
             >
-              <ShieldCheck size={18} /> {loading ? '...' : t.verifyBtn}
-            </button>
-          </form>
-        )}
-
-        {step === 'profile' && (
-          <form onSubmit={handleCreateProfile} className="space-y-4">
-            <h2 className="text-lg font-bold text-gray-900">{t.createProfile}</h2>
-
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">
-                {t.nameLabel}
-              </label>
-              <div className="flex items-center border border-gray-300 rounded-xl px-3">
-                <User size={18} className="text-gray-400" />
-                <input
-                  type="text"
-                  required
-                  placeholder={t.namePh}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-2.5 py-2.5 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                {t.roleLabel}
-              </label>
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setRole('worker')}
-                  className={`p-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${
-                    role === 'worker'
-                      ? 'bg-[#7C1D1D] text-white border-[#7C1D1D]'
-                      : 'bg-white text-gray-700 border-gray-300'
-                  }`}
-                >
-                  <CheckCircle2 size={14} /> {t.workerOption}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRole('employer')}
-                  className={`p-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${
-                    role === 'employer'
-                      ? 'bg-[#7C1D1D] text-white border-[#7C1D1D]'
-                      : 'bg-white text-gray-700 border-gray-300'
-                  }`}
-                >
-                  <Briefcase size={14} /> {t.employerOption}
-                </button>
-              </div>
-            </div>
-
-            {role === 'worker' && (
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">
-                  {t.skillLabel}
-                </label>
-                <select
-                  value={skill}
-                  onChange={(e) => setSkill(e.target.value)}
-                  className="w-full border border-gray-300 rounded-xl px-3 py-2.5 bg-white focus:outline-none focus:border-[#7C1D1D]"
-                >
-                  <option value="ডেলিভারি / ড্রাইভার">ডেলিভারি / ড্রাইভার</option>
-                  <option value="নির্মাণ হেল্পার ও লোডার">নির্মাণ হেল্পার ও লোডার</option>
-                  <option value="ইলেকট্রিশিয়ান ও প্লাম্বার">ইলেকট্রিশিয়ান ও প্লাম্বার</option>
-                  <option value="সিকিউরিটি গার্ড">সিকিউরিটি গার্ড</option>
-                </select>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3.5 rounded-xl bg-[#7C1D1D] hover:bg-[#601414] text-white font-bold flex items-center justify-center gap-2 transition"
-            >
-              {t.finishBtn} <ArrowRight size={18} />
+              <CheckCircle2 size={16} />
+              <span>{c.resetBtn}</span>
             </button>
           </form>
         )}

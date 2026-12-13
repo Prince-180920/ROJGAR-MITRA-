@@ -1,443 +1,330 @@
 import React, { useState, useEffect } from 'react';
-import { Briefcase, Wrench, Video, MapPin, User, LayoutDashboard, Users } from 'lucide-react';
-import { translations } from './components/translations';
-import {
-  fetchJobsFromServer,
-  fetchToolsFromServer,
-  rentToolOnServer,
-  submitJobApplication,
-  triggerSosAlert,
-  recordAudioClip,
-  voiceSearchViaBackend,
-} from './api/api';
-import SplashScreen from './components/SplashScreen';
-import AuthFlow from './components/AuthFlow';
-import JobDetails from './components/JobDetails';
 import Navbar from './components/Navbar';
 import VoiceBox from './components/VoiceBox';
-import HiddenSkillFinder from './components/HiddenSkillFinder';
 import JobsTab from './components/JobsTab';
-import EmployerDashboard from './components/EmployerDashboard';
-import OtherTabs from './components/OtherTabs';
+import * as OtherTabs from './components/OtherTabs';
+import AuthFlow from './components/AuthFlow';
 import ProfileTab from './components/ProfileTab';
-
-const navProfileLabel = { bn: 'প্রোফাইল', hi: 'प्रोफ़ाइल', en: 'Profile' };
-const empNavLabels = {
-  bn: { dash: 'ড্যাশবোর্ড', workers: 'কর্মী খুঁজুন', tools: 'যন্ত্রপাতি', profile: 'প্রোফাইল' },
-  hi: { dash: 'डैशबोर्ड', workers: 'कर्मचारी खोजें', tools: 'उपकरण', profile: 'प्रोफ़ाइल' },
-  en: { dash: 'Dashboard', workers: 'Hire Workers', tools: 'Tools', profile: 'Profile' }
-};
-
-const STORAGE_KEY = 'rojgar_mitra_user_v1';
-
-function getCleanPhone(userObj) {
-  if (!userObj?.phone) return 'guest';
-  const digits = String(userObj.phone).replace(/[^0-9]/g, '');
-  return digits.slice(-10) || 'guest';
-}
+import InteractiveDotBackground from './components/InteractiveDotBackground';
+import { Briefcase, Wrench, Video, User, Globe, ArrowRight, ArrowLeft, ShieldCheck } from 'lucide-react';
 
 export default function App() {
-  const savedUser = (() => {
+  const [lang, setLang] = useState('en');
+
+  const [user, setUser] = useState(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : null;
+      const saved = localStorage.getItem('rojgar_mitra_user_v1');
+      return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
     }
-  })();
+  });
 
-  const [userProfile, setUserProfile] = useState(savedUser);
-  const [screen, setScreen] = useState(savedUser ? 'app' : 'splash');
-  const [selectedJob, setSelectedJob] = useState(null);
+  const [screen, setScreen] = useState(() => {
+    return localStorage.getItem('rojgar_mitra_user_v1') ? 'dashboard' : 'splash';
+  });
+
   const [activeTab, setActiveTab] = useState('jobs');
-  const [lang, setLang] = useState('bn');
-  const t = translations[lang] || translations.bn;
-  const empT = empNavLabels[lang] || empNavLabels.bn;
-
-  const isEmployer = userProfile?.role === 'employer';
-
-  const [isListening, setIsListening] = useState(false);
-  const [voiceText, setVoiceText] = useState('');
-  const [aiResponse, setAiResponse] = useState('');
-  const [sosActive, setSosActive] = useState(false);
-  const [appliedJobs, setAppliedJobs] = useState([]);
-
   const [jobs, setJobs] = useState([]);
+  const [reels, setReels] = useState([]);
   const [tools, setTools] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sosActive, setSosActive] = useState(false);
 
-  const [reels, setReels] = useState([
-    { id: 1, worker: 'Bikash Das', skill: { bn: 'হাউস ওয়্যারিং ও ইনভার্টার সেটআপ', hi: 'हाउस वायरिंग और इन्वर्टर सेटअप', en: 'House Wiring & Inverter Setup' }, duration: '15 sec' },
-    { id: 2, worker: 'Suman Mondal', skill: { bn: 'টাইলস কাটিং ও মার্বেল ফিটিং', hi: 'टाइल्स कटिंग और मार्बल फिटिंग', en: 'Tile Cutting & Marble Fitting' }, duration: '20 sec' },
-  ]);
-
-  useEffect(() => {
-    const phone10 = getCleanPhone(userProfile);
-    const key = `rm_applied_list_${phone10}`;
-    try {
-      const savedList = JSON.parse(localStorage.getItem(key) || '[]');
-      setAppliedJobs(Array.isArray(savedList) ? savedList.map((item) => item.id || item) : []);
-    } catch {
-      setAppliedJobs([]);
+  const updateLanguage = (newLang) => {
+    if (!['en', 'bn', 'hi'].includes(newLang)) return;
+    setLang(newLang);
+    localStorage.setItem('rojgar_mitra_lang', newLang);
+    if (user) {
+      const updatedUser = { ...user, lang: newLang };
+      setUser(updatedUser);
+      localStorage.setItem('rojgar_mitra_user_v1', JSON.stringify(updatedUser));
     }
-  }, [userProfile]);
+  };
 
-  const reloadJobs = () => {
-    fetchJobsFromServer()
-      .then((data) => {
-        if (Array.isArray(data)) setJobs(data);
-      })
-      .catch(() => {});
+  const loadAllData = () => {
+    fetch('/api/jobs').then((r) => (r.ok ? r.json() : [])).then((d) => Array.isArray(d) && setJobs(d)).catch(() => {});
+    fetch('/api/reels').then((r) => (r.ok ? r.json() : [])).then((d) => Array.isArray(d) && setReels(d)).catch(() => {});
+    fetch('/api/tools').then((r) => (r.ok ? r.json() : [])).then((d) => Array.isArray(d) && setTools(d)).catch(() => {});
   };
 
   useEffect(() => {
-    reloadJobs();
-    fetchToolsFromServer()
-      .then((data) => {
-        if (Array.isArray(data)) setTools(data);
-      })
-      .catch(() => {});
+    loadAllData();
+    window.addEventListener('rm_jobs_updated', loadAllData);
+    return () => window.removeEventListener('rm_jobs_updated', loadAllData);
   }, []);
 
-  const saveProfileAndEnter = (profileData) => {
-    setUserProfile(profileData);
+  const handleTabChange = (nextTab) => {
+    setSearchQuery('');
+    setActiveTab(nextTab);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('rojgar_mitra_user_v1');
+    setUser(null);
     setActiveTab('jobs');
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(profileData));
-      localStorage.setItem('rm_user', JSON.stringify(profileData));
-    } catch {}
-    setScreen('app');
+    setSearchQuery('');
+    setScreen('splash');
   };
 
-  const handleGuestStart = () => {
-    const guestUser = {
-      name: lang === 'bn' ? 'অতিথি কর্মী (Guest)' : lang === 'hi' ? 'गेस्ट कामगार (Guest)' : 'Guest Worker',
-      phone: 'Not Linked',
-      role: 'worker',
-      skill: lang === 'bn' ? 'ভয়েস সার্চ মোড' : 'Voice Search Mode',
-      selfie: '',
-      isGuest: true,
-    };
-    saveProfileAndEnter(guestUser);
-  };
-
-  const handleApply = async (job) => {
-    const phone10 = getCleanPhone(userProfile);
-    const key = `rm_applied_list_${phone10}`;
-
-    if (!appliedJobs.includes(job.id)) {
-      const nextApplied = [...appliedJobs, job.id];
-      setAppliedJobs(nextApplied);
-
-      try {
-        const existingList = JSON.parse(localStorage.getItem(key) || '[]');
-        if (!existingList.some((item) => item.id === job.id)) {
-          localStorage.setItem(key, JSON.stringify([job, ...existingList]));
-        }
-        window.dispatchEvent(new Event('rm_jobs_updated'));
-      } catch {}
-
-      try {
-        await submitJobApplication({
-          jobId: job.id,
-          title: typeof job.title === 'object' ? job.title.en : job.title,
-          applicant: userProfile?.name || 'Guest Worker',
-          phone: userProfile?.phone || 'Guest',
-        });
-      } catch {}
-    }
-  };
-
-  const handleToggleSos = async (nextState) => {
-    setSosActive(nextState);
-    if (nextState) {
-      try {
-        await triggerSosAlert({
-          user: userProfile?.name || 'Guest Worker',
-          location: 'Rajarhat / Chakpachuria',
-          timestamp: new Date().toISOString(),
-        });
-      } catch {}
-    }
-  };
-
-  const handleRentTool = async (id) => {
-    setTools(tools.map((tool) => (tool.id === id ? { ...tool, available: false } : tool)));
-    try {
-      const res = await rentToolOnServer(id);
-      if (res.tools) setTools(res.tools);
-    } catch {}
-  };
-
-  const speakReply = (replyText) => {
-    if (!('speechSynthesis' in window) || !replyText) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(replyText);
-    const voices = window.speechSynthesis.getVoices();
-    const matchedVoice =
-      voices.find((v) => v.lang.toLowerCase().startsWith(lang)) ||
-      voices.find((v) => v.lang.toLowerCase().includes('in')) ||
-      voices[0];
-    if (matchedVoice) {
-      utterance.voice = matchedVoice;
-      utterance.lang = matchedVoice.lang;
-    } else {
-      utterance.lang = lang === 'bn' ? 'bn-IN' : lang === 'hi' ? 'hi-IN' : 'en-IN';
-    }
-    utterance.rate = 1.1;
-    window.speechSynthesis.speak(utterance);
-  };
-
-  const handleVoiceSearch = async () => {
-    if (isListening) return;
-    setIsListening(true);
-    setVoiceText('');
-    setAiResponse('');
-
-    try {
-      const { audioBase64, mimeType } = await recordAudioClip(4200);
-      setIsListening(false);
-      setVoiceText(lang === 'bn' ? 'AI শুনছে ও কাজ খুঁজছে...' : lang === 'hi' ? 'AI काम खोज रहा है...' : 'AI is finding jobs...');
-
-      const res = await voiceSearchViaBackend(audioBase64, mimeType, lang);
-      if (res.success) {
-        setVoiceText(res.spokenText || 'Voice Query');
-        setAiResponse(res.replyText);
-        speakReply(res.replyText);
-      } else {
-        setVoiceText('');
-        setAiResponse(lang === 'bn' ? 'আবার মাইকে চাপ দিয়ে স্পষ্ট করে বলুন।' : 'Please tap mic and speak again.');
+  if (!user && screen === 'splash') {
+    const splashCopy = {
+      en: {
+        tagline: 'Sabko Rojgar — Livelihood for All',
+        desc: 'Voice-assisted local jobs, verified employers, skill showcase & tool sharing across India.',
+        choose: 'Select Your Preferred Language',
+        cta: 'Continue to Login / Sign Up'
+      },
+      bn: {
+        tagline: 'সবকো রোজগার — সবার জন্য জীবিকা',
+        desc: 'ভয়েস সহায়তায় কাছের কাজ, ভেরিফায়েড নিয়োগকর্তা, দক্ষতা প্রদর্শন ও যন্ত্রপাতি শেয়ারিং।',
+        choose: 'আপনার পছন্দের ভাষা বেছে নিন',
+        cta: 'লগইন / সাইন আপ করতে এগিয়ে যান'
+      },
+      hi: {
+        tagline: 'सबको रोजगार — सभी के लिए आजीविका',
+        desc: 'आवाज़ सहायता के साथ स्थानीय नौकरी, सत्यापित नियोक्ता, कौशल प्रदर्शन और औजार साझाकरण।',
+        choose: 'अपनी पसंदीदा भाषा चुनें',
+        cta: 'लॉगिन / साइन अप के लिए आगे बढ़ें'
       }
-    } catch {
-      setIsListening(false);
-      setAiResponse(lang === 'bn' ? 'মাইক বা ব্যাকএন্ড সার্ভার চেক করুন।' : 'Please check mic or backend server.');
-    }
-  };
+    }[lang];
 
-  if (screen === 'splash') {
     return (
-      <SplashScreen
-        lang={lang}
-        setLang={setLang}
-        onStart={() => setScreen('auth')}
-        onGuestStart={handleGuestStart}
-      />
+      <div className="relative min-h-screen text-slate-900 flex items-center justify-center p-4 overflow-hidden">
+        <InteractiveDotBackground />
+
+        <div className="relative z-10 max-w-md w-full bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-7 shadow-2xl border border-amber-200/80 space-y-6 text-center">
+          <img
+            src="/logo.png"
+            alt="Rojgar Mitra Logo"
+            className="w-20 h-20 rounded-2xl object-contain mx-auto shadow-md bg-white p-1.5 border border-amber-200"
+          />
+
+          <div className="space-y-1">
+            <h1 className="text-2xl font-extrabold text-[#7C1D1D]">Rojgar Mitra</h1>
+            <p className="text-xs font-extrabold text-amber-700">{splashCopy.tagline}</p>
+            <p className="text-xs text-slate-500 pt-1 leading-relaxed">{splashCopy.desc}</p>
+          </div>
+
+          <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 space-y-3">
+            <div className="flex items-center justify-center gap-1.5 text-xs font-extrabold text-[#7C1D1D]">
+              <Globe size={15} />
+              <span>{splashCopy.choose}</span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { id: 'en', label: 'English', sub: 'Default' },
+                { id: 'bn', label: 'বাংলা', sub: 'Bengali' },
+                { id: 'hi', label: 'हिन्दी', sub: 'Hindi' }
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => updateLanguage(item.id)}
+                  className={`py-2.5 px-2 rounded-xl border-2 text-center transition cursor-pointer ${
+                    lang === item.id
+                      ? 'bg-[#7C1D1D] text-white border-[#7C1D1D] shadow-md scale-[1.03]'
+                      : 'bg-white text-slate-700 border-amber-200 hover:bg-amber-100'
+                  }`}
+                >
+                  <div className="text-sm font-extrabold">{item.label}</div>
+                  <div className={`text-[10px] ${lang === item.id ? 'text-amber-200' : 'text-slate-400'}`}>
+                    {item.sub}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setScreen('auth')}
+            className="w-full py-3.5 rounded-2xl bg-[#7C1D1D] hover:brightness-110 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer transition"
+          >
+            <ShieldCheck size={18} />
+            <span>{splashCopy.cta}</span>
+            <ArrowRight size={16} />
+          </button>
+        </div>
+      </div>
     );
   }
 
-  if (screen === 'auth') {
+  if (!user) {
     return (
-      <AuthFlow
-        lang={lang}
-        onBackToSplash={() => setScreen('splash')}
-        onComplete={(profileData) => saveProfileAndEnter(profileData)}
-      />
+      <div className="relative min-h-screen overflow-hidden">
+        <InteractiveDotBackground />
+        <div className="relative z-10">
+          <AuthFlow
+            currentLang={lang}
+            onLangChange={updateLanguage}
+            onBack={() => setScreen('splash')}
+            onComplete={(loggedInUser) => {
+              const finalLang = loggedInUser?.lang || localStorage.getItem('rojgar_mitra_lang') || lang;
+              updateLanguage(finalLang);
+              setUser({ ...loggedInUser, lang: finalLang });
+              setScreen('dashboard');
+            }}
+            onAuthComplete={(loggedInUser) => {
+              const finalLang = loggedInUser?.lang || localStorage.getItem('rojgar_mitra_lang') || lang;
+              updateLanguage(finalLang);
+              setUser({ ...loggedInUser, lang: finalLang });
+              setScreen('dashboard');
+            }}
+          />
+        </div>
+      </div>
     );
   }
 
-  if (selectedJob && !isEmployer) {
-    return (
-      <JobDetails
-        job={selectedJob}
-        lang={lang}
-        isApplied={appliedJobs.includes(selectedJob.id)}
-        onApply={handleApply}
-        onBack={() => setSelectedJob(null)}
-      />
-    );
-  }
+  const bottomNavItems = [
+    { id: 'jobs', label: lang === 'bn' ? 'কাজ' : lang === 'hi' ? 'काम' : 'Jobs', icon: Briefcase },
+    { id: 'tools', label: lang === 'bn' ? 'যন্ত্রপাতি' : lang === 'hi' ? 'औजार' : 'Tools', icon: Wrench },
+    { id: 'reels', label: lang === 'bn' ? 'স্কিল রিলস' : lang === 'hi' ? 'स्किल रील्स' : 'Skill Reels', icon: Video },
+    { id: 'profile', label: lang === 'bn' ? 'প্রোফাইল' : lang === 'hi' ? 'प्रोफाइल' : 'Profile', icon: User }
+  ];
+
+  const backButtonLabel =
+    lang === 'bn'
+      ? 'পেছনে যান (কাজের তালিকা)'
+      : lang === 'hi'
+      ? 'पीछे जाएं (काम की सूची)'
+      : 'Back to Jobs';
+
+  const CombinedOtherTabs = OtherTabs.default;
 
   return (
-    <div
-      className={`min-h-screen pb-24 text-slate-900 ${
-        isEmployer ? 'bg-[#F4F6FF]' : 'bg-[#FFFBF5]'
-      }`}
-    >
-      <Navbar lang={lang} setLang={setLang} sosActive={sosActive} setSosActive={handleToggleSos} t={t} />
+    <div className="relative min-h-screen text-slate-900 pb-24">
+      <InteractiveDotBackground />
 
-      {/* শুধু Worker মোডে VoiceBox দেখাবে */}
-      {!isEmployer && activeTab !== 'profile' && (
-        <VoiceBox
-          t={t}
-          activeTab={activeTab}
-          isListening={isListening}
-          handleVoiceSearch={handleVoiceSearch}
-          voiceText={voiceText}
-          aiResponse={aiResponse}
+      <div className="relative z-10">
+        <Navbar
+          user={user}
+          lang={lang}
+          setLang={updateLanguage}
+          sosActive={sosActive}
+          setSosActive={setSosActive}
+          onSelectTab={handleTabChange}
+          onLogout={handleLogout}
         />
-      )}
 
-      <main className="max-w-3xl mx-auto px-4 pt-4">
-        {/* EMPLOYER পুরো আলাদা অ্যাপ ইন্টারফেস */}
-        {isEmployer ? (
-          <>
-            {activeTab === 'jobs' && (
-              <EmployerDashboard
-                user={userProfile}
-                lang={lang}
-                onJobsUpdated={reloadJobs}
-              />
-            )}
+        <main className="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+          {activeTab !== 'jobs' && (
+            <div className="flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => handleTabChange('jobs')}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 hover:bg-amber-50 text-[#7C1D1D] border border-amber-300 text-xs sm:text-sm font-extrabold shadow-xs transition active:scale-95 cursor-pointer"
+              >
+                <ArrowLeft size={16} />
+                <span>{backButtonLabel}</span>
+              </button>
+            </div>
+          )}
 
-            {activeTab === 'profile' && (
-              <ProfileTab
-                user={userProfile}
-                lang={lang}
-                onLogout={() => {
-                  try {
-                    localStorage.removeItem(STORAGE_KEY);
-                    localStorage.removeItem('rm_user');
-                  } catch {}
-                  setUserProfile(null);
-                  setAppliedJobs([]);
-                  setActiveTab('jobs');
-                  setScreen('splash');
-                }}
-              />
-            )}
-
-            {(activeTab === 'reels' || activeTab === 'tools') && (
-              <OtherTabs
-                activeTab={activeTab}
-                jobs={jobs}
-                tools={tools}
-                handleRentTool={handleRentTool}
-                reels={reels}
-                setReels={setReels}
-                lang={lang}
-                t={t}
-              />
-            )}
-          </>
-        ) : (
-          /* WORKER অ্যাপ ইন্টারফেস */
-          <>
-            {activeTab === 'jobs' && (
-              <>
-                <HiddenSkillFinder lang={lang} jobs={jobs} onSelectJob={(job) => setSelectedJob(job)} />
-                <JobsTab
-                  jobs={jobs}
-                  setJobs={setJobs}
-                  user={userProfile}
-                  appliedJobs={appliedJobs}
-                  onSelectJob={(job) => setSelectedJob(job)}
-                  lang={lang}
-                  t={t}
-                />
-              </>
-            )}
-
-            {activeTab === 'profile' && (
-              <ProfileTab
-                user={userProfile}
-                appliedCount={appliedJobs.length}
-                lang={lang}
-                onLogout={() => {
-                  try {
-                    localStorage.removeItem(STORAGE_KEY);
-                    localStorage.removeItem('rm_user');
-                  } catch {}
-                  setUserProfile(null);
-                  setAppliedJobs([]);
-                  setActiveTab('jobs');
-                  setScreen('splash');
-                }}
-              />
-            )}
-
-            <OtherTabs
+          {['jobs', 'tools', 'reels'].includes(activeTab) && (
+            <VoiceBox
+              lang={lang}
               activeTab={activeTab}
               jobs={jobs}
-              tools={tools}
-              handleRentTool={handleRentTool}
-              reels={reels}
-              setReels={setReels}
-              lang={lang}
-              t={t}
+              onSearch={setSearchQuery}
+              onResult={setSearchQuery}
+              onNavigate={handleTabChange}
             />
-          </>
-        )}
-      </main>
+          )}
 
-      {/* Bottom Navigation Bar: Employer ও Worker-এর জন্য সম্পূর্ণ আলাদা */}
-      {isEmployer ? (
-        <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-indigo-200 px-2 py-2.5 flex justify-around items-center shadow-lg z-50">
-          <button
-            onClick={() => setActiveTab('jobs')}
-            className={`flex flex-col items-center gap-0.5 text-[11px] ${
-              activeTab === 'jobs' ? 'text-indigo-700 font-bold' : 'text-slate-500'
-            }`}
-          >
-            <LayoutDashboard size={19} /> {empT.dash}
-          </button>
-          <button
-            onClick={() => setActiveTab('reels')}
-            className={`flex flex-col items-center gap-0.5 text-[11px] ${
-              activeTab === 'reels' ? 'text-indigo-700 font-bold' : 'text-slate-500'
-            }`}
-          >
-            <Users size={19} /> {empT.workers}
-          </button>
-          <button
-            onClick={() => setActiveTab('tools')}
-            className={`flex flex-col items-center gap-0.5 text-[11px] ${
-              activeTab === 'tools' ? 'text-indigo-700 font-bold' : 'text-slate-500'
-            }`}
-          >
-            <Wrench size={19} /> {empT.tools}
-          </button>
-          <button
-            onClick={() => setActiveTab('profile')}
-            className={`flex flex-col items-center gap-0.5 text-[11px] ${
-              activeTab === 'profile' ? 'text-indigo-700 font-bold' : 'text-slate-500'
-            }`}
-          >
-            <User size={19} /> {empT.profile}
-          </button>
-        </nav>
-      ) : (
-        <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-orange-200 px-2 py-2.5 flex justify-around items-center shadow-lg z-50">
-          <button
-            onClick={() => setActiveTab('jobs')}
-            className={`flex flex-col items-center gap-0.5 text-[11px] ${
-              activeTab === 'jobs' ? 'text-[#7B1E1E] font-bold' : 'text-slate-500'
-            }`}
-          >
-            <Briefcase size={19} /> {t.navJobs}
-          </button>
-          <button
-            onClick={() => setActiveTab('map')}
-            className={`flex flex-col items-center gap-0.5 text-[11px] ${
-              activeTab === 'map' ? 'text-[#7B1E1E] font-bold' : 'text-slate-500'
-            }`}
-          >
-            <MapPin size={19} /> {t.navMap}
-          </button>
-          <button
-            onClick={() => setActiveTab('tools')}
-            className={`flex flex-col items-center gap-0.5 text-[11px] ${
-              activeTab === 'tools' ? 'text-[#7B1E1E] font-bold' : 'text-slate-500'
-            }`}
-          >
-            <Wrench size={19} /> {t.navTools}
-          </button>
-          <button
-            onClick={() => setActiveTab('reels')}
-            className={`flex flex-col items-center gap-0.5 text-[11px] ${
-              activeTab === 'reels' ? 'text-[#7B1E1E] font-bold' : 'text-slate-500'
-            }`}
-          >
-            <Video size={19} /> {t.navReels}
-          </button>
-          <button
-            onClick={() => setActiveTab('profile')}
-            className={`flex flex-col items-center gap-0.5 text-[11px] ${
-              activeTab === 'profile' ? 'text-[#7B1E1E] font-bold' : 'text-slate-500'
-            }`}
-          >
-            <User size={19} /> {navProfileLabel[lang] || 'Profile'}
-          </button>
-        </nav>
-      )}
+          {activeTab === 'jobs' && (
+            <JobsTab
+              jobs={jobs}
+              setJobs={setJobs}
+              user={user}
+              lang={lang}
+              searchQuery={searchQuery}
+              setSearchQuery={setSearchQuery}
+              onJobsUpdated={loadAllData}
+            />
+          )}
+
+          {activeTab !== 'jobs' && activeTab !== 'profile' && (
+            CombinedOtherTabs ? (
+              <CombinedOtherTabs
+                activeTab={activeTab}
+                tab={activeTab}
+                user={user}
+                lang={lang}
+                jobs={jobs}
+                tools={tools}
+                setTools={setTools}
+                reels={reels}
+                setReels={setReels}
+                searchQuery={searchQuery}
+              />
+            ) : (
+              <>
+                {activeTab === 'tools' && OtherTabs.ToolsTab && (
+                  <OtherTabs.ToolsTab
+                    user={user}
+                    lang={lang}
+                    tools={tools}
+                    setTools={setTools}
+                    searchQuery={searchQuery}
+                  />
+                )}
+                {activeTab === 'reels' && OtherTabs.ReelsTab && (
+                  <OtherTabs.ReelsTab
+                    user={user}
+                    lang={lang}
+                    reels={reels}
+                    setReels={setReels}
+                    searchQuery={searchQuery}
+                  />
+                )}
+                {activeTab === 'hidden' && OtherTabs.HiddenSkillTab && (
+                  <OtherTabs.HiddenSkillTab user={user} lang={lang} />
+                )}
+                {activeTab === 'sos' && OtherTabs.SosTab && (
+                  <OtherTabs.SosTab user={user} lang={lang} />
+                )}
+              </>
+            )
+          )}
+
+          {activeTab === 'profile' && (
+            <ProfileTab
+              user={user}
+              setUser={setUser}
+              lang={lang}
+              setLang={updateLanguage}
+              onLogout={handleLogout}
+            />
+          )}
+        </main>
+      </div>
+
+      <nav className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-amber-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <div className="max-w-xl mx-auto grid grid-cols-4 py-2 px-2">
+          {bottomNavItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleTabChange(item.id)}
+                className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-extrabold transition cursor-pointer ${
+                  isActive
+                    ? 'text-[#7C1D1D] bg-amber-100/80'
+                    : 'text-slate-500 hover:text-[#7C1D1D]'
+                }`}
+              >
+                <Icon size={18} className="mb-0.5" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

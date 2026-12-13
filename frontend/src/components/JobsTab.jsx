@@ -1,637 +1,905 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   MapPin,
-  Clock,
-  Star,
   CheckCircle2,
-  Phone,
-  Plus,
+  Volume2,
+  Square,
   ArrowRight,
   ArrowLeft,
+  Plus,
   X,
-  MessageCircle,
-  Navigation,
-  Users
+  Phone,
+  Building2,
+  Briefcase,
+  Trash2,
+  Sparkles,
+  Users,
+  ExternalLink
 } from 'lucide-react';
 
-const API_BASE = 'http://localhost:5000/api';
-
-export function getActiveUser(userProp) {
-  if (userProp && (userProp.name || userProp.phone)) return userProp;
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key && key.includes('user')) {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(key) || '{}');
-        if (parsed?.name || parsed?.phone) return parsed;
-      } catch {
-        // ignore
-      }
-    }
+export function getActiveUser() {
+  try {
+    return JSON.parse(localStorage.getItem('rojgar_mitra_user_v1') || 'null');
+  } catch {
+    return null;
   }
-  return null;
 }
 
-export function getActiveUserPhone(userProp) {
-  const u = getActiveUser(userProp);
-  if (u?.phone) {
-    const digits = String(u.phone).replace(/[^0-9]/g, '');
-    return digits.slice(-10) || 'guest';
-  }
-  return 'guest';
+export function getActiveUserPhone() {
+  const user = getActiveUser();
+  return user?.phone ? String(user.phone).trim() : '';
 }
 
-const UI_TEXT = {
+function safeText(val, lang = 'en') {
+  if (!val) return '';
+  if (typeof val === 'object') {
+    return String(val[lang] || val.en || val.bn || val.hi || '');
+  }
+  return String(val);
+}
+
+const COPY = {
   bn: {
-    nearbyJobs: 'কাছাকাছি যাচাইকৃত কাজ',
-    postJobBtn: 'কাজ দিন',
-    verified: 'যাচাইকৃত',
-    appliedBadge: 'আবেদন হয়েছে ✓',
-    appliedComplete: 'আবেদন সম্পন্ন হয়েছে ✓',
+    heading: 'কাছাকাছি যাচাইকৃত কাজ',
+    backAllJobs: 'সব কাজে ফিরে যান',
+    listenAllBtn: 'AI কাজ শুনুন',
+    stopBtn: 'থামান',
+    postBtn: '+ কাজ পোস্ট করুন',
+    searchPlaceholder: 'কাজ বা এলাকার নাম খুঁজুন...',
+    verified: 'Verified',
+    goBtn: 'দেখুন →',
+    jobDetailsTitle: 'কাজের বিস্তারিত তথ্য (Job Details)',
+    applied: 'আবেদন করা হয়েছে ✓',
     applyNow: 'এখনই আবেদন করুন',
-    callOwner: 'মালিককে কল করুন',
-    back: 'ফিরে যান',
-    rating: 'রেটিং',
-    reqTitle: 'প্রয়োজনীয় যোগ্যতা ও সুবিধা:',
-    nearLocation: 'আপনার বর্তমান অবস্থান থেকে দূরত্ব দেখতে ক্লিক করুন ↗',
-    loading: 'কাজ লোড হচ্ছে...',
-    applicantsCount: 'জন আবেদন করেছেন',
-    applicantsTitle: 'যাঁরা এই কাজে আবেদন করেছেন:',
-    callWorker: 'কল করুন',
+    listenJob: 'কাজটি শুনুন',
+    openGoogleMap: 'Google Maps-এ দেখুন',
+    callEmployer: 'কল করুন',
+    applicants: 'আবেদনকারী',
+    noJobs: 'এই মুহূর্তে কোনো কাজ পাওয়া যায়নি।',
+    deleteConfirm: 'আপনি কি নিশ্চিত যে এই কাজটি ডিলিট করতে চান?',
+    categories: [
+      { id: 'all', label: 'সব কাজ' },
+      { id: 'construction', label: 'নির্মাণ' },
+      { id: 'electrician', label: 'ইলেকট্রিশিয়ান' },
+      { id: 'delivery', label: 'ডেলিভারি' },
+      { id: 'security', label: 'সিকিউরিটি' }
+    ],
     postModalTitle: 'নতুন কাজ পোস্ট করুন',
-    jobTitleLabel: 'কাজের নাম *',
-    jobTitlePh: 'যেমন: রাজমিস্ত্রি হেল্পার / ডেলিভারি বয়',
-    companyLabel: 'কোম্পানি বা মালিকের নাম',
-    companyPh: 'যেমন: মা তারা এন্টারপ্রাইজ',
-    locationLabel: 'কাজের ঠিকানা *',
-    locationPh: 'যেমন: রাজারহাট, কলকাতা',
-    wageLabel: 'মজুরি *',
-    wagePh: 'যেমন: ₹৭০০ / দিন',
-    phoneLabel: 'যোগাযোগের ফোন নম্বর *',
-    publishBtn: 'কাজটি প্রকাশ করুন',
-    defaultReqs: [
-      'সুস্থ ও কর্মঠ হতে হবে',
-      'আধার কার্ড বা পরিচয়পত্র থাকতে হবে',
-      'কাজের জায়গায় সুরক্ষা ও খাবার সুবিধা রয়েছে',
-      'কাজ শেষে দৈনিক/মাসিক সঠিক মজুরির নিশ্চয়তা'
-    ]
+    titlePlaceholder: 'কাজের নাম (যেমন: ডেলিভারি পার্টনার / হেল্পার)',
+    companyPlaceholder: 'কোম্পানি বা মালিকের নাম',
+    locationPlaceholder: 'এলাকা (যেমন: সল্টলেক, কলকাতা)',
+    wagePlaceholder: 'মজুরি (যেমন: ₹650 / দিন)',
+    phonePlaceholder: 'যোগাযোগের ফোন নম্বর',
+    descPlaceholder: 'কাজের বিবরণ লিখুন...',
+    submitPost: 'কাজ প্রকাশ করুন',
+    posting: 'পোস্ট হচ্ছে...'
   },
   hi: {
-    nearbyJobs: 'नज़दीकी सत्यापित काम',
-    postJobBtn: 'काम दें',
-    verified: 'सत्यापित',
-    appliedBadge: 'आवेदन हो गया ✓',
-    appliedComplete: 'आवेदन पूरा हुआ ✓',
+    heading: 'नज़दीकी सत्यापित काम',
+    backAllJobs: 'सभी काम पर वापस जाएं',
+    listenAllBtn: 'AI काम सुनें',
+    stopBtn: 'रोकें',
+    postBtn: '+ काम पोस्ट करें',
+    searchPlaceholder: 'काम या इलाके का नाम खोजें...',
+    verified: 'Verified',
+    goBtn: 'देखें →',
+    jobDetailsTitle: 'काम का पूरा विवरण (Job Details)',
+    applied: 'आवेदन किया गया ✓',
     applyNow: 'अभी आवेदन करें',
-    callOwner: 'मालिक को कॉल करें',
-    back: 'वापस जाएं',
-    rating: 'रेटिंग',
-    reqTitle: 'आवश्यक योग्यता और सुविधाएं:',
-    nearLocation: 'अपनी वर्तमान लोकेशन से दूरी देखने के लिए क्लिक करें ↗',
-    loading: 'काम लोड हो रहा है...',
-    applicantsCount: 'लोगों ने आवेदन किया है',
-    applicantsTitle: 'इस काम के आवेदक:',
-    callWorker: 'कॉल करें',
+    listenJob: 'काम सुनें',
+    openGoogleMap: 'Google Maps पर देखें',
+    callEmployer: 'कॉल करें',
+    applicants: 'आवेदक',
+    noJobs: 'अभी कोई काम उपलब्ध नहीं है।',
+    deleteConfirm: 'क्या आप वाकई इस काम को डिलीट करना चाहते हैं?',
+    categories: [
+      { id: 'all', label: 'सभी काम' },
+      { id: 'construction', label: 'निर्माण' },
+      { id: 'electrician', label: 'इलेक्ट्रीशियन' },
+      { id: 'delivery', label: 'डिलीवरी' },
+      { id: 'security', label: 'सुरक्षा' }
+    ],
     postModalTitle: 'नया काम पोस्ट करें',
-    jobTitleLabel: 'काम का नाम *',
-    jobTitlePh: 'जैसे: राजमिस्त्री हेल्पर / डिलीवरी बॉय',
-    companyLabel: 'कंपनी या मालिक का नाम',
-    companyPh: 'जैसे: मां तारा एंटरप्राइज',
-    locationLabel: 'काम का पता *',
-    locationPh: 'जैसे: राजारहाट, कोलकाता',
-    wageLabel: 'मजदूरी *',
-    wagePh: 'जैसे: ₹700 / दिन',
-    phoneLabel: 'संपर्क फ़ोन नंबर *',
-    publishBtn: 'काम प्रकाशित करें',
-    defaultReqs: [
-      'स्वस्थ और मेहनती होना चाहिए',
-      'आधार कार्ड या पहचान पत्र होना चाहिए',
-      'कार्यस्थल पर सुरक्षा और भोजन की सुविधा उपलब्ध है',
-      'काम के बाद समय पर सही मजदूरी की गारंटी'
-    ]
+    titlePlaceholder: 'काम का नाम (जैसे: डिलीवरी पार्टनर / हेल्पर)',
+    companyPlaceholder: 'कंपनी या मालिक का नाम',
+    locationPlaceholder: 'इलाका (जैसे: सॉल्ट लेक, कोलकाता)',
+    wagePlaceholder: 'मजदूरी (जैसे: ₹650 / दिन)',
+    phonePlaceholder: 'संपर्क फ़ोन नंबर',
+    descPlaceholder: 'काम का विवरण लिखें...',
+    submitPost: 'काम प्रकाशित करें',
+    posting: 'पोस्ट हो रहा है...'
   },
   en: {
-    nearbyJobs: 'Nearby Verified Jobs',
-    postJobBtn: 'Post a Job',
+    heading: 'Nearby Verified Jobs',
+    backAllJobs: 'Back to All Jobs',
+    listenAllBtn: 'AI Listen Jobs',
+    stopBtn: 'Stop',
+    postBtn: '+ Post Job',
+    searchPlaceholder: 'Search skill or location (e.g. helper, electrician, delivery)...',
     verified: 'Verified',
-    appliedBadge: 'Applied ✓',
-    appliedComplete: 'Application Submitted ✓',
+    goBtn: 'Go →',
+    jobDetailsTitle: 'Job Details',
+    applied: 'Applied ✓',
     applyNow: 'Apply Now',
-    callOwner: 'Call Employer',
-    back: 'Go Back',
-    rating: 'Rating',
-    reqTitle: 'Requirements & Benefits:',
-    nearLocation: 'Tap to check distance & route on Google Maps ↗',
-    loading: 'Loading jobs...',
-    applicantsCount: 'Applicants',
-    applicantsTitle: 'Workers who applied for this job:',
-    callWorker: 'Call',
+    listenJob: 'Listen Job Details',
+    openGoogleMap: 'Open in Google Maps',
+    callEmployer: 'Call',
+    applicants: 'Applicants',
+    noJobs: 'No matching jobs found right now.',
+    deleteConfirm: 'Are you sure you want to delete this job posting?',
+    categories: [
+      { id: 'all', label: 'All Jobs' },
+      { id: 'construction', label: 'Construction' },
+      { id: 'electrician', label: 'Electrician' },
+      { id: 'delivery', label: 'Delivery' },
+      { id: 'security', label: 'Security' }
+    ],
     postModalTitle: 'Post a New Job',
-    jobTitleLabel: 'Job Title *',
-    jobTitlePh: 'e.g., Construction Helper / Delivery Rider',
-    companyLabel: 'Company or Employer Name',
-    companyPh: 'e.g., Maa Tara Enterprise',
-    locationLabel: 'Work Location *',
-    locationPh: 'e.g., Rajarhat, Kolkata',
-    wageLabel: 'Wage / Salary *',
-    wagePh: 'e.g., ₹700 / day',
-    phoneLabel: 'Contact Phone Number *',
-    publishBtn: 'Publish Job',
-    defaultReqs: [
-      'Must be physically fit and hardworking',
-      'Must have Aadhaar card or valid ID proof',
-      'Workplace safety and meal support available',
-      'Timely daily or monthly wage assurance'
-    ]
+    titlePlaceholder: 'Job Title (e.g. Helper Partner, Delivery)',
+    companyPlaceholder: 'Company / Employer Name',
+    locationPlaceholder: 'Location (e.g. Murshidabad, Salt Lake)',
+    wagePlaceholder: 'Daily Wage (e.g. ₹650 / day)',
+    phonePlaceholder: 'Contact Phone Number',
+    descPlaceholder: 'Work timings & job details...',
+    submitPost: 'Publish Job',
+    posting: 'Posting...'
   }
 };
 
-export default function JobsTab({ lang = 'bn', language, user, currentUser }) {
-  const activeLang = UI_TEXT[lang] ? lang : UI_TEXT[language] ? language : 'bn';
-  const t = UI_TEXT[activeLang];
+export default function JobsTab({
+  jobs = [],
+  setJobs,
+  user,
+  lang = 'en',
+  searchQuery = '',
+  setSearchQuery,
+  onJobsUpdated
+}) {
+  const c = COPY[lang] || COPY.en;
+  const activeUser = user || getActiveUser();
 
-  const userProp = getActiveUser(user || currentUser);
-  const phoneKey = getActiveUserPhone(userProp);
-  const storageKey = `rm_applied_list_${phoneKey}`;
-
-  const [jobs, setJobs] = useState([]);
+  const [localJobs, setLocalJobs] = useState(jobs);
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedJob, setSelectedJob] = useState(null);
-  const [appliedList, setAppliedList] = useState([]);
   const [showPostModal, setShowPostModal] = useState(false);
-  const [applicantsModalJob, setApplicantsModalJob] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [isPosting, setIsPosting] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
 
-  const [newJob, setNewJob] = useState({
-    title: '',
-    company: '',
-    location: '',
-    wage: '',
-    timing: '9:00 AM – 6:00 PM',
-    phone: ''
-  });
+  const audioRef = useRef(null);
+  const speakSessionRef = useRef(0);
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
-      setAppliedList(Array.isArray(saved) ? saved : []);
-    } catch {
-      setAppliedList([]);
-    }
-  }, [storageKey]);
+    setLocalJobs(Array.isArray(jobs) ? jobs : []);
+  }, [jobs]);
 
-  const getText = (val) => {
-    if (!val) return '';
-    if (typeof val === 'string' || typeof val === 'number') return String(val);
-    if (typeof val === 'object') {
-      return val[activeLang] || val.en || val.bn || val.hi || '';
-    }
-    return '';
-  };
-
-  const handleOpenGoogleMaps = (destinationText) => {
-    const encodedDest = encodeURIComponent(destinationText || 'Kolkata');
-    const fallbackUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodedDest}&travelmode=driving`;
-
-    if ('geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const { latitude, longitude } = position.coords;
-          const exactUrl = `https://www.google.com/maps/dir/?api=1&origin=${latitude},${longitude}&destination=${encodedDest}&travelmode=driving`;
-          window.open(exactUrl, '_blank', 'noopener,noreferrer');
-        },
-        () => {
-          window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
-        },
-        { timeout: 5000 }
-      );
-    } else {
-      window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
-    }
-  };
-
-  const fetchJobs = useCallback(async () => {
-    try {
-      const res = await fetch(`${API_BASE}/jobs`);
-      if (!res.ok) throw new Error('Backend error');
-      const data = await res.json();
-      if (Array.isArray(data)) {
-        setJobs(data);
-        localStorage.setItem('rm_jobs_cache', JSON.stringify(data));
-      }
-    } catch {
-      const cached = JSON.parse(localStorage.getItem('rm_jobs_cache') || '[]');
-      if (Array.isArray(cached) && cached.length > 0) setJobs(cached);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchJobs();
-    const interval = setInterval(fetchJobs, 3000);
-    return () => clearInterval(interval);
-  }, [fetchJobs]);
-
-  const handlePostJob = async (e) => {
-    e.preventDefault();
-    const loggedInDigits = phoneKey !== 'guest' ? phoneKey : String(newJob.phone).replace(/[^0-9]/g, '').slice(-10);
-
-    try {
-      const res = await fetch(`${API_BASE}/jobs`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...newJob,
-          company: newJob.company || userProp?.name || 'Verified Employer',
-          ownerPhone: loggedInDigits
-        })
-      });
-      const data = await res.json();
-      if (data.success && data.job) {
-        setJobs((prev) => [data.job, ...prev]);
-      }
-    } catch {
-      alert('Backend server (port 5000) চালু নেই! টার্মিনালে node server.js চালান।');
-    }
-
-    window.dispatchEvent(new Event('rm_jobs_updated'));
-    setShowPostModal(false);
-    setNewJob({
-      title: '',
-      company: '',
-      location: '',
-      wage: '',
-      timing: '9:00 AM – 6:00 PM',
-      phone: ''
+  const syncJobs = (updater) => {
+    setLocalJobs((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      if (setJobs) setJobs(next);
+      return next;
     });
   };
 
-  const handleApply = async (jobObj) => {
-    const alreadyExists = appliedList.some((item) => item.id === jobObj.id);
-    if (alreadyExists) return;
+  const [postForm, setPostForm] = useState({
+    title: '',
+    company: safeText(activeUser?.name, lang),
+    location: safeText(activeUser?.location, lang),
+    wage: '₹650 / day',
+    phone: safeText(activeUser?.phone, lang) || '+919830011223',
+    category: 'construction',
+    description: ''
+  });
 
-    const applicantInfo = {
-      workerName: userProp?.name || 'নিবন্ধিত কর্মী',
-      workerPhone: userProp?.phone || phoneKey,
-      workerSkill: userProp?.skill || 'কর্মী'
+  const cleanPhone10 = String(activeUser?.phone || '').replace(/\D/g, '').slice(-10);
+
+  const stopAllSpeech = () => {
+    speakSessionRef.current += 1;
+    try {
+      window.speechSynthesis?.cancel();
+    } catch {}
+    if (audioRef.current) {
+      try {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      } catch {}
+      audioRef.current = null;
+    }
+    setIsSpeaking(false);
+  };
+
+  useEffect(() => {
+    stopAllSpeech();
+    return () => stopAllSpeech();
+  }, [lang]);
+
+  const getLocalized = (val) => safeText(val, lang);
+
+  const formatWageForSpeech = (rawWage, targetLang) => {
+    let w = String(rawWage || '');
+    if (targetLang === 'bn') {
+      return w
+        .replace(/₹/g, '')
+        .replace(/\/\s*day/gi, ' টাকা প্রতিদিন')
+        .replace(/\/\s*দিন/gi, ' টাকা প্রতিদিন')
+        .replace(/\/\s*month/gi, ' টাকা প্রতি মাস')
+        .replace(/\/\s*মাস/gi, ' টাকা প্রতি মাস')
+        .replace(/\//g, ' প্রতি ');
+    }
+    if (targetLang === 'hi') {
+      return w
+        .replace(/₹/g, '')
+        .replace(/\/\s*day/gi, ' रुपये प्रति दिन')
+        .replace(/\/\s*दिन/gi, ' रुपये प्रति दिन')
+        .replace(/\/\s*month/gi, ' रुपये प्रति महीना')
+        .replace(/\/\s*महीना/gi, ' रुपये प्रति महीना')
+        .replace(/\//g, ' प्रति ');
+    }
+    return w
+      .replace(/₹/g, '')
+      .replace(/\/\s*day/gi, ' rupees per day')
+      .replace(/\/\s*month/gi, ' rupees per month')
+      .replace(/\//g, ' per ');
+  };
+
+  const speakText = (text, targetLang = lang) => {
+    if (!text) return;
+    stopAllSpeech();
+
+    const sessionId = speakSessionRef.current;
+    const chunks = text
+      .split(/(?<=[।.?!])\s+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    if (chunks.length === 0) return;
+    setIsSpeaking(true);
+
+    const playChunk = (index) => {
+      if (speakSessionRef.current !== sessionId || index >= chunks.length) {
+        if (speakSessionRef.current === sessionId) setIsSpeaking(false);
+        return;
+      }
+
+      const chunk = chunks[index].slice(0, 180);
+      const url = `/api/tts?tl=${targetLang}&q=${encodeURIComponent(chunk)}`;
+      const audio = new Audio(url);
+      audioRef.current = audio;
+
+      audio.onended = () => playChunk(index + 1);
+      audio.onerror = () => {
+        if (speakSessionRef.current !== sessionId) return;
+        try {
+          const utter = new SpeechSynthesisUtterance(chunk);
+          utter.lang =
+            targetLang === 'bn' ? 'bn-IN' : targetLang === 'hi' ? 'hi-IN' : 'en-IN';
+          utter.rate = 0.95;
+          utter.onend = () => playChunk(index + 1);
+          utter.onerror = () => setIsSpeaking(false);
+          window.speechSynthesis?.speak(utter);
+        } catch {
+          setIsSpeaking(false);
+        }
+      };
+
+      audio.play().catch(() => {
+        if (speakSessionRef.current === sessionId) setIsSpeaking(false);
+      });
     };
 
-    const updatedList = [jobObj, ...appliedList];
-    setAppliedList(updatedList);
-    localStorage.setItem(storageKey, JSON.stringify(updatedList));
-    window.dispatchEvent(new Event('rm_jobs_updated'));
+    playChunk(0);
+  };
+
+  const handleSpeakSingleJob = (job) => {
+    const title = getLocalized(job.title);
+    const loc = getLocalized(job.location);
+    const wage = formatWageForSpeech(getLocalized(job.wage), lang);
+    const company = getLocalized(job.company);
+
+    const sentence =
+      lang === 'bn'
+        ? `কাজ: ${title}। স্থান: ${loc}। মজুরি: ${wage}। ${
+            company ? `নিয়োগকর্তা: ${company}।` : ''
+          } বিস্তারিত দেখতে দেখুন বাটনে চাপ দিন।`
+        : lang === 'hi'
+        ? `काम: ${title}। जगह: ${loc}। मज़दूरी: ${wage}। ${
+            company ? `नियोक्ता: ${company}।` : ''
+          } पूरी जानकारी के लिए देखें बटन दबाएं।`
+        : `Job: ${title}. Location: ${loc}. Wage: ${wage}. ${
+            company ? `Employer: ${company}.` : ''
+          } Tap Go to view job details and map.`;
+
+    speakText(sentence, lang);
+  };
+
+  const handleAiListenAll = async () => {
+    if (isSpeaking) {
+      stopAllSpeech();
+      return;
+    }
+
+    const fallbackSummary = filteredJobs
+      .slice(0, 5)
+      .map((j, idx) => {
+        const title = getLocalized(j.title);
+        const loc = getLocalized(j.location);
+        const wage = formatWageForSpeech(getLocalized(j.wage), lang);
+        if (lang === 'bn') return `কাজ ${idx + 1}: ${title}, জায়গা ${loc}, মজুরি ${wage}।`;
+        if (lang === 'hi') return `काम ${idx + 1}: ${title}, जगह ${loc}, मज़दूरी ${wage}।`;
+        return `Job ${idx + 1}: ${title} at ${loc}, wage ${wage}.`;
+      })
+      .join(' ');
+
+    speakText(fallbackSummary, lang);
+  };
+
+  const filteredJobs = localJobs.filter((job) => {
+    const titleStr = JSON.stringify(job.title || '').toLowerCase();
+    const locStr = JSON.stringify(job.location || '').toLowerCase();
+    const catStr = String(job.category || '').toLowerCase();
+
+    const matchesCat =
+      selectedCategory === 'all' ||
+      catStr.includes(selectedCategory) ||
+      titleStr.includes(selectedCategory);
+
+    const q = String(searchQuery || '').toLowerCase().trim();
+    const matchesSearch = !q || titleStr.includes(q) || locStr.includes(q);
+
+    return matchesCat && matchesSearch;
+  });
+
+  const isFiltered =
+    Boolean(String(searchQuery || '').trim()) || selectedCategory !== 'all';
+
+  const handleResetAllJobs = () => {
+    stopAllSpeech();
+    setSelectedCategory('all');
+    if (setSearchQuery) setSearchQuery('');
+  };
+
+  const hasUserApplied = (job) => {
+    if (!Array.isArray(job?.appliedUsers) || !cleanPhone10) return false;
+    return job.appliedUsers.some(
+      (u) => String(u?.phone || '').replace(/\D/g, '').slice(-10) === cleanPhone10
+    );
+  };
+
+  const handleApplyJob = async (job) => {
+    if (!job || hasUserApplied(job)) return;
+    const jobId = job.id || job._id;
+    const applicant = {
+      name: safeText(activeUser?.name, lang) || 'Worker',
+      phone: activeUser?.phone || '',
+      skill: safeText(activeUser?.skill, lang) || 'General Worker',
+      appliedAt: new Date().toLocaleDateString()
+    };
+
+    syncJobs((list) =>
+      list.map((j) =>
+        String(j.id || j._id) === String(jobId)
+          ? { ...j, appliedUsers: [...(j.appliedUsers || []), applicant] }
+          : j
+      )
+    );
+    setSelectedJob((prev) =>
+      prev && String(prev.id || prev._id) === String(jobId)
+        ? { ...prev, appliedUsers: [...(prev.appliedUsers || []), applicant] }
+        : prev
+    );
 
     try {
-      const res = await fetch(`${API_BASE}/jobs/${jobObj.id}/apply`, {
+      await fetch(`/api/jobs/${encodeURIComponent(jobId)}/apply`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(applicantInfo)
+        body: JSON.stringify(applicant)
       });
-      const data = await res.json();
-      if (data.success && data.job) {
-        setJobs((prev) => prev.map((j) => (j.id === jobObj.id ? data.job : j)));
-        setSelectedJob(data.job);
+      if (onJobsUpdated) onJobsUpdated();
+    } catch {}
+  };
+
+  const handlePostJob = async (e) => {
+    e.preventDefault();
+    if (!postForm.title.trim() || !postForm.location.trim() || isPosting) return;
+
+    setIsPosting(true);
+    const tempId = Date.now();
+    const payload = {
+      id: tempId,
+      title: postForm.title.trim(),
+      company: String(postForm.company || '').trim() || safeText(activeUser?.name, lang) || 'Verified Employer',
+      location: postForm.location.trim(),
+      wage: String(postForm.wage || '₹650 / day').trim(),
+      phone: String(postForm.phone || activeUser?.phone || '').trim(),
+      category: postForm.category || 'construction',
+      description: String(postForm.description || '').trim(),
+      ownerPhone: activeUser?.phone || '',
+      appliedUsers: []
+    };
+
+    syncJobs((prev) => [payload, ...prev]);
+    setShowPostModal(false);
+    setPostForm({
+      title: '',
+      company: safeText(activeUser?.name, lang),
+      location: safeText(activeUser?.location, lang),
+      wage: '₹650 / day',
+      phone: safeText(activeUser?.phone, lang) || '+919830011223',
+      category: 'construction',
+      description: ''
+    });
+
+    try {
+      const res = await fetch('/api/jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        const data = await res.json().catch(() => null);
+        const savedJob = data?.job || data;
+        if (savedJob && typeof savedJob === 'object') {
+          syncJobs((prev) =>
+            prev.map((item) =>
+              String(item.id) === String(tempId) ? { ...payload, ...savedJob } : item
+            )
+          );
+        }
+        window.dispatchEvent(new Event('rm_jobs_updated'));
+        if (onJobsUpdated) onJobsUpdated();
       }
-    } catch {
-      alert('Backend server (port 5000) চালু নেই! টার্মিনালে node server.js চালান।');
+    } catch (err) {
+      console.error('Job post sync error:', err);
+    } finally {
+      setIsPosting(false);
     }
   };
 
-  const isJobApplied = (id) => appliedList.some((item) => item.id === id);
+  const handleDeleteJob = async (e, job) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    const targetId = job.id ?? job._id;
+    if (!window.confirm(c.deleteConfirm)) return;
 
-  if (selectedJob) {
-    const liveSelected = jobs.find((j) => j.id === selectedJob.id) || selectedJob;
-    const isApplied = isJobApplied(liveSelected.id);
-    const phoneStr = getText(liveSelected.phone) || '+919830011122';
-    const cleanPhone = phoneStr.replace(/[^0-9]/g, '');
-    const destinationText = getText(liveSelected.location);
-    const applicants = Array.isArray(liveSelected.appliedUsers) ? liveSelected.appliedUsers : [];
-    const waMessage = encodeURIComponent(
-      activeLang === 'en'
-        ? `Hello, I want to apply for "${getText(liveSelected.title)}" via Rojgar Mitra app.`
-        : `নমস্কার, আমি Rojgar Mitra অ্যাপ থেকে "${getText(liveSelected.title)}" কাজটির জন্য আবেদন করতে চাই।`
+    // 1. Instantly remove from UI & close modal if open
+    syncJobs((prev) =>
+      prev.filter(
+        (j) =>
+          String(j.id ?? '') !== String(targetId) &&
+          String(j._id ?? '') !== String(targetId)
+      )
     );
+    if (
+      selectedJob &&
+      (String(selectedJob.id ?? '') === String(targetId) ||
+        String(selectedJob._id ?? '') === String(targetId))
+    ) {
+      setSelectedJob(null);
+    }
 
-    return (
-      <div className="max-w-2xl mx-auto p-4 pb-32 bg-[#FFFDF9] min-h-screen">
-        <button
-          onClick={() => setSelectedJob(null)}
-          className="mb-4 flex items-center gap-2 text-[#7C1D1D] font-semibold hover:underline"
-        >
-          <ArrowLeft size={18} /> {t.back}
-        </button>
+    // 2. Delete from backend MongoDB
+    try {
+      await fetch(`/api/jobs/${encodeURIComponent(targetId)}`, {
+        method: 'DELETE'
+      });
+      window.dispatchEvent(new Event('rm_jobs_updated'));
+      if (onJobsUpdated) onJobsUpdated();
+    } catch (err) {
+      console.error('Delete job error:', err);
+    }
+  };
 
-        <div className="bg-white border border-amber-200 rounded-2xl p-6 shadow-sm mb-5">
-          <div className="flex justify-between items-start gap-2">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900">{getText(liveSelected.title)}</h2>
-              <p className="text-gray-500 font-medium mt-1">
-                {getText(liveSelected.company) || 'Verified Employer'}
-              </p>
-            </div>
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <CheckCircle2 size={14} /> {t.verified}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
-            <div className="border border-amber-200 bg-amber-50/40 rounded-xl px-4 py-2.5 text-[#8B1E1E] font-bold">
-              {getText(liveSelected.wage)}
-            </div>
-            <div className="border border-amber-200 bg-amber-50/40 rounded-xl px-4 py-2.5 text-gray-700 flex items-center gap-2">
-              <MapPin size={16} className="text-[#8B1E1E] shrink-0" />
-              <span className="truncate">{destinationText}</span>
-            </div>
-            <div className="border border-amber-200 bg-amber-50/40 rounded-xl px-4 py-2.5 text-gray-700 flex items-center gap-2">
-              <Clock size={16} className="text-amber-600 shrink-0" />
-              <span>{getText(liveSelected.timing) || '8:00 AM – 6:00 PM'}</span>
-            </div>
-            <div className="border border-amber-200 bg-amber-50/40 rounded-xl px-4 py-2.5 text-gray-700 flex items-center gap-2">
-              <Star size={16} className="text-amber-500 fill-amber-500 shrink-0" />
-              <span>{getText(liveSelected.rating) || '4.8'} {t.rating}</span>
-            </div>
-          </div>
-
-          {applicants.length > 0 && (
-            <div className="mt-6 bg-amber-50/70 border border-amber-200 rounded-xl p-4">
-              <h4 className="font-bold text-[#7C1D1D] text-sm flex items-center gap-1.5 mb-3">
-                <Users size={16} /> {t.applicantsTitle} ({applicants.length})
-              </h4>
-              <div className="space-y-2">
-                {applicants.map((appUser, i) => (
-                  <div
-                    key={i}
-                    className="bg-white border border-amber-200 rounded-lg px-3 py-2 flex items-center justify-between gap-2"
-                  >
-                    <div>
-                      <p className="font-bold text-gray-900 text-sm">{appUser.workerName}</p>
-                      <p className="text-xs text-gray-500">
-                        {appUser.workerSkill} • {appUser.workerPhone}
-                      </p>
-                    </div>
-                    <a
-                      href={`tel:${appUser.workerPhone}`}
-                      className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center gap-1"
-                    >
-                      <Phone size={12} /> {t.callWorker}
-                    </a>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <h3 className="font-bold text-gray-900 mt-6 mb-3 text-lg">{t.reqTitle}</h3>
-          <ul className="space-y-2.5">
-            {t.defaultReqs.map((req, idx) => (
-              <li key={idx} className="flex items-center gap-2.5 text-gray-700">
-                <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
-                <span>{req}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => handleOpenGoogleMaps(destinationText)}
-          className="w-full bg-gradient-to-r from-emerald-50 via-amber-50 to-orange-50 hover:from-emerald-100/80 hover:to-amber-100/80 border border-amber-200 hover:border-[#7C1D1D] rounded-2xl p-6 text-center mb-6 transition cursor-pointer group shadow-sm"
-        >
-          <div className="w-12 h-12 rounded-full bg-[#7C1D1D] group-hover:scale-110 text-white flex items-center justify-center mx-auto mb-3 shadow transition">
-            <Navigation size={22} />
-          </div>
-          <div className="inline-flex items-center gap-1.5 bg-white px-4 py-2 rounded-full border border-amber-200 text-sm font-semibold text-[#7C1D1D] shadow-xs">
-            <span>📍 {destinationText} • {t.nearLocation}</span>
-          </div>
-        </button>
-
-        <div className="bg-white border border-amber-200 rounded-2xl p-4 shadow-md flex flex-wrap sm:flex-nowrap gap-3">
-          <a
-            href={`tel:${phoneStr}`}
-            className="flex-1 py-3 px-4 rounded-xl border-2 border-[#7C1D1D] text-[#7C1D1D] font-bold flex items-center justify-center gap-2 hover:bg-red-50 transition"
-          >
-            <Phone size={18} /> {t.callOwner}
-          </a>
-
-          <a
-            href={`https://wa.me/${cleanPhone}?text=${waMessage}`}
-            target="_blank"
-            rel="noreferrer"
-            className="py-3 px-4 rounded-xl bg-green-600 text-white font-bold flex items-center justify-center gap-2 hover:bg-green-700 transition"
-          >
-            <MessageCircle size={18} /> WhatsApp
-          </a>
-
+  return (
+    <section className="space-y-4">
+      {isFiltered && (
+        <div className="flex items-center justify-between bg-amber-50/90 border border-amber-300 rounded-2xl px-4 py-2.5">
           <button
-            onClick={() => !isApplied && handleApply(liveSelected)}
-            disabled={isApplied}
-            className={`flex-1 py-3 px-4 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition ${
-              isApplied
-                ? 'bg-emerald-600 cursor-default'
-                : 'bg-[#7C1D1D] hover:bg-[#601414]'
+            type="button"
+            onClick={handleResetAllJobs}
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs sm:text-sm font-extrabold shadow-xs transition active:scale-95 cursor-pointer"
+          >
+            <ArrowLeft size={15} />
+            <span>{c.backAllJobs}</span>
+          </button>
+
+          {searchQuery && searchQuery !== '__NO_MATCH__' && (
+            <span className="text-xs font-bold text-slate-600">
+              Filter: <strong className="text-[#7C1D1D]">{searchQuery}</strong>
+            </span>
+          )}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+          {c.heading}
+        </h2>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleAiListenAll}
+            className={`px-3.5 py-2 rounded-full border text-xs font-extrabold flex items-center gap-1.5 shadow-xs cursor-pointer transition ${
+              isSpeaking
+                ? 'bg-red-600 text-white border-red-600'
+                : 'bg-amber-100 hover:bg-amber-200 text-[#7C1D1D] border-amber-300'
             }`}
           >
-            {isApplied ? t.appliedComplete : t.applyNow}
+            {isSpeaking ? <Square size={13} /> : <Sparkles size={14} />}
+            <span>{isSpeaking ? c.stopBtn : c.listenAllBtn}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setPostForm((prev) => ({
+                ...prev,
+                company: prev.company || safeText(activeUser?.name, lang),
+                location: prev.location || safeText(activeUser?.location, lang),
+                phone: prev.phone || safeText(activeUser?.phone, lang)
+              }));
+              setShowPostModal(true);
+            }}
+            className="px-4 py-2 rounded-full bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs cursor-pointer transition"
+          >
+            <Plus size={14} />
+            <span>{c.postBtn}</span>
           </button>
         </div>
       </div>
-    );
-  }
 
-  return (
-    <div className="max-w-4xl mx-auto p-4 pb-28 bg-[#FFFDF9] min-h-screen">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-gray-900">{t.nearbyJobs}</h2>
-        <button
-          onClick={() => setShowPostModal(true)}
-          className="bg-[#7C1D1D] hover:bg-[#601414] text-white px-4 py-2 rounded-full font-semibold flex items-center gap-1.5 shadow-sm transition"
-        >
-          <Plus size={18} /> {t.postJobBtn}
-        </button>
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        {c.categories.map((cat) => {
+          const active = selectedCategory === cat.id;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => {
+                setSelectedCategory(cat.id);
+                if (cat.id === 'all' && setSearchQuery) setSearchQuery('');
+                speakText(cat.label, lang);
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold border whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition ${
+                active
+                  ? 'bg-[#7C1D1D] text-white border-[#7C1D1D] shadow-xs'
+                  : 'bg-white text-slate-700 border-amber-200 hover:bg-amber-50'
+              }`}
+            >
+              <Volume2 size={12} />
+              <span>{cat.label}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {loading ? (
-        <p className="text-center text-gray-500 py-10">{t.loading}</p>
-      ) : (
-        <div className="space-y-4">
-          {jobs.map((job) => {
-            const isApplied = isJobApplied(job.id);
-            const applicants = Array.isArray(job.appliedUsers) ? job.appliedUsers : [];
+      <div className="relative">
+        <input
+          type="text"
+          value={searchQuery === '__NO_MATCH__' ? '' : searchQuery}
+          onChange={(e) => setSearchQuery && setSearchQuery(e.target.value)}
+          placeholder={c.searchPlaceholder}
+          className="w-full px-4 py-3 pr-10 rounded-2xl bg-white border border-amber-200 text-sm focus:outline-none focus:border-[#7C1D1D] shadow-2xs"
+        />
+        {isFiltered && (
+          <button
+            type="button"
+            onClick={handleResetAllJobs}
+            title={c.backAllJobs}
+            className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-700 cursor-pointer"
+          >
+            <X size={14} />
+          </button>
+        )}
+      </div>
+
+      <div className="space-y-3">
+        {filteredJobs.length === 0 ? (
+          <div className="bg-white border border-amber-200 rounded-2xl p-6 text-center space-y-3">
+            <p className="text-sm text-slate-500">{c.noJobs}</p>
+            {isFiltered && (
+              <button
+                type="button"
+                onClick={handleResetAllJobs}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#7C1D1D] text-white text-xs font-extrabold cursor-pointer"
+              >
+                <ArrowLeft size={14} />
+                <span>{c.backAllJobs}</span>
+              </button>
+            )}
+          </div>
+        ) : (
+          filteredJobs.map((job, idx) => {
+            const jobKey = job.id || job._id || idx;
+            const isOwner =
+              cleanPhone10 &&
+              (String(job.ownerPhone || '').replace(/\D/g, '').slice(-10) === cleanPhone10 ||
+                String(job.phone || '').replace(/\D/g, '').slice(-10) === cleanPhone10);
+            const applicantsCount = Array.isArray(job.appliedUsers)
+              ? job.appliedUsers.length
+              : 0;
 
             return (
               <div
-                key={job.id}
-                className="bg-white border border-amber-200 rounded-2xl p-5 flex items-center justify-between gap-4 shadow-sm hover:border-[#7C1D1D]/40 transition"
+                key={jobKey}
+                onClick={() => setSelectedJob(job)}
+                className="bg-white hover:bg-amber-50/40 border border-amber-200 rounded-2xl p-4 shadow-2xs flex items-center justify-between gap-3 cursor-pointer transition"
               >
-                <div>
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <h3 className="text-lg font-bold text-gray-900">{getText(job.title)}</h3>
-                    {job.verified && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        <CheckCircle2 size={12} /> {t.verified}
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-extrabold text-base sm:text-lg text-slate-900 truncate">
+                      {getLocalized(job.title)}
+                    </h3>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
+                      <CheckCircle2 size={11} /> {c.verified}
+                    </span>
+                    {applicantsCount > 0 && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">
+                        <Users size={11} /> {applicantsCount} {c.applicants}
                       </span>
                     )}
-                    {applicants.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setApplicantsModalJob(job)}
-                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-[#7C1D1D] border border-amber-300 hover:bg-amber-200 transition"
-                      >
-                        <Users size={12} /> {applicants.length} {t.applicantsCount}
-                      </button>
-                    )}
                   </div>
-                  <p className="text-sm text-gray-600 mt-1.5 flex items-center gap-1.5">
-                    <MapPin size={14} className="text-[#8B1E1E]" />
-                    <span>{getText(job.location)}</span>
+
+                  {job.company && (
+                    <p className="text-xs text-slate-500">{getLocalized(job.company)}</p>
+                  )}
+
+                  <p className="text-xs sm:text-sm text-slate-600 flex items-center gap-1.5 pt-0.5">
+                    <MapPin size={14} className="text-[#7C1D1D] shrink-0" />
+                    <span>{getLocalized(job.location)}</span>
                     <span>•</span>
-                    <span className="font-bold text-[#8B1E1E]">{getText(job.wage)}</span>
+                    <span className="font-extrabold text-[#991B1B]">
+                      {getLocalized(job.wage)}
+                    </span>
                   </p>
                 </div>
 
-                {isApplied ? (
+                <div
+                  className="flex items-center gap-2 shrink-0"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <button
-                    onClick={() => setSelectedJob(job)}
-                    className="px-4 py-2 rounded-full bg-emerald-100 text-emerald-800 font-semibold text-sm shrink-0"
+                    type="button"
+                    onClick={() => handleSpeakSingleJob(job)}
+                    title={c.listenJob}
+                    className="w-9 h-9 rounded-full bg-amber-50 hover:bg-amber-100 text-[#7C1D1D] border border-amber-300 flex items-center justify-center cursor-pointer transition active:scale-95"
                   >
-                    {t.appliedBadge}
+                    <Volume2 size={16} />
                   </button>
-                ) : (
+
                   <button
+                    type="button"
                     onClick={() => setSelectedJob(job)}
-                    className="px-5 py-2.5 rounded-full bg-[#7C1D1D] hover:bg-[#601414] text-white font-semibold flex items-center gap-1.5 shrink-0 transition"
+                    className="px-4 py-2 rounded-full bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs sm:text-sm font-extrabold flex items-center gap-1 shadow-xs cursor-pointer transition active:scale-95"
                   >
-                    Go <ArrowRight size={16} />
+                    <span>{c.goBtn}</span>
                   </button>
-                )}
+
+                  {isOwner && (
+                    <button
+                      type="button"
+                      onClick={(e) => handleDeleteJob(e, job)}
+                      title="Delete Job"
+                      className="w-9 h-9 rounded-full bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 flex items-center justify-center cursor-pointer transition active:scale-95"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  )}
+                </div>
               </div>
             );
-          })}
-        </div>
-      )}
+          })
+        )}
+      </div>
 
-      {applicantsModalJob && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
-            <div className="flex justify-between items-center mb-4">
-              <div>
-                <h3 className="text-lg font-bold text-gray-900">{t.applicantsTitle}</h3>
-                <p className="text-xs text-gray-500">{getText(applicantsModalJob.title)}</p>
+      {/* JOB DETAILS INTERFACE */}
+      {selectedJob && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-amber-200 max-h-[90vh] flex flex-col">
+            <div className="bg-gradient-to-r from-[#5C1212] via-[#7C1D1D] to-[#681616] text-white px-6 py-4 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Briefcase size={18} className="text-amber-300" />
+                <h3 className="font-extrabold text-base sm:text-lg tracking-tight">
+                  {c.jobDetailsTitle}
+                </h3>
               </div>
               <button
-                onClick={() => setApplicantsModalJob(null)}
-                className="text-gray-500 hover:text-gray-800"
+                type="button"
+                onClick={() => {
+                  stopAllSpeech();
+                  setSelectedJob(null);
+                }}
+                className="p-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white cursor-pointer"
               >
-                <X size={22} />
+                <X size={18} />
               </button>
             </div>
 
-            <div className="space-y-2.5 max-h-72 overflow-y-auto">
-              {(applicantsModalJob.appliedUsers || []).map((appUser, idx) => (
-                <div
-                  key={idx}
-                  className="bg-amber-50/60 border border-amber-200 rounded-xl p-3 flex items-center justify-between gap-2"
-                >
-                  <div>
-                    <p className="font-bold text-gray-900 text-sm">{appUser.workerName}</p>
-                    <p className="text-xs text-gray-600">
-                      {appUser.workerSkill} • {appUser.workerPhone}
-                    </p>
-                  </div>
-                  <a
-                    href={`tel:${appUser.workerPhone}`}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center gap-1 shrink-0"
+            <div className="p-6 space-y-4 overflow-y-auto">
+              <div>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold mb-1.5">
+                  <CheckCircle2 size={12} /> {c.verified}
+                </span>
+                <h4 className="text-xl font-extrabold text-slate-900">
+                  {getLocalized(selectedJob.title)}
+                </h4>
+                <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                  <Building2 size={13} />
+                  {getLocalized(selectedJob.company) || 'Local Verified Employer'}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5">
+                <div>
+                  <p className="text-[11px] font-bold text-slate-500">Location</p>
+                  <p className="text-sm font-extrabold text-slate-900 flex items-center gap-1 mt-0.5">
+                    <MapPin size={14} className="text-[#7C1D1D]" />
+                    {getLocalized(selectedJob.location)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold text-slate-500">Daily Wage</p>
+                  <p className="text-sm font-extrabold text-[#991B1B] mt-0.5">
+                    {getLocalized(selectedJob.wage)}
+                  </p>
+                </div>
+              </div>
+
+              {selectedJob.description && (
+                <p className="text-xs sm:text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                  {getLocalized(selectedJob.description)}
+                </p>
+              )}
+
+              <div className="space-y-2">
+                <div className="rounded-2xl overflow-hidden border border-amber-200 h-44 bg-amber-50">
+                  <iframe
+                    title="Job Location Map"
+                    className="w-full h-full border-0"
+                    loading="lazy"
+                    src={`https://maps.google.com/maps?q=${encodeURIComponent(
+                      getLocalized(selectedJob.location)
+                    )}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleSpeakSingleJob(selectedJob)}
+                    className="py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-[#7C1D1D] border border-amber-300 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <Phone size={12} /> {t.callWorker}
+                    <Volume2 size={15} />
+                    <span>{c.listenJob}</span>
+                  </button>
+
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                      getLocalized(selectedJob.location)
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-extrabold flex items-center justify-center gap-1.5"
+                  >
+                    <ExternalLink size={14} />
+                    <span>{c.openGoogleMap}</span>
                   </a>
                 </div>
-              ))}
+              </div>
+
+              <div className="flex items-center gap-2.5 pt-1">
+                <a
+                  href={`tel:${selectedJob.phone || '+919830011223'}`}
+                  className="py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5"
+                >
+                  <Phone size={15} />
+                  <span>{c.callEmployer}</span>
+                </a>
+
+                <button
+                  type="button"
+                  disabled={hasUserApplied(selectedJob)}
+                  onClick={() => handleApplyJob(selectedJob)}
+                  className={`flex-1 py-3 px-4 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition ${
+                    hasUserApplied(selectedJob)
+                      ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                      : 'bg-[#7C1D1D] hover:bg-[#5C1212] text-white shadow-md'
+                  }`}
+                >
+                  <Briefcase size={15} />
+                  <span>
+                    {hasUserApplied(selectedJob) ? c.applied : c.applyNow}
+                  </span>
+                  {!hasUserApplied(selectedJob) && <ArrowRight size={15} />}
+                </button>
+              </div>
             </div>
           </div>
         </div>
       )}
 
+      {/* POST JOB MODAL */}
       {showPostModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-xl font-bold text-gray-900">{t.postModalTitle}</h3>
-              <button onClick={() => setShowPostModal(false)} className="text-gray-500 hover:text-gray-800">
-                <X size={22} />
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-extrabold text-slate-900">
+                {c.postModalTitle}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowPostModal(false)}
+                className="p-1.5 rounded-full hover:bg-slate-100 cursor-pointer"
+              >
+                <X size={18} />
               </button>
             </div>
 
-            <form onSubmit={handlePostJob} className="space-y-3.5">
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">{t.jobTitleLabel}</label>
+            <form onSubmit={handlePostJob} className="space-y-3">
+              <input
+                type="text"
+                required
+                placeholder={c.titlePlaceholder}
+                value={postForm.title}
+                onChange={(e) => setPostForm({ ...postForm, title: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              />
+              <input
+                type="text"
+                required
+                placeholder={c.companyPlaceholder}
+                value={postForm.company}
+                onChange={(e) => setPostForm({ ...postForm, company: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              />
+              <input
+                type="text"
+                required
+                placeholder={c.locationPlaceholder}
+                value={postForm.location}
+                onChange={(e) => setPostForm({ ...postForm, location: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              />
+              <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
                   required
-                  placeholder={t.jobTitlePh}
-                  value={newJob.title}
-                  onChange={(e) => setNewJob({ ...newJob, title: e.target.value })}
-                  className="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#7C1D1D]"
+                  placeholder={c.wagePlaceholder}
+                  value={postForm.wage}
+                  onChange={(e) => setPostForm({ ...postForm, wage: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
                 />
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">{t.companyLabel}</label>
-                <input
-                  type="text"
-                  placeholder={t.companyPh}
-                  value={newJob.company}
-                  onChange={(e) => setNewJob({ ...newJob, company: e.target.value })}
-                  className="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#7C1D1D]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">{t.locationLabel}</label>
                 <input
                   type="text"
                   required
-                  placeholder={t.locationPh}
-                  value={newJob.location}
-                  onChange={(e) => setNewJob({ ...newJob, location: e.target.value })}
-                  className="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#7C1D1D]"
+                  placeholder={c.phonePlaceholder}
+                  value={postForm.phone}
+                  onChange={(e) => setPostForm({ ...postForm, phone: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
                 />
               </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1">{t.wageLabel}</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder={t.wagePh}
-                    value={newJob.wage}
-                    onChange={(e) => setNewJob({ ...newJob, wage: e.target.value })}
-                    className="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#7C1D1D]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1">{t.phoneLabel}</label>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="e.g., 9830012345"
-                    value={newJob.phone}
-                    onChange={(e) => setNewJob({ ...newJob, phone: e.target.value })}
-                    className="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#7C1D1D]"
-                  />
-                </div>
-              </div>
+              <textarea
+                rows={2}
+                placeholder={c.descPlaceholder}
+                value={postForm.description}
+                onChange={(e) =>
+                  setPostForm({ ...postForm, description: e.target.value })
+                }
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+              />
 
               <button
                 type="submit"
-                className="w-full bg-[#7C1D1D] hover:bg-[#601414] text-white font-bold py-3 rounded-xl mt-2 transition"
+                disabled={isPosting}
+                className="w-full py-3 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] disabled:opacity-50 text-white font-bold text-sm cursor-pointer"
               >
-                {t.publishBtn}
+                {isPosting ? c.posting : c.submitPost}
               </button>
             </form>
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

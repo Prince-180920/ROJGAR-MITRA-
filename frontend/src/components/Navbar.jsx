@@ -1,50 +1,107 @@
-import React from 'react';
-import { PhoneCall } from 'lucide-react';
+import React, { useState } from 'react';
+import { PhoneCall, ShieldAlert, Briefcase, Building2 } from 'lucide-react';
+import LanguageDropdown from './LanguageDropdown';
 
-export default function Navbar({ lang, setLang, sosActive, setSosActive, t }) {
+const NAV_COPY = {
+  bn: {
+    tagline: 'সবার জন্য রোজগার',
+    sosBtn: 'জরুরি SOS',
+    sosBanner:
+      '🚨 জরুরি SOS অ্যালার্ট পাঠানো হয়েছে! নিকটস্থ পুলিশ (112) ও রোজগার মিত্র হেল্পলাইন সংযুক্ত।'
+  },
+  hi: {
+    tagline: 'सबको रोज़गार',
+    sosBtn: 'आपातकालीन SOS',
+    sosBanner:
+      '🚨 आपातकालीन SOS अलर्ट भेजा गया! नज़दीकी पुलिस (112) और रोज़गार मित्र हेल्पलाइन जुड़े हैं।'
+  },
+  en: {
+    tagline: 'Sabko Rojgar • Livelihood for All',
+    sosBtn: 'Emergency SOS',
+    sosBanner:
+      '🚨 Emergency SOS Alert Sent! Nearby Police (112) & Rojgar Mitra Helpline connected.'
+  }
+};
+
+export default function Navbar({ user, lang = 'en', setLang, sosActive, setSosActive, t }) {
+  const n = NAV_COPY[lang] || NAV_COPY.en;
+  const [logoError, setLogoError] = useState(false);
+
+  const isEmployer = user?.role === 'employer';
+
   return (
-    <>
-      <header className="bg-[#7B1E1E] text-white px-4 py-3.5 shadow-md sticky top-0 z-50">
-        <div className="max-w-3xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-[#5E1414] border border-amber-300/50 flex items-center justify-center">
-              <span className="text-amber-400 text-sm">🪷</span>
-            </div>
-            <div>
-              <h1 className="text-lg font-extrabold tracking-tight leading-none">Rojgar Mitra</h1>
-              <p className="text-[11px] text-orange-200 mt-0.5">{t.tagline}</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <select
-              value={lang}
-              onChange={(e) => setLang(e.target.value)}
-              className="bg-[#5E1414] text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-amber-300/40 outline-none"
+    <header
+      className={`sticky top-0 z-40 backdrop-blur-md shadow-md transition-colors duration-300 ${
+        isEmployer
+          ? 'bg-gradient-to-r from-[#1E1B4B] via-[#312E81] to-[#1E1B4B] text-white'
+          : 'bg-gradient-to-r from-[#5C1212] via-[#7C1D1D] to-[#681616] text-white'
+      }`}
+    >
+      <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          {!logoError ? (
+            <img
+              src="/logo.png"
+              alt="Rojgar Mitra Logo"
+              onError={() => setLogoError(true)}
+              className="w-10 h-10 rounded-2xl object-contain bg-white p-1 shadow-md border border-white/30 transition-transform hover:scale-105"
+            />
+          ) : (
+            <div
+              className={`w-10 h-10 rounded-2xl flex items-center justify-center shadow-md border border-white/25 transition-transform hover:scale-105 ${
+                isEmployer
+                  ? 'bg-amber-400 text-indigo-950'
+                  : 'bg-gradient-to-tr from-pink-500 to-amber-400 text-white'
+              }`}
             >
-              <option value="bn">বাংলা</option>
-              <option value="hi">हिन्दी</option>
-              <option value="en">English</option>
-            </select>
+              {isEmployer ? <Building2 size={20} /> : <Briefcase size={20} />}
+            </div>
+          )}
 
-            <button
-              onClick={() => setSosActive(!sosActive)}
-              className="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1 shadow animate-pulse"
-            >
-              <PhoneCall size={14} /> {t.sos}
-            </button>
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="font-extrabold text-base sm:text-lg leading-tight tracking-tight">
+                Rojgar Mitra
+              </h1>
+              {isEmployer && (
+                <span className="text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-indigo-950 px-2 py-0.5 rounded-full">
+                  Employer
+                </span>
+              )}
+            </div>
+            <p className="text-[11px] text-amber-200/90 leading-tight">
+              {t?.tagline || n.tagline}
+            </p>
           </div>
         </div>
-      </header>
 
-      {sosActive && (
-        <div className="bg-red-700 text-white px-4 py-2.5 text-center text-xs font-semibold">
-          {t.sosAlert}{' '}
-          <button onClick={() => setSosActive(false)} className="underline ml-2">
-            {t.cancelSos}
+        <div className="flex items-center gap-2">
+          <LanguageDropdown
+            language={lang}
+            onLanguageChange={setLang}
+          />
+
+          <button
+            type="button"
+            onClick={() => setSosActive(!sosActive)}
+            className={`relative px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5 border transition transform active:scale-95 cursor-pointer ${
+              sosActive
+                ? 'bg-red-600 text-white border-white animate-pulse shadow-lg shadow-red-500/50'
+                : 'bg-red-500/25 hover:bg-red-600 text-white border-red-300/40'
+            }`}
+          >
+            {sosActive ? <ShieldAlert size={14} /> : <PhoneCall size={14} />}
+            <span>{sosActive ? 'SOS ACTIVE!' : t?.sosBtn || n.sosBtn}</span>
           </button>
         </div>
+      </div>
+
+      {sosActive && (
+        <div className="bg-red-600 text-white text-xs font-bold py-2 px-4 text-center flex items-center justify-center gap-2">
+          <ShieldAlert size={15} />
+          <span>{n.sosBanner}</span>
+        </div>
       )}
-    </>
+    </header>
   );
 }
