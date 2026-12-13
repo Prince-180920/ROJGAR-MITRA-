@@ -198,7 +198,10 @@ const UI_TEXT = {
     askBtn: 'Find Jobs',
     stopVoice: 'Stop Voice',
     speakingPrefix: 'AI Speaking',
-    noMatchSpeech: (q) => `No matching jobs found for ${q}.`,
+    mistakePrefix: 'Mistake found',
+    emptySearchErr: 'You did not type or speak any job or area. Please enter a job name or location.',
+    missingTitleErr: 'Mistake: Please enter a job title before posting the job.',
+    noMatchSpeech: (q) => `No exact job matched "${q}". Showing all available jobs so you can check.`,
     formatJobSpeech: (idx, total, title, location, wage) =>
       `Job ${idx} of ${total}: ${title}${location ? `. Area: ${location}` : ''}${wage ? `. Wage: ${wage}` : ''}.`,
     searchPlaceholder: 'Speak or search job...',
@@ -210,7 +213,7 @@ const UI_TEXT = {
     takePhotoBtn: 'Take Photo',
     capturePhotoBtn: 'Capture Photo',
     retakePhotoBtn: 'Retake Photo',
-    photoRequiredErr: 'Please upload or capture a job photo before posting!',
+    photoRequiredErr: 'Mistake: Please upload or capture a job photo before posting!',
     jobTitlePlaceholder: 'Job Title (e.g. Carpenter)',
     jobLocationPlaceholder: 'Location (e.g. Kolkata)',
     jobWagePlaceholder: 'Wage (e.g. ₹500 - ₹700 / Day)',
@@ -218,12 +221,14 @@ const UI_TEXT = {
     applyBtn: 'Apply Now',
     appliedBadge: 'Applied ✓',
     deleteBtn: 'Delete',
-    onlyOwnerDeleteErr: 'Only the person who posted this job can delete it.',
+    onlyOwnerDeleteErr: 'Mistake: Only the person who posted this job can delete it.',
     deleteFailedErr: 'Could not delete job from server. Please try again.',
     noJobs: 'No matching jobs found right now.',
     addToolBtn: 'Share Tool',
+    missingToolErr: 'Mistake: Please enter a tool name before saving.',
     noTools: 'No tools listed yet.',
     addReelBtn: 'Add Reel',
+    missingReelErr: 'Mistake: Please enter a reel title or video link before posting.',
     noReels: 'No reels uploaded yet.',
     sosTitle: 'Emergency SOS Alert',
     sosDesc: 'Send an immediate safety alert with your current location to support & nearby contacts.',
@@ -253,7 +258,10 @@ const UI_TEXT = {
     askBtn: 'কাজ খুঁজুন',
     stopVoice: 'ভয়েস বন্ধ করুন',
     speakingPrefix: 'AI বলছে',
-    noMatchSpeech: (q) => `${q} এর জন্য কোনো কাজ পাওয়া যায়নি।`,
+    mistakePrefix: 'ভুল ধরা পড়েছে',
+    emptySearchErr: 'আপনি কোনো কাজের নাম বা এলাকা বলেননি বা লেখেননি। দয়া করে কাজের নাম বা জায়গা বলুন বা লিখুন।',
+    missingTitleErr: 'ভুল হয়েছে: কাজ পোস্ট করার আগে কাজের নাম লিখুন।',
+    noMatchSpeech: (q) => `"${q}" এর সাথে সরাসরি কোনো কাজ মেলেনি। তাই সব চলতি কাজ দেখানো হচ্ছে।`,
     formatJobSpeech: (idx, total, title, location, wage) =>
       `${total}টির মধ্যে ${idx} নম্বর কাজ: ${title}${location ? `। জায়গা: ${location}` : ''}${wage ? `। পারিশ্রমিক: ${wage}` : ''}।`,
     searchPlaceholder: 'মুখে বলুন বা কাজ লিখুন...',
@@ -265,7 +273,7 @@ const UI_TEXT = {
     takePhotoBtn: 'ছবি তুলুন',
     capturePhotoBtn: 'ক্যাপচার করুন',
     retakePhotoBtn: 'আবার তুলুন',
-    photoRequiredErr: 'কাজ পোস্ট করার আগে কাজের একটি ছবি আপলোড বা তুলুন!',
+    photoRequiredErr: 'ভুল হয়েছে: কাজ পোস্ট করার আগে কাজের একটি ছবি আপলোড করুন বা তুলুন!',
     jobTitlePlaceholder: 'কাজের নাম (যেমন: কাঠমিস্ত্রি)',
     jobLocationPlaceholder: 'এলাকা (যেমন: কলকাতা)',
     jobWagePlaceholder: 'পারিশ্রমিক (যেমন: ₹500 - ₹700 / দিন)',
@@ -273,12 +281,14 @@ const UI_TEXT = {
     applyBtn: 'আবেদন করুন',
     appliedBadge: 'আবেদন করা হয়েছে ✓',
     deleteBtn: 'মুছে ফেলুন',
-    onlyOwnerDeleteErr: 'যে ব্যক্তি এই কাজটি পোস্ট করেছেন, শুধু তিনিই এটি ডিলিট করতে পারবেন।',
+    onlyOwnerDeleteErr: 'ভুল হয়েছে: যে ব্যক্তি এই কাজটি পোস্ট করেছেন, শুধু তিনিই এটি ডিলিট করতে পারবেন।',
     deleteFailedErr: 'সার্ভার থেকে কাজটি ডিলিট করা যায়নি। আবার চেষ্টা করুন।',
     noJobs: 'এই মুহূর্তে কোনো মানানসই কাজ পাওয়া যায়নি।',
     addToolBtn: 'টুল শেয়ার করুন',
+    missingToolErr: 'ভুল হয়েছে: টুল সেভ করার আগে টুলের নাম লিখুন।',
     noTools: 'এখনো কোনো টুল যুক্ত করা হয়নি।',
     addReelBtn: 'রিল যোগ করুন',
+    missingReelErr: 'ভুল হয়েছে: রিল পোস্ট করার আগে ক্যাপশন বা ভিডিও লিংক দিন।',
     noReels: 'এখনো কোনো রিল আপলোড করা হয়নি।',
     sosTitle: 'জরুরি SOS সতর্কতা',
     sosDesc: 'আপনার বর্তমান অবস্থানসহ দ্রুত জরুরি সতর্কতা পাঠান।',
@@ -308,7 +318,10 @@ const UI_TEXT = {
     askBtn: 'काम खोजें',
     stopVoice: 'आवाज़ रोकें',
     speakingPrefix: 'AI बोल रहा है',
-    noMatchSpeech: (q) => `${q} के लिए कोई काम नहीं मिला।`,
+    mistakePrefix: 'गलती मिली',
+    emptySearchErr: 'आपने कोई काम या जगह नहीं बोली या लिखी है। कृपया काम का नाम या इलाका लिखें या बोलें।',
+    missingTitleErr: 'गलती हुई है: काम पोस्ट करने से पहले काम का नाम लिखें।',
+    noMatchSpeech: (q) => `"${q}" से सीधा कोई काम नहीं मिला। सभी उपलब्ध काम दिखाए जा रहे हैं।`,
     formatJobSpeech: (idx, total, title, location, wage) =>
       `${total} में से ${idx}वाँ काम: ${title}${location ? `। जगह: ${location}` : ''}${wage ? `। वेतन: ${wage}` : ''}।`,
     searchPlaceholder: 'बोलें या काम लिखें...',
@@ -320,7 +333,7 @@ const UI_TEXT = {
     takePhotoBtn: 'फ़ोटो लें',
     capturePhotoBtn: 'फ़ोटो खींचें',
     retakePhotoBtn: 'दोबारा लें',
-    photoRequiredErr: 'काम पोस्ट करने से पहले काम की फ़ोटो अपलोड करें या लें!',
+    photoRequiredErr: 'गलती हुई है: काम पोस्ट करने से पहले काम की फ़ोटो अपलोड करें या लें!',
     jobTitlePlaceholder: 'काम का नाम (जैसे: बढ़ई)',
     jobLocationPlaceholder: 'इलाका (जैसे: कोलकाता)',
     jobWagePlaceholder: 'मज़दूरी (जैसे: ₹500 - ₹700 / दिन)',
@@ -328,12 +341,14 @@ const UI_TEXT = {
     applyBtn: 'आवेदन करें',
     appliedBadge: 'आवेदन हो गया ✓',
     deleteBtn: 'हटाएं',
-    onlyOwnerDeleteErr: 'जिसने यह काम पोस्ट किया है, केवल वही इसे हटा सकता है।',
+    onlyOwnerDeleteErr: 'गलती हुई है: जिसने यह काम पोस्ट किया है, केवल वही इसे हटा सकता है।',
     deleteFailedErr: 'सर्वर से काम हटाया नहीं जा सका। कृपया फिर प्रयास करें।',
     noJobs: 'अभी कोई काम नहीं मिला।',
     addToolBtn: 'औज़ार जोड़ें',
+    missingToolErr: 'गलती हुई है: औज़ार सेव करने से पहले उसका नाम लिखें।',
     noTools: 'अभी कोई औज़ार उपलब्ध नहीं है।',
     addReelBtn: 'रील जोड़ें',
+    missingReelErr: 'गलती हुई है: रील जोड़ने से पहले शीर्षक या वीडियो लिंक लिखें।',
     noReels: 'अभी कोई रील अपलोड नहीं हुई है।',
     sosTitle: 'आपातकालीन SOS अलर्ट',
     sosDesc: 'अपनी लोकेशन के साथ तुरंत आपातकालीन सहायता अलर्ट भेजें।',
@@ -347,6 +362,9 @@ function formatSpeechCaption(meta, targetLang = 'en') {
   const activeCopy = UI_TEXT[targetLang] || UI_TEXT.en;
   if (meta.mode === 'guide') {
     return activeCopy.guideSpeechText;
+  }
+  if (meta.mode === 'mistake') {
+    return meta.message || '';
   }
   if (meta.mode === 'empty') {
     return activeCopy.noMatchSpeech(meta.query || 'jobs');
@@ -453,7 +471,7 @@ export default function App() {
     setErrorBanner(msg);
     setTimeout(() => {
       setErrorBanner((prev) => (prev === msg ? '' : prev));
-    }, 4000);
+    }, 4500);
   };
 
   const canUserDeleteJob = (job) => {
@@ -535,9 +553,20 @@ export default function App() {
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(clean);
-          utter.lang =
+          const targetLocale =
             targetLang === 'bn' ? 'bn-IN' : targetLang === 'hi' ? 'hi-IN' : 'en-IN';
-          utter.rate = 0.92;
+          utter.lang = targetLocale;
+          utter.rate = 0.9;
+
+          const voices = window.speechSynthesis.getVoices?.() || [];
+          const langPrefix = targetLang === 'bn' ? 'bn' : targetLang === 'hi' ? 'hi' : 'en';
+          const matchedVoice = voices.find((v) =>
+            String(v.lang || '').toLowerCase().startsWith(langPrefix)
+          );
+          if (matchedVoice) {
+            utter.voice = matchedVoice;
+          }
+
           utter.onend = completeOnce;
           utter.onerror = completeOnce;
           window.speechSynthesis.speak(utter);
@@ -547,28 +576,63 @@ export default function App() {
       completeOnce();
     };
 
-    const fallbackTtsAudio = new Audio(
-      `${API_BASE_URL}/api/tts?tl=${targetLang}&q=${encodeURIComponent(clean)}`
-    );
-    fallbackTtsAudio.onended = completeOnce;
-    fallbackTtsAudio.onerror = tryBrowserSpeech;
+    const playBlobUrl = (blob) => {
+      if (!blob || blob.size === 0 || speechSessionRef.current !== sessionId) {
+        tryBrowserSpeech();
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audioRef.current = audio;
 
-    const geminiAudio = new Audio(
-      `${API_BASE_URL}/api/gemini-tts?tl=${targetLang}&q=${encodeURIComponent(clean)}`
-    );
-    audioRef.current = geminiAudio;
+      const cleanupAndFinish = () => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch {}
+        completeOnce();
+      };
 
-    geminiAudio.onended = completeOnce;
-    geminiAudio.onerror = () => {
-      if (speechSessionRef.current !== sessionId) return;
-      audioRef.current = fallbackTtsAudio;
-      fallbackTtsAudio.play().catch(tryBrowserSpeech);
+      audio.onended = cleanupAndFinish;
+      audio.onerror = () => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch {}
+        tryBrowserSpeech();
+      };
+
+      audio.play().catch(() => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch {}
+        tryBrowserSpeech();
+      });
     };
 
-    geminiAudio.play().catch(() => {
-      if (speechSessionRef.current !== sessionId) return;
-      audioRef.current = fallbackTtsAudio;
-      fallbackTtsAudio.play().catch(tryBrowserSpeech);
+    fetch(`${API_BASE_URL}/api/gemini-tts?tl=${targetLang}&q=${encodeURIComponent(clean)}`)
+      .then((res) => (res.ok ? res.blob() : Promise.reject(new Error('Gemini TTS failed'))))
+      .then((blob) => playBlobUrl(blob))
+      .catch(() => {
+        if (speechSessionRef.current !== sessionId) return;
+        fetch(`${API_BASE_URL}/api/tts?tl=${targetLang}&q=${encodeURIComponent(clean)}`)
+          .then((res) => (res.ok ? res.blob() : Promise.reject(new Error('TTS failed'))))
+          .then((blob) => playBlobUrl(blob))
+          .catch(tryBrowserSpeech);
+      });
+  };
+
+  const pointOutMistake = (mistakeText, targetLang = lang) => {
+    const activeCopy = UI_TEXT[targetLang] || UI_TEXT.en;
+    const spokenMistake = mistakeText.startsWith(activeCopy.mistakePrefix)
+      ? mistakeText
+      : `${activeCopy.mistakePrefix}: ${mistakeText}`;
+
+    showError(spokenMistake);
+    stopAudio();
+    const sessionId = speechSessionRef.current;
+    setAiSpeechMeta({ mode: 'mistake', message: spokenMistake });
+    setIsSpeaking(true);
+    speakSingleLine(spokenMistake, targetLang, sessionId, () => {
+      if (speechSessionRef.current === sessionId) setIsSpeaking(false);
     });
   };
 
@@ -762,8 +826,11 @@ export default function App() {
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      const sampleQuery = voiceInput.trim() || searchQuery.trim() || 'Kolkata';
-      setVoiceInput(sampleQuery);
+      const sampleQuery = voiceInput.trim() || searchQuery.trim();
+      if (!sampleQuery) {
+        pointOutMistake(t.emptySearchErr, lang);
+        return;
+      }
       handleVoiceSearch(null, sampleQuery);
       return;
     }
@@ -783,11 +850,16 @@ export default function App() {
     rec.onresult = (event) => {
       const transcript = event.results?.[0]?.[0]?.transcript || '';
       setVoiceInput(transcript);
-      if (transcript) {
+      if (transcript.trim()) {
         handleVoiceSearch(null, transcript);
+      } else {
+        pointOutMistake(t.emptySearchErr, lang);
       }
     };
-    rec.onerror = () => setIsListening(false);
+    rec.onerror = () => {
+      setIsListening(false);
+      pointOutMistake(t.emptySearchErr, lang);
+    };
     rec.onend = () => setIsListening(false);
     recognitionRef.current = rec;
     rec.start();
@@ -796,7 +868,10 @@ export default function App() {
   const handleVoiceSearch = async (e, overrideQuery) => {
     if (e) e.preventDefault();
     const queryText = (overrideQuery ?? (voiceInput || searchQuery)).trim();
-    if (!queryText) return;
+    if (!queryText) {
+      pointOutMistake(t.emptySearchErr, lang);
+      return;
+    }
 
     setActiveTab('jobs');
     setSearchQuery(queryText);
@@ -910,9 +985,14 @@ export default function App() {
 
   const handleCreateJob = async (e) => {
     e.preventDefault();
-    if (!jobTitle.trim()) return;
+    if (!jobTitle.trim()) {
+      setJobFormError(t.missingTitleErr);
+      pointOutMistake(t.missingTitleErr, lang);
+      return;
+    }
     if (!jobPhoto) {
       setJobFormError(t.photoRequiredErr);
+      pointOutMistake(t.photoRequiredErr, lang);
       return;
     }
     setJobFormError('');
@@ -978,7 +1058,7 @@ export default function App() {
 
   const handleDeleteJob = async (job, fallbackKey) => {
     if (!canUserDeleteJob(job)) {
-      showError(t.onlyOwnerDeleteErr);
+      pointOutMistake(t.onlyOwnerDeleteErr, lang);
       return;
     }
 
@@ -1030,20 +1110,23 @@ export default function App() {
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        showError(getLocalizedField(errData.error, lang) || t.deleteFailedErr);
+        pointOutMistake(getLocalizedField(errData.error, lang) || t.deleteFailedErr, lang);
         return;
       }
 
       setJobs((prev) => prev.filter((j) => getJobIdentifier(j) !== rawId));
       notify(t.deleteBtn + ' ✓');
     } catch {
-      showError(t.deleteFailedErr);
+      pointOutMistake(t.deleteFailedErr, lang);
     }
   };
 
   const handleCreateTool = async (e) => {
     e.preventDefault();
-    if (!toolName.trim()) return;
+    if (!toolName.trim()) {
+      pointOutMistake(t.missingToolErr, lang);
+      return;
+    }
     const payload = {
       name: toolName.trim(),
       location: toolLocation.trim() || 'Kolkata',
@@ -1073,7 +1156,10 @@ export default function App() {
 
   const handleCreateReel = async (e) => {
     e.preventDefault();
-    if (!reelCaption.trim() && !reelUrl.trim()) return;
+    if (!reelCaption.trim() && !reelUrl.trim()) {
+      pointOutMistake(t.missingReelErr, lang);
+      return;
+    }
     const payload = {
       caption: reelCaption.trim() || 'Skill Reel',
       videoUrl: reelUrl.trim(),
@@ -1584,7 +1670,6 @@ export default function App() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <input
                     type="text"
-                    required
                     placeholder={t.jobTitlePlaceholder}
                     value={jobTitle}
                     onChange={(e) => setJobTitle(e.target.value)}
@@ -1743,7 +1828,6 @@ export default function App() {
               >
                 <input
                   type="text"
-                  required
                   placeholder="Tool name (e.g. Drill Machine)"
                   value={toolName}
                   onChange={(e) => setToolName(e.target.value)}
@@ -1823,7 +1907,6 @@ export default function App() {
               >
                 <input
                   type="text"
-                  required
                   placeholder="Reel title / caption"
                   value={reelCaption}
                   onChange={(e) => setReelCaption(e.target.value)}
