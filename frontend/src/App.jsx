@@ -27,7 +27,9 @@ import {
   Plug,
   Truck,
   HardHat,
-  Car
+  Car,
+  Play,
+  Pause
 } from 'lucide-react';
 import AuthFlow from './components/AuthFlow.jsx';
 import { API_BASE_URL } from './api/api';
@@ -46,31 +48,51 @@ const QUICK_SKILL_CHIPS = [
   {
     key: 'carpenter',
     query: 'Carpenter',
-    labels: { en: 'Carpenter', bn: 'কাঠমিস্ত্রি', hi: 'बढ़ई' },
+    labels: {
+      en: 'Carpenter',
+      bn: 'কাঠমিস্ত্রি (Carpenter)',
+      hi: 'बढ़ई (Carpenter)'
+    },
     Icon: Hammer
   },
   {
     key: 'electrician',
     query: 'Electrician',
-    labels: { en: 'Electrician', bn: 'ইলেকট্রিশিয়ান', hi: 'इलेक्ट्रीशियन' },
+    labels: {
+      en: 'Electrician',
+      bn: 'ইলেকট্রিশিয়ান (Electrician)',
+      hi: 'इलेक्ट्रीशियन (Electrician)'
+    },
     Icon: Plug
   },
   {
     key: 'delivery',
     query: 'Delivery',
-    labels: { en: 'Delivery', bn: 'ডেলিভারি', hi: 'डिलीवरी' },
+    labels: {
+      en: 'Delivery',
+      bn: 'ডেলিভারি (Delivery)',
+      hi: 'डिलीवरी (Delivery)'
+    },
     Icon: Truck
   },
   {
     key: 'laborer',
     query: 'Laborer',
-    labels: { en: 'Laborer', bn: 'মজদুর', hi: 'मज़दूर' },
+    labels: {
+      en: 'Laborer',
+      bn: 'লেবার / মজদুর (Laborer)',
+      hi: 'मज़दूर (Laborer)'
+    },
     Icon: HardHat
   },
   {
     key: 'driver',
     query: 'Driver',
-    labels: { en: 'Driver', bn: 'ড্রাইভার', hi: 'ड्राइवर' },
+    labels: {
+      en: 'Driver',
+      bn: 'ড্রাইভার (Driver)',
+      hi: 'ड्राइवर (Driver)'
+    },
     Icon: Car
   }
 ];
@@ -177,34 +199,39 @@ function InlineLanguagePicker({ lang = 'en', onChange }) {
 const UI_TEXT = {
   en: {
     appName: 'Rojgar Mitra',
-    tagline: 'Trusted Jobs, Tools & Voice Support',
+    tagline: 'Trusted Jobs & Voice Support (চাকরি ও ভয়েস সাপোর্ট)',
     loginBtn: 'Login / Sign Up',
     logout: 'Logout',
     guestName: 'Guest User',
     guestRole: 'Visitor',
     tabJobs: 'Jobs',
     tabTools: 'Tools',
-    tabReels: 'Reels',
+    tabReels: 'Video / Reels',
     tabProfile: 'Profile',
     sosBtn: 'SOS',
     backBtn: 'Back',
     activeJobsTitle: 'Jobs for You',
+    allJobsFilter: 'All Jobs',
+    myPostedFilter: 'My Posted',
     voiceAssistant: 'Voice Job Search',
-    voiceSub: 'Press here & speak: "Kolkata job"',
+    voiceSub: 'Tap here & speak: "Kolkata job" | এখানে ছুঁয়ে মুখে বলুন: "কলকাতায় কাজ"',
     listenGuideBtn: 'Listen to Guide',
+    playLabel: 'Play',
+    quickTradeTitle: 'Quick trade selector',
     guideSpeechText: 'Tap and speak your job or area, such as Kolkata job, carpenter, or electrician.',
-    tapToSpeak: 'Tap & Speak',
+    tapToSpeak: 'Tap to Speak',
     listeningBadge: 'Listening...',
     askBtn: 'Find Jobs',
     stopVoice: 'Stop Voice',
+    voiceBarPrefix: 'Listen on Voice',
     speakingPrefix: 'AI Speaking',
     mistakePrefix: 'Mistake found',
     emptySearchErr: 'You did not type or speak any job or area. Please enter a job name or location.',
     missingTitleErr: 'Mistake: Please enter a job title before posting the job.',
     noMatchSpeech: (q) => `No exact job matched "${q}". Showing all available jobs so you can check.`,
     formatJobSpeech: (idx, total, title, location, wage) =>
-      `Job ${idx} of ${total}: ${title}${location ? `. Area: ${location}` : ''}${wage ? `. Wage: ${wage}` : ''}.`,
-    searchPlaceholder: 'Speak or search job...',
+      `Job ${idx} of ${total}: ${title}${location ? `, ${location}` : ''}${wage ? `, ${wage}` : ''}`,
+    searchPlaceholder: 'Search job or area...',
     allLocations: 'Kolkata & Howrah',
     postJobBtn: 'Post Job',
     jobPhotoLabel: 'Job Photo (Required)',
@@ -237,36 +264,41 @@ const UI_TEXT = {
   },
   bn: {
     appName: 'রোজগার মিত্র',
-    tagline: 'কাজ, যন্ত্রপাতি ও ভয়েস সাপোর্ট',
+    tagline: 'চাকরি ও ভয়েস সাপোর্ট (Trusted Jobs & Voice Support)',
     loginBtn: 'লগইন / সাইন আপ',
     logout: 'লগআউট',
     guestName: 'অতিথি ব্যবহারকারী',
     guestRole: 'ভিজিটর',
-    tabJobs: 'চাকরি',
-    tabTools: 'টুলস',
-    tabReels: 'ভিডিও / রিলস',
-    tabProfile: 'আমার প্রোফাইল',
+    tabJobs: 'চাকরি (Jobs)',
+    tabTools: 'টুলস (Tools)',
+    tabReels: 'ভিডিও (Video / Reels)',
+    tabProfile: 'প্রোফাইল (Profile)',
     sosBtn: 'SOS',
     backBtn: 'পেছনে',
-    activeJobsTitle: 'চলতি কাজ',
-    voiceAssistant: 'মুখে বলুন (কথা বলে কাজ খুঁজুন)',
-    voiceSub: 'এখানে টিপে মুখে বলুন: "কলকাতায় কাজ"',
+    activeJobsTitle: 'আপনার জন্য কাজ (Jobs for You)',
+    allJobsFilter: 'সব কাজ (All Jobs)',
+    myPostedFilter: 'আমার দেওয়া (My Posted)',
+    voiceAssistant: 'মুখে বলুন ও কাজ খুঁজুন (Voice Job Search)',
+    voiceSub: 'এখানে ছুঁয়ে মুখে বলুন: "কলকাতায় কাজ" | Tap here & speak: "Kolkata job"',
     listenGuideBtn: 'শুনে বুঝুন',
+    playLabel: 'Play',
+    quickTradeTitle: 'দ্রুত কাজের ধরন বেছে নিন',
     guideSpeechText: 'ছুঁয়ে মুখে বলুন আপনি কী কাজ খুঁজছেন, যেমন কলকাতায় কাজ, কাঠমিস্ত্রি বা ইলেকট্রিশিয়ান।',
-    tapToSpeak: 'ছুঁয়ে বলুন',
+    tapToSpeak: 'ছুঁয়ে বলুন (Tap to Speak)',
     listeningBadge: 'শোনা হচ্ছে...',
-    askBtn: 'কাজ খুঁজুন',
+    askBtn: 'কাজ খুঁজুন (Find Jobs)',
     stopVoice: 'ভয়েস বন্ধ করুন',
+    voiceBarPrefix: 'ভয়েসে শুনুন',
     speakingPrefix: 'AI বলছে',
     mistakePrefix: 'ভুল ধরা পড়েছে',
     emptySearchErr: 'আপনি কোনো কাজের নাম বা এলাকা বলেননি বা লেখেননি। দয়া করে কাজের নাম বা জায়গা বলুন বা লিখুন।',
     missingTitleErr: 'ভুল হয়েছে: কাজ পোস্ট করার আগে কাজের নাম লিখুন।',
     noMatchSpeech: (q) => `"${q}" এর সাথে সরাসরি কোনো কাজ মেলেনি। তাই সব চলতি কাজ দেখানো হচ্ছে।`,
     formatJobSpeech: (idx, total, title, location, wage) =>
-      `${total}টির মধ্যে ${idx} নম্বর কাজ: ${title}${location ? `। জায়গা: ${location}` : ''}${wage ? `। পারিশ্রমিক: ${wage}` : ''}।`,
-    searchPlaceholder: 'মুখে বলুন বা কাজ লিখুন...',
-    allLocations: 'কলকাতা ও হাওড়া',
-    postJobBtn: 'নতুন কাজ দিন',
+      `${title}${location ? `, ${location}` : ''}${wage ? `, ${wage}` : ''} (${idx}/${total})`,
+    searchPlaceholder: 'কাজ বা এলাকা খুঁজুন...',
+    allLocations: 'কলকাতা ও হাওড়া (Kolkata & Howrah)',
+    postJobBtn: 'নতুন কাজ দিন / Post Job',
     jobPhotoLabel: 'কাজের ছবি (বাধ্যতামূলক)',
     jobPhotoSub: 'কাজ পোস্ট করার আগে কাজের স্থান, আসবাব বা কাজের একটি ছবি আপলোড বা তুলুন।',
     uploadPhotoBtn: 'ছবি আপলোড করুন',
@@ -278,9 +310,9 @@ const UI_TEXT = {
     jobLocationPlaceholder: 'এলাকা (যেমন: কলকাতা)',
     jobWagePlaceholder: 'পারিশ্রমিক (যেমন: ₹500 - ₹700 / দিন)',
     jobDescPlaceholder: 'কাজের সংক্ষিপ্ত বিবরণ',
-    applyBtn: 'আবেদন করুন',
+    applyBtn: 'আবেদন করুন (Apply Now)',
     appliedBadge: 'আবেদন করা হয়েছে ✓',
-    deleteBtn: 'মুছে ফেলুন',
+    deleteBtn: 'মুছে ফেলুন (Delete)',
     onlyOwnerDeleteErr: 'ভুল হয়েছে: যে ব্যক্তি এই কাজটি পোস্ট করেছেন, শুধু তিনিই এটি ডিলিট করতে পারবেন।',
     deleteFailedErr: 'সার্ভার থেকে কাজটি ডিলিট করা যায়নি। আবার চেষ্টা করুন।',
     noJobs: 'এই মুহূর্তে কোনো মানানসই কাজ পাওয়া যায়নি।',
@@ -297,36 +329,41 @@ const UI_TEXT = {
   },
   hi: {
     appName: 'रोज़गार मित्र',
-    tagline: 'काम, औज़ार और वॉइस सपोर्ट',
+    tagline: 'काम व वॉइस सपोर्ट (Trusted Jobs & Voice Support)',
     loginBtn: 'लॉगिन / साइन अप',
     logout: 'लॉगआउट',
     guestName: 'अतिथि उपयोगकर्ता',
     guestRole: 'विज़िटर',
-    tabJobs: 'काम',
-    tabTools: 'औज़ार',
-    tabReels: 'वीडियो / रील्स',
-    tabProfile: 'मेरी प्रोफ़ाइल',
+    tabJobs: 'काम (Jobs)',
+    tabTools: 'औज़ार (Tools)',
+    tabReels: 'वीडियो (Video / Reels)',
+    tabProfile: 'प्रोफ़ाइल (Profile)',
     sosBtn: 'SOS',
     backBtn: 'पीछे',
-    activeJobsTitle: 'उपलब्ध काम',
-    voiceAssistant: 'बोलें (आवाज़ से काम खोजें)',
-    voiceSub: 'यहाँ टैप कर बोलें: "कोलकाता में काम"',
+    activeJobsTitle: 'आपके लिए काम (Jobs for You)',
+    allJobsFilter: 'सभी काम',
+    myPostedFilter: 'मेरे द्वारा पोस्ट',
+    voiceAssistant: 'बोलें और काम खोजें (Voice Job Search)',
+    voiceSub: 'यहाँ टैप कर बोलें: "कोलकाता में काम" | Tap here & speak: "Kolkata job"',
     listenGuideBtn: 'सुनकर समझें',
+    playLabel: 'Play',
+    quickTradeTitle: 'काम का प्रकार चुनें',
     guideSpeechText: 'टैप कर बोलें कि आप कौन सा काम या इलाका खोज रहे हैं, जैसे कोलकाता में काम, बढ़ई या इलेक्ट्रीशियन।',
-    tapToSpeak: 'टैप कर बोलें',
+    tapToSpeak: 'टैप कर बोलें (Tap to Speak)',
     listeningBadge: 'सुन रहे हैं...',
-    askBtn: 'काम खोजें',
+    askBtn: 'काम खोजें (Find Jobs)',
     stopVoice: 'आवाज़ रोकें',
+    voiceBarPrefix: 'वॉइस में सुनें',
     speakingPrefix: 'AI बोल रहा है',
     mistakePrefix: 'गलती मिली',
     emptySearchErr: 'आपने कोई काम या जगह नहीं बोली या लिखी है। कृपया काम का नाम या इलाका लिखें या बोलें।',
     missingTitleErr: 'गलती हुई है: काम पोस्ट करने से पहले काम का नाम लिखें।',
     noMatchSpeech: (q) => `"${q}" से सीधा कोई काम नहीं मिला। सभी उपलब्ध काम दिखाए जा रहे हैं।`,
     formatJobSpeech: (idx, total, title, location, wage) =>
-      `${total} में से ${idx}वाँ काम: ${title}${location ? `। जगह: ${location}` : ''}${wage ? `। वेतन: ${wage}` : ''}।`,
-    searchPlaceholder: 'बोलें या काम लिखें...',
-    allLocations: 'कोलकाता व हावड़ा',
-    postJobBtn: 'नया काम दें',
+      `${title}${location ? `, ${location}` : ''}${wage ? `, ${wage}` : ''} (${idx}/${total})`,
+    searchPlaceholder: 'काम या इलाका खोजें...',
+    allLocations: 'कोलकाता व हावड़ा (Kolkata & Howrah)',
+    postJobBtn: 'नया काम दें / Post Job',
     jobPhotoLabel: 'काम की फ़ोटो (अनिवार्य)',
     jobPhotoSub: 'काम पोस्ट करने से पहले काम की जगह या काम की फ़ोटो अपलोड करें या लें।',
     uploadPhotoBtn: 'फ़ोटो अपलोड करें',
@@ -338,9 +375,9 @@ const UI_TEXT = {
     jobLocationPlaceholder: 'इलाका (जैसे: कोलकाता)',
     jobWagePlaceholder: 'मज़दूरी (जैसे: ₹500 - ₹700 / दिन)',
     jobDescPlaceholder: 'काम का संक्षिप्त विवरण',
-    applyBtn: 'आवेदन करें',
+    applyBtn: 'आवेदन करें (Apply Now)',
     appliedBadge: 'आवेदन हो गया ✓',
-    deleteBtn: 'हटाएं',
+    deleteBtn: 'हटाएं (Delete)',
     onlyOwnerDeleteErr: 'गलती हुई है: जिसने यह काम पोस्ट किया है, केवल वही इसे हटा सकता है।',
     deleteFailedErr: 'सर्वर से काम हटाया नहीं जा सका। कृपया फिर प्रयास करें।',
     noJobs: 'अभी कोई काम नहीं मिला।',
@@ -373,14 +410,14 @@ function formatSpeechCaption(meta, targetLang = 'en') {
     const titleStr = getLocalizedField(meta.job.title, targetLang) || 'Job';
     const locStr = getLocalizedField(meta.job.location, targetLang) || '';
     const wageStr = getLocalizedField(meta.job.wage, targetLang) || '';
-    const line = activeCopy.formatJobSpeech(
+    const summaryLine = activeCopy.formatJobSpeech(
       meta.index,
       meta.total,
       titleStr,
       locStr,
       wageStr
     );
-    return `${activeCopy.speakingPrefix} (${meta.index}/${meta.total}): ${line}`;
+    return `${activeCopy.voiceBarPrefix} (Job ${meta.index} of ${meta.total}): "${summaryLine}"`;
   }
   return '';
 }
@@ -409,6 +446,7 @@ export default function App() {
   const [user, setUser] = useState(getInitialUser);
   const [showAuth, setShowAuth] = useState(() => !getInitialUser());
   const [activeTab, setActiveTab] = useState('jobs');
+  const [jobScopeFilter, setJobScopeFilter] = useState('ALL');
 
   const [jobs, setJobs] = useState([]);
   const [tools, setTools] = useState([]);
@@ -814,6 +852,7 @@ export default function App() {
     setSearchQuery('');
     setVoiceInput('');
     setVoiceActiveFilter('');
+    setJobScopeFilter('ALL');
     setSelectedCity('ALL');
     setAiSpeechMeta(null);
     setShowJobForm(false);
@@ -1234,7 +1273,10 @@ export default function App() {
     )
   );
 
-  const filteredJobs = jobs.filter((job) => {
+  const scopedJobs =
+    jobScopeFilter === 'MINE' ? jobs.filter((job) => canUserDeleteJob(job)) : jobs;
+
+  const filteredJobs = scopedJobs.filter((job) => {
     const q = (voiceActiveFilter || searchQuery).trim().toLowerCase();
     const titleStr = getLocalizedField(job.title, lang).toLowerCase();
     const locStr = getLocalizedField(job.location, lang).toLowerCase();
@@ -1246,7 +1288,7 @@ export default function App() {
     return matchesQuery && matchesCity;
   });
 
-  const displayJobs = filteredJobs.length > 0 ? filteredJobs : jobs;
+  const displayJobs = filteredJobs.length > 0 ? filteredJobs : scopedJobs;
 
   const userPhoneClean = normalizePhone10(getLocalizedField(user?.phone, 'en'));
   const displayUserName = tx(user?.name) || t.guestName;
@@ -1260,18 +1302,17 @@ export default function App() {
             <button
               type="button"
               onClick={handleHeaderBack}
-              className="px-3 py-1.5 rounded-full bg-white/95 hover:bg-amber-50 text-[#5C1212] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shrink-0 shadow-xs"
+              className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white inline-flex items-center justify-center cursor-pointer shrink-0 transition"
+              title={t.backBtn}
             >
-              <ArrowLeft size={14} />
-              <span>{t.backBtn}</span>
+              <ArrowLeft size={18} />
             </button>
 
             <BrandLogo size={46} />
 
             <div className="min-w-0">
               <h1
-                className="font-black text-base sm:text-2xl leading-tight tracking-tight truncate text-[#FFE89E]"
-                style={{ textShadow: '0 2px 10px rgba(251, 191, 36, 0.35)' }}
+                className="font-black text-base sm:text-2xl leading-tight tracking-tight truncate text-white"
               >
                 {t.appName}
               </h1>
@@ -1286,33 +1327,6 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setActiveTab('profile')}
-              className="hidden md:flex items-center gap-2 text-left cursor-pointer pl-1"
-              title={t.tabProfile}
-            >
-              {user?.selfie ? (
-                <img
-                  src={getLocalizedField(user.selfie, 'en')}
-                  alt={displayUserName}
-                  className="w-9 h-9 rounded-full object-cover border-2 border-emerald-400 shrink-0"
-                />
-              ) : (
-                <div className="w-9 h-9 rounded-full bg-amber-100 text-[#7C1D1D] flex items-center justify-center border-2 border-emerald-400 shrink-0">
-                  <UserIcon size={16} />
-                </div>
-              )}
-              <div className="leading-tight">
-                <p className="text-xs font-extrabold text-white truncate max-w-[120px]">
-                  {displayUserName}
-                </p>
-                <p className="text-[10px] text-amber-200 font-semibold capitalize">
-                  {displayUserRole}
-                </p>
-              </div>
-            </button>
-
-            <button
-              type="button"
               onClick={() => {
                 setSosStatusMsg('');
                 setShowSosModal(true);
@@ -1320,27 +1334,17 @@ export default function App() {
               className="px-3.5 py-1.5 rounded-full bg-gradient-to-b from-[#FF2A2A] to-[#C81111] hover:from-[#FF3D3D] hover:to-[#B50D0D] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer border border-red-300/40"
               style={{ boxShadow: '0 0 14px rgba(239, 68, 68, 0.65)' }}
             >
-              <ShieldAlert size={14} />
               <span>{t.sosBtn}</span>
             </button>
 
-            {user ? (
+            {user && (
               <button
                 type="button"
                 onClick={handleLogout}
-                className="px-2.5 py-1.5 rounded-full bg-[#FBF1D3] hover:bg-[#F3E2B3] text-[#5C1212] text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer shadow-xs"
-                title={t.logout}
+                className="p-2 rounded-full bg-[#FBF1D3] hover:bg-[#F3E2B3] text-[#5C1212] text-xs font-extrabold inline-flex items-center justify-center cursor-pointer shadow-xs"
+                title={`${t.logout} (${displayUserName} • ${displayUserRole})`}
               >
-                <LogOut size={13} />
-                <span className="hidden sm:inline">{t.logout}</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setShowAuth(true)}
-                className="px-3 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-[#4A0E0E] text-xs font-extrabold cursor-pointer shadow-xs"
-              >
-                {t.loginBtn}
+                <LogOut size={14} />
               </button>
             )}
           </div>
@@ -1362,122 +1366,163 @@ export default function App() {
           </div>
         )}
 
-        <section className="bg-white rounded-2xl p-4 sm:p-5 border border-amber-200/90 shadow-xs space-y-3.5">
-          <form
-            onSubmit={handleVoiceSearch}
-            className="flex flex-col xl:flex-row xl:items-center justify-between gap-3"
-          >
-            <div className="flex items-start sm:items-center gap-3 min-w-0">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 border border-amber-300/80 flex items-center justify-center shrink-0 shadow-2xs">
-                <Mic size={26} className="text-[#7C1D1D]" />
-              </div>
+        <section className="bg-[#FDF8EA] rounded-3xl p-4 sm:p-6 border border-amber-300/80 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row items-start gap-4">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-amber-200/80 via-amber-100 to-orange-100 border border-amber-300 flex items-center justify-center shrink-0 shadow-2xs relative">
+              <HardHat size={34} className="text-[#7C1D1D]" />
+              <span className="w-7 h-7 rounded-full bg-white border border-amber-300 flex items-center justify-center absolute -bottom-1.5 -right-1.5 shadow-xs">
+                <Mic size={14} className="text-red-600" />
+              </span>
+            </div>
 
-              <div className="space-y-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-sm sm:text-lg font-black text-slate-900">
-                    <Mic size={17} className="text-red-600 shrink-0" />
-                    <span>{t.voiceAssistant}</span>
+            <div className="space-y-1.5 min-w-0 flex-1">
+              <h2 className="text-base sm:text-xl font-black text-slate-900 flex items-center gap-2">
+                <Mic size={19} className="text-slate-700 shrink-0" />
+                <span>{t.voiceAssistant}</span>
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-700 font-medium">
+                {t.voiceSub}
+              </p>
+              <div className="pt-0.5 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => speakGuideMessage(lang)}
+                  className="px-3.5 py-1.5 rounded-full bg-[#FBF2D8] hover:bg-amber-100 text-slate-900 border border-amber-300/90 text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-2xs"
+                >
+                  <Volume2 size={14} className="text-[#7C1D1D]" />
+                  <span>{t.listenGuideBtn}</span>
+                  <span className="inline-flex items-center gap-1 text-slate-700">
+                    <Play size={11} className="fill-current" />
+                    <span>{t.playLabel}</span>
                   </span>
+                </button>
 
+                {isSpeaking && (
                   <button
                     type="button"
-                    onClick={() => speakGuideMessage(lang)}
-                    className="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-slate-800 border border-amber-300/90 text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer shadow-2xs"
+                    onClick={stopAudio}
+                    className="px-3 py-1.5 rounded-full bg-red-50 text-red-600 border border-red-200 text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer"
                   >
-                    <Volume2 size={12} className="text-[#7C1D1D]" />
-                    <span>{t.listenGuideBtn}</span>
+                    <Square size={11} />
+                    <span>{t.stopVoice}</span>
                   </button>
-                </div>
-
-                <p className="text-xs text-slate-600 font-medium truncate">
-                  {t.voiceSub}
-                </p>
+                )}
               </div>
             </div>
-
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
-              {isSpeaking && (
-                <button
-                  type="button"
-                  onClick={stopAudio}
-                  className="px-3 py-2.5 rounded-xl bg-red-50 text-red-600 border border-red-200 text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer shrink-0"
-                >
-                  <Square size={12} />
-                  <span>{t.stopVoice}</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={toggleVoiceListen}
-                className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shrink-0 transition ${
-                  isListening
-                    ? 'bg-red-600 text-white animate-pulse'
-                    : 'bg-gradient-to-r from-amber-500 via-amber-400 to-amber-300 hover:from-amber-600 hover:to-amber-400 text-[#3B0808] shadow-sm border border-amber-500/40'
-                }`}
-              >
-                <Mic size={16} />
-                <span>{isListening ? t.listeningBadge : t.tapToSpeak}</span>
-                <AudioWaveform size={16} />
-              </button>
-
-              <button
-                type="submit"
-                className="px-4 py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shrink-0 shadow-xs"
-              >
-                <Search size={15} />
-                <span>{t.askBtn}</span>
-              </button>
-            </div>
-          </form>
-
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            {QUICK_SKILL_CHIPS.map((chip) => {
-              const { key, query, labels, Icon } = chip;
-              const labelText = labels[lang] || labels.en;
-              const isSelected =
-                searchQuery.trim().toLowerCase() === labelText.trim().toLowerCase() ||
-                searchQuery.trim().toLowerCase() === query.trim().toLowerCase();
-
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => handleQuickSkillSearch(chip)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shrink-0 border transition ${
-                    isSelected
-                      ? 'bg-amber-400 text-[#3B0808] border-amber-500 shadow-2xs'
-                      : 'bg-amber-50/90 hover:bg-amber-100 text-slate-800 border-amber-200/90'
-                  }`}
-                >
-                  <Icon size={13} className="text-[#7C1D1D] shrink-0" />
-                  <span>{labelText}</span>
-                </button>
-              );
-            })}
           </div>
 
-          {aiReply && (
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs font-semibold text-slate-800 flex items-start justify-between gap-2">
-              <span>{aiReply}</span>
-              <button
-                type="button"
-                onClick={() =>
-                  speakJobsOneByOne(
-                    displayJobs,
-                    voiceInput || searchQuery || 'jobs',
-                    lang,
-                    true
-                  )
-                }
-                className="p-1.5 rounded-lg bg-white border border-amber-200 text-[#7C1D1D] shrink-0 cursor-pointer"
-                title="Read one by one"
-              >
-                <Volume2 size={14} />
-              </button>
+          <form
+            onSubmit={handleVoiceSearch}
+            className="grid grid-cols-1 md:grid-cols-12 gap-3"
+          >
+            <button
+              type="button"
+              onClick={toggleVoiceListen}
+              className={`md:col-span-7 py-3.5 px-5 rounded-2xl text-sm sm:text-base font-black inline-flex items-center justify-center gap-3 cursor-pointer transition shadow-sm border ${
+                isListening
+                  ? 'bg-red-600 text-white border-red-700 animate-pulse'
+                  : 'bg-gradient-to-r from-[#D98208] via-[#F2B729] to-[#F7C948] hover:from-[#C57405] hover:to-[#EBB82F] text-[#261404] border-amber-500/50'
+              }`}
+            >
+              <AudioWaveform size={18} />
+              <Mic size={18} />
+              <span>{isListening ? t.listeningBadge : t.tapToSpeak}</span>
+              <AudioWaveform size={18} />
+            </button>
+
+            <button
+              type="submit"
+              className="md:col-span-5 py-3.5 px-5 rounded-2xl bg-[#FFFDF7] hover:bg-amber-50 text-slate-900 border border-amber-300 text-sm sm:text-base font-black inline-flex items-center justify-center gap-2.5 cursor-pointer shadow-2xs transition"
+            >
+              <Search size={18} className="text-slate-800" />
+              <span>{t.askBtn}</span>
+            </button>
+          </form>
+
+          <div className="space-y-2">
+            <p className="text-xs font-extrabold text-slate-700">
+              {t.quickTradeTitle}
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              {QUICK_SKILL_CHIPS.map((chip) => {
+                const { key, query, labels, Icon } = chip;
+                const labelText = labels[lang] || labels.en;
+                const isSelected =
+                  searchQuery.trim().toLowerCase() === labelText.trim().toLowerCase() ||
+                  searchQuery.trim().toLowerCase() === query.trim().toLowerCase();
+
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => handleQuickSkillSearch(chip)}
+                    className={`px-3.5 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer border transition ${
+                      isSelected
+                        ? 'bg-amber-400 text-[#3B0808] border-amber-500 shadow-2xs'
+                        : 'bg-[#FFFDF7] hover:bg-amber-100/80 text-slate-800 border-amber-300/80'
+                    }`}
+                  >
+                    <Icon size={14} className="text-[#7C1D1D] shrink-0" />
+                    <span>{labelText}</span>
+                  </button>
+                );
+              })}
             </div>
-          )}
+          </div>
         </section>
+
+        <div className="bg-[#FDF8EA] border border-amber-300/85 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-2xs">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <Volume2 size={18} className="text-amber-700 shrink-0" />
+            <p className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
+              {aiReply ||
+                `${t.voiceBarPrefix} (Job 1 of ${Math.max(1, displayJobs.length)}): "${
+                  displayJobs[0]
+                    ? `${tx(displayJobs[0].title)}${
+                        displayJobs[0].location ? `, ${tx(displayJobs[0].location)}` : ''
+                      }${displayJobs[0].wage ? `, ${tx(displayJobs[0].wage)}` : ''}`
+                    : t.voiceAssistant
+                }"`}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="hidden sm:flex items-center gap-0.5 text-amber-700/80 px-1">
+              <span className="w-1 h-2.5 rounded-full bg-amber-600/70" />
+              <span className="w-1 h-4 rounded-full bg-amber-700" />
+              <span className="w-1 h-2 rounded-full bg-amber-600/70" />
+              <span className="w-1 h-5 rounded-full bg-amber-700" />
+              <span className="w-1 h-3 rounded-full bg-amber-600/70" />
+              <span className="w-1 h-4.5 rounded-full bg-amber-700" />
+              <span className="w-1 h-2.5 rounded-full bg-amber-600/70" />
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                speakJobsOneByOne(
+                  displayJobs,
+                  voiceInput || searchQuery || 'jobs',
+                  lang,
+                  true
+                )
+              }
+              className="w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-slate-900 inline-flex items-center justify-center cursor-pointer"
+              title="Play"
+            >
+              <Play size={14} className="fill-current" />
+            </button>
+
+            <button
+              type="button"
+              onClick={stopAudio}
+              className="w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-slate-900 inline-flex items-center justify-center cursor-pointer"
+              title="Pause"
+            >
+              <Pause size={14} className="fill-current" />
+            </button>
+          </div>
+        </div>
 
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
           <div className="flex-1 flex items-center gap-2.5 bg-white border border-amber-300/90 rounded-xl px-4 py-2.5 focus-within:border-[#7C1D1D] shadow-2xs">
@@ -1499,18 +1544,6 @@ export default function App() {
               placeholder={t.searchPlaceholder}
               className="w-full text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
             />
-            <button
-              type="button"
-              onClick={toggleVoiceListen}
-              className={`p-1.5 rounded-lg cursor-pointer shrink-0 ${
-                isListening
-                  ? 'bg-red-600 text-white animate-pulse'
-                  : 'text-slate-500 hover:bg-amber-50 hover:text-[#7C1D1D]'
-              }`}
-              title={t.tapToSpeak}
-            >
-              <Mic size={15} />
-            </button>
           </div>
 
           <div className="flex items-center gap-2 bg-white border border-amber-300/90 rounded-xl px-4 py-2.5 shadow-2xs shrink-0">
@@ -1708,9 +1741,36 @@ export default function App() {
               </form>
             )}
 
-            <h2 className="text-base sm:text-lg font-black text-slate-900 pt-1">
-              {t.activeJobsTitle}
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <h2 className="text-base sm:text-xl font-black text-slate-900">
+                {t.activeJobsTitle}
+              </h2>
+
+              <div className="flex items-center gap-4 text-xs sm:text-sm font-bold">
+                <button
+                  type="button"
+                  onClick={() => setJobScopeFilter('ALL')}
+                  className={`cursor-pointer transition ${
+                    jobScopeFilter === 'ALL'
+                      ? 'text-[#7C1D1D] font-black underline underline-offset-4'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  {t.allJobsFilter}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setJobScopeFilter('MINE')}
+                  className={`cursor-pointer transition ${
+                    jobScopeFilter === 'MINE'
+                      ? 'text-[#7C1D1D] font-black underline underline-offset-4'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  {t.myPostedFilter}
+                </button>
+              </div>
+            </div>
 
             {displayJobs.length === 0 ? (
               <div className="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-amber-200">
@@ -1736,10 +1796,10 @@ export default function App() {
                   return (
                     <div
                       key={keyId}
-                      className="bg-white rounded-2xl overflow-hidden border border-amber-200/90 shadow-xs flex flex-col justify-between"
+                      className="bg-[#FFFDF8] rounded-2xl overflow-hidden border border-amber-200/90 shadow-xs flex flex-col justify-between"
                     >
                       <div>
-                        <div className="h-36 bg-gradient-to-br from-amber-100/90 via-amber-50 to-orange-100/70 flex items-center justify-center border-b border-amber-100 overflow-hidden">
+                        <div className="h-44 bg-gradient-to-br from-amber-100/90 via-amber-50 to-orange-100/70 flex items-center justify-center border-b border-amber-100 overflow-hidden">
                           {jobImageSrc ? (
                             <img
                               src={jobImageSrc}
@@ -1753,10 +1813,10 @@ export default function App() {
                           )}
                         </div>
 
-                        <div className="p-4 space-y-1.5">
+                        <div className="p-4 space-y-2">
                           <h3 className="font-black text-base text-slate-900">
                             {tx(job.title)}
-                            {job.location ? ` - ${tx(job.location)}` : ''}
+                            {job.location ? ` • ${tx(job.location)}` : ''}
                           </h3>
 
                           {job.wage && (
@@ -1774,17 +1834,17 @@ export default function App() {
                         </div>
                       </div>
 
-                      <div className="px-4 pb-4 pt-1 flex items-center justify-between gap-2.5">
+                      <div className="px-4 pb-4 pt-1 flex flex-col gap-2">
                         <button
                           type="button"
                           onClick={() => handleApplyJob(jobId, fallbackKey)}
-                          className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition ${
+                          className={`w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition ${
                             alreadyApplied
                               ? 'bg-emerald-700 text-white'
                               : 'bg-gradient-to-b from-[#16A34A] to-[#15803D] hover:from-[#15803D] hover:to-[#166534] text-white shadow-xs'
                           }`}
                         >
-                          <Phone size={13} />
+                          <Phone size={14} />
                           <span>{alreadyApplied ? t.appliedBadge : t.applyBtn}</span>
                         </button>
 
@@ -1792,9 +1852,9 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => handleDeleteJob(job, fallbackKey)}
-                            className="py-2.5 px-3.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs shrink-0"
+                            className="w-full py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-b from-[#EF4444] to-[#DC2626] hover:from-[#DC2626] hover:to-[#B91C1C] inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
                           >
-                            <Trash2 size={13} />
+                            <Trash2 size={14} />
                             <span>{t.deleteBtn}</span>
                           </button>
                         )}
@@ -2039,13 +2099,13 @@ export default function App() {
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
-                className={`py-2.5 flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold cursor-pointer transition ${
+                className={`py-2.5 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-sm font-extrabold cursor-pointer transition ${
                   active
-                    ? 'text-[#7C1D1D] bg-[#FBF1D3] border-t-2 border-[#7C1D1D]'
+                    ? 'text-[#7C1D1D] bg-[#FFFDF8] border-t-2 border-[#7C1D1D]'
                     : 'text-slate-600 hover:bg-amber-50/50'
                 }`}
               >
-                <BrandLogo size={18} />
+                <BrandLogo size={16} />
                 <Icon size={16} />
                 <span className="truncate">{label}</span>
               </button>
