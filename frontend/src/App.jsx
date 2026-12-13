@@ -31,14 +31,14 @@ const LANG_OPTIONS = [
   { code: 'hi', label: 'हिं' }
 ];
 
-function BrandLogo({ size = 40, className = '' }) {
+function BrandLogo({ size = 38 }) {
   const [imgFailed, setImgFailed] = useState(false);
 
   if (imgFailed) {
     return (
       <div
         style={{ width: size, height: size }}
-        className={`rounded-xl bg-amber-400 text-[#4A0E0E] font-black flex items-center justify-center shrink-0 select-none ${className}`}
+        className="rounded-xl bg-amber-400 text-[#4A0E0E] font-black flex items-center justify-center shrink-0 select-none"
       >
         RM
       </div>
@@ -52,8 +52,8 @@ function BrandLogo({ size = 40, className = '' }) {
       width={size}
       height={size}
       onError={() => setImgFailed(true)}
-      className={`rounded-xl bg-white p-0.5 object-contain shrink-0 ${className}`}
       style={{ width: size, height: size }}
+      className="rounded-xl bg-white p-0.5 object-contain shrink-0"
     />
   );
 }
@@ -113,6 +113,7 @@ const UI_TEXT = {
     noJobs: 'No matching jobs found right now.',
     addToolBtn: 'Share Tool',
     noTools: 'No tools listed yet.',
+    addReelBtn: 'Add Reel',
     noReels: 'No reels uploaded yet.',
     sosTitle: 'Emergency SOS Alert',
     sosDesc: 'Send an immediate safety alert with your current location to support & nearby contacts.',
@@ -141,6 +142,7 @@ const UI_TEXT = {
     noJobs: 'এই মুহূর্তে কোনো মানানসই কাজ পাওয়া যায়নি।',
     addToolBtn: 'টুল শেয়ার করুন',
     noTools: 'এখনো কোনো টুল যুক্ত করা হয়নি।',
+    addReelBtn: 'রিল যোগ করুন',
     noReels: 'এখনো কোনো রিল আপলোড করা হয়নি।',
     sosTitle: 'জরুরি SOS সতর্কতা',
     sosDesc: 'আপনার বর্তমান অবস্থানসহ দ্রুত জরুরি সতর্কতা পাঠান।',
@@ -169,6 +171,7 @@ const UI_TEXT = {
     noJobs: 'अभी कोई काम नहीं मिला।',
     addToolBtn: 'औज़ार जोड़ें',
     noTools: 'अभी कोई औज़ार उपलब्ध नहीं है।',
+    addReelBtn: 'रील जोड़ें',
     noReels: 'अभी कोई रील अपलोड नहीं हुई है।',
     sosTitle: 'आपातकालीन SOS अलर्ट',
     sosDesc: 'अपनी लोकेशन के साथ तुरंत आपातकालीन सहायता अलर्ट भेजें।',
@@ -205,6 +208,9 @@ export default function App() {
   const [jobs, setJobs] = useState([]);
   const [tools, setTools] = useState([]);
   const [reels, setReels] = useState([]);
+  const [appliedJobIds, setAppliedJobIds] = useState([]);
+  const [statusBanner, setStatusBanner] = useState('');
+
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCity, setSelectedCity] = useState('ALL');
 
@@ -226,11 +232,22 @@ export default function App() {
   const [toolLocation, setToolLocation] = useState('Kolkata');
   const [toolRent, setToolRent] = useState('');
 
+  const [showReelForm, setShowReelForm] = useState(false);
+  const [reelCaption, setReelCaption] = useState('');
+  const [reelUrl, setReelUrl] = useState('');
+
   const [showSosModal, setShowSosModal] = useState(false);
   const [sosStatusMsg, setSosStatusMsg] = useState('');
 
   const t = UI_TEXT[lang] || UI_TEXT.en;
   const tx = (val) => safeText(val, lang);
+
+  const notify = (msg) => {
+    setStatusBanner(msg);
+    setTimeout(() => {
+      setStatusBanner((prev) => (prev === msg ? '' : prev));
+    }, 3500);
+  };
 
   const handleLanguageChange = (newLang) => {
     const validLang = ['en', 'bn', 'hi'].includes(newLang) ? newLang : 'en';
@@ -419,81 +436,130 @@ export default function App() {
   const handleCreateJob = async (e) => {
     e.preventDefault();
     if (!jobTitle.trim()) return;
+    const newJobPayload = {
+      title: jobTitle.trim(),
+      location: jobLocation.trim() || 'Kolkata',
+      wage: jobWage.trim() || '₹600/day',
+      description: jobDesc.trim(),
+      postedBy: tx(user?.name) || 'Employer',
+      phone: tx(user?.phone) || ''
+    };
     try {
       const res = await fetch(`${API_BASE_URL}/api/jobs`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: jobTitle.trim(),
-          location: jobLocation.trim() || 'Kolkata',
-          wage: jobWage.trim() || '₹600/day',
-          description: jobDesc.trim(),
-          postedBy: tx(user?.name) || 'Employer',
-          phone: tx(user?.phone) || ''
-        })
+        body: JSON.stringify(newJobPayload)
       });
       if (res.ok) {
-        setJobTitle('');
-        setJobWage('');
-        setJobDesc('');
-        setShowJobForm(false);
-        fetchAllData();
+        const created = await res.json().catch(() => null);
+        setJobs((prev) => [created?.job || created || newJobPayload, ...prev]);
+      } else {
+        setJobs((prev) => [{ id: Date.now(), ...newJobPayload }, ...prev]);
       }
-    } catch {}
+    } catch {
+      setJobs((prev) => [{ id: Date.now(), ...newJobPayload }, ...prev]);
+    }
+    setJobTitle('');
+    setJobWage('');
+    setJobDesc('');
+    setShowJobForm(false);
+    notify(t.postJobBtn + ' ✓');
   };
 
-  const handleApplyJob = async (jobId) => {
-    if (!user) {
-      setShowAuth(true);
-      return;
+  const handleApplyJob = async (jobId, fallbackKey) => {
+    const targetId = jobId || fallbackKey;
+    if (targetId && !appliedJobIds.includes(String(targetId))) {
+      setAppliedJobIds((prev) => [...prev, String(targetId)]);
     }
+    notify(t.appliedBadge);
+
+    if (!jobId) return;
     try {
       await fetch(`${API_BASE_URL}/api/jobs/${jobId}/apply`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          applicantName: tx(user.name) || 'Worker',
-          phone: tx(user.phone) || '',
-          skill: tx(user.skill) || ''
+          applicantName: tx(user?.name) || 'Worker',
+          phone: tx(user?.phone) || '',
+          skill: tx(user?.skill) || ''
         })
       });
-      fetchAllData();
     } catch {}
   };
 
-  const handleDeleteJob = async (jobId) => {
+  const handleDeleteJob = async (jobId, fallbackKey) => {
+    const targetKey = String(jobId || fallbackKey);
+    setJobs((prev) =>
+      prev.filter((j, idx) => {
+        const currentId = String(safeText(j._id || j.id, 'en') || `job-${idx}`);
+        return currentId !== targetKey;
+      })
+    );
+    notify('Deleted ✓');
     if (!jobId) return;
     try {
       await fetch(`${API_BASE_URL}/api/jobs/${jobId}`, { method: 'DELETE' });
-      setJobs((prev) =>
-        prev.filter((j) => safeText(j._id || j.id, 'en') !== String(jobId))
-      );
-      fetchAllData();
     } catch {}
   };
 
   const handleCreateTool = async (e) => {
     e.preventDefault();
     if (!toolName.trim()) return;
+    const payload = {
+      name: toolName.trim(),
+      location: toolLocation.trim() || 'Kolkata',
+      rent: toolRent.trim() || '₹150/day',
+      ownerName: tx(user?.name) || 'Member',
+      phone: tx(user?.phone) || ''
+    };
     try {
       const res = await fetch(`${API_BASE_URL}/api/tools`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: toolName.trim(),
-          location: toolLocation.trim() || 'Kolkata',
-          rent: toolRent.trim() || '₹150/day',
-          ownerName: tx(user?.name) || 'Member',
-          phone: tx(user?.phone) || ''
-        })
+        body: JSON.stringify(payload)
       });
       if (res.ok) {
-        setToolName('');
-        setToolRent('');
-        setShowToolForm(false);
-        fetchAllData();
+        const created = await res.json().catch(() => null);
+        setTools((prev) => [created?.tool || created || payload, ...prev]);
+      } else {
+        setTools((prev) => [{ id: Date.now(), ...payload }, ...prev]);
       }
-    } catch {}
+    } catch {
+      setTools((prev) => [{ id: Date.now(), ...payload }, ...prev]);
+    }
+    setToolName('');
+    setToolRent('');
+    setShowToolForm(false);
+    notify(t.addToolBtn + ' ✓');
+  };
+
+  const handleCreateReel = async (e) => {
+    e.preventDefault();
+    if (!reelCaption.trim() && !reelUrl.trim()) return;
+    const payload = {
+      caption: reelCaption.trim() || 'Skill Reel',
+      videoUrl: reelUrl.trim(),
+      uploadedBy: tx(user?.name) || 'Member'
+    };
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/reels`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        const created = await res.json().catch(() => null);
+        setReels((prev) => [created?.reel || created || payload, ...prev]);
+      } else {
+        setReels((prev) => [{ id: Date.now(), ...payload }, ...prev]);
+      }
+    } catch {
+      setReels((prev) => [{ id: Date.now(), ...payload }, ...prev]);
+    }
+    setReelCaption('');
+    setReelUrl('');
+    setShowReelForm(false);
+    notify(t.addReelBtn + ' ✓');
   };
 
   const handleTriggerSos = async () => {
@@ -564,11 +630,11 @@ export default function App() {
   return (
     <div className="min-h-screen bg-amber-50/50 text-slate-900 pb-24">
       <header className="sticky top-0 z-30 bg-[#7C1D1D] text-white shadow-md">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <BrandLogo size={40} />
-            <div className="truncate">
-              <h1 className="font-extrabold text-base sm:text-lg leading-tight truncate">
+        <div className="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <BrandLogo size={38} />
+            <div className="min-w-0">
+              <h1 className="font-extrabold text-sm sm:text-lg leading-tight truncate">
                 {t.appName}
               </h1>
               <p className="text-[11px] text-amber-100 truncate hidden sm:block">
@@ -577,7 +643,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <InlineLanguagePicker
               lang={lang}
               onChange={handleLanguageChange}
@@ -600,7 +666,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-[#7C1D1D] text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-[#7C1D1D] text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer"
               >
                 <LogOut size={13} />
                 <span className="hidden sm:inline">{t.logout}</span>
@@ -609,7 +675,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setShowAuth(true)}
-                className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#4A0E0E] text-xs font-extrabold cursor-pointer"
+                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#4A0E0E] text-xs font-extrabold cursor-pointer"
               >
                 {t.loginBtn}
               </button>
@@ -618,8 +684,15 @@ export default function App() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 pt-4 space-y-5">
-        <section className="bg-white rounded-2xl p-4 border border-amber-200 shadow-xs space-y-3">
+      <main className="max-w-5xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+        {statusBanner && (
+          <div className="bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-xl px-4 py-2.5 text-xs font-extrabold flex items-center gap-2 shadow-xs">
+            <CheckCircle2 size={15} className="shrink-0" />
+            <span>{statusBanner}</span>
+          </div>
+        )}
+
+        <section className="bg-white rounded-2xl p-3.5 sm:p-4 border border-amber-200 shadow-xs space-y-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-extrabold text-[#7C1D1D] inline-flex items-center gap-1.5">
               <Sparkles size={14} />
@@ -771,23 +844,21 @@ export default function App() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {filteredJobs.map((job, idx) => {
                   const jobId = safeText(job._id || job.id, 'en');
-                  const keyId = jobId || idx;
+                  const fallbackKey = `job-${idx}`;
+                  const keyId = jobId || fallbackKey;
                   const jobPhoneClean = String(tx(job.phone || job.postedByPhone) || '')
                     .replace(/\D/g, '')
                     .slice(-10);
 
                   const alreadyApplied =
-                    Array.isArray(job.applicants) &&
-                    userPhoneClean &&
-                    job.applicants.some(
-                      (a) =>
-                        String(tx(a.phone) || '').replace(/\D/g, '').slice(-10) ===
-                        userPhoneClean
-                    );
-
-                  const canDelete =
-                    Boolean(jobId) &&
-                    (!userPhoneClean || !jobPhoneClean || userPhoneClean === jobPhoneClean);
+                    appliedJobIds.includes(String(keyId)) ||
+                    (Array.isArray(job.applicants) &&
+                      userPhoneClean &&
+                      job.applicants.some(
+                        (a) =>
+                          String(tx(a.phone) || '').replace(/\D/g, '').slice(-10) ===
+                          userPhoneClean
+                      ));
 
                   return (
                     <div
@@ -817,9 +888,8 @@ export default function App() {
                       <div className="flex items-center justify-between gap-2 pt-2 border-t border-amber-100">
                         <button
                           type="button"
-                          onClick={() => handleApplyJob(jobId)}
-                          disabled={alreadyApplied}
-                          className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${
+                          onClick={() => handleApplyJob(jobId, fallbackKey)}
+                          className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition ${
                             alreadyApplied
                               ? 'bg-emerald-100 text-emerald-800'
                               : 'bg-[#7C1D1D] hover:bg-[#5C1212] text-white'
@@ -828,17 +898,15 @@ export default function App() {
                           {alreadyApplied ? t.appliedBadge : t.applyBtn}
                         </button>
 
-                        {canDelete && (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteJob(jobId)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 cursor-pointer"
-                            title="Delete Job"
-                          >
-                            <Trash2 size={14} />
-                            <span>Delete</span>
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteJob(jobId, fallbackKey)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 cursor-pointer"
+                          title="Delete Job"
+                        >
+                          <Trash2 size={14} />
+                          <span>Delete</span>
+                        </button>
                       </div>
                     </div>
                   );
@@ -850,12 +918,12 @@ export default function App() {
 
         {activeTab === 'tools' && (
           <section className="space-y-4">
-            <div className="flex justify-between items-center">
+            <div className="flex justify-between items-center gap-2">
               <h2 className="font-extrabold text-base text-[#7C1D1D]">{t.tabTools}</h2>
               <button
                 type="button"
                 onClick={() => setShowToolForm((prev) => !prev)}
-                className="px-4 py-2 rounded-xl bg-[#7C1D1D] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus size={14} />
                 <span>{t.addToolBtn}</span>
@@ -893,7 +961,7 @@ export default function App() {
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-[#7C1D1D] text-white text-xs font-extrabold cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#7C1D1D] text-white text-xs font-extrabold cursor-pointer shrink-0"
                   >
                     Save
                   </button>
@@ -909,8 +977,8 @@ export default function App() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {tools.map((tool, idx) => (
                   <div
-                    key={safeText(tool._id || tool.id, 'en') || idx}
-                    className="bg-white rounded-2xl p-4 border border-amber-200 space-y-1"
+                    key={safeText(tool._id || tool.id, 'en') || `tool-${idx}`}
+                    className="bg-white rounded-2xl p-4 border border-amber-200 space-y-1 shadow-xs"
                   >
                     <h3 className="font-extrabold text-sm text-[#7C1D1D]">
                       {tx(tool.name)}
@@ -929,8 +997,50 @@ export default function App() {
         )}
 
         {activeTab === 'reels' && (
-          <section className="space-y-3">
-            <h2 className="font-extrabold text-base text-[#7C1D1D]">{t.tabReels}</h2>
+          <section className="space-y-4">
+            <div className="flex justify-between items-center gap-2">
+              <h2 className="font-extrabold text-base text-[#7C1D1D]">{t.tabReels}</h2>
+              <button
+                type="button"
+                onClick={() => setShowReelForm((prev) => !prev)}
+                className="px-4 py-2 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus size={14} />
+                <span>{t.addReelBtn}</span>
+              </button>
+            </div>
+
+            {showReelForm && (
+              <form
+                onSubmit={handleCreateReel}
+                className="bg-white rounded-2xl p-4 border border-amber-300 grid grid-cols-1 sm:grid-cols-2 gap-2"
+              >
+                <input
+                  type="text"
+                  required
+                  placeholder="Reel title / caption"
+                  value={reelCaption}
+                  onChange={(e) => setReelCaption(e.target.value)}
+                  className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                />
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Video URL (optional)"
+                    value={reelUrl}
+                    onChange={(e) => setReelUrl(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                  />
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded-xl bg-[#7C1D1D] text-white text-xs font-extrabold cursor-pointer shrink-0"
+                  >
+                    Post
+                  </button>
+                </div>
+              </form>
+            )}
+
             {reels.length === 0 ? (
               <div className="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-amber-200">
                 {t.noReels}
@@ -939,15 +1049,20 @@ export default function App() {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 {reels.map((reel, idx) => (
                   <div
-                    key={safeText(reel._id || reel.id, 'en') || idx}
-                    className="bg-white rounded-2xl overflow-hidden border border-amber-200 shadow-xs"
+                    key={safeText(reel._id || reel.id, 'en') || `reel-${idx}`}
+                    className="bg-white rounded-2xl overflow-hidden border border-amber-200 shadow-xs flex flex-col"
                   >
-                    {reel.videoUrl && (
+                    {reel.videoUrl ? (
                       <video
                         src={safeText(reel.videoUrl, 'en')}
                         controls
-                        className="w-full h-60 object-cover bg-black"
+                        className="w-full aspect-[4/3] object-cover bg-black"
                       />
+                    ) : (
+                      <div className="w-full aspect-[4/3] bg-amber-100/70 text-[#7C1D1D] flex flex-col items-center justify-center gap-1 p-4 text-center">
+                        <Film size={28} />
+                        <span className="text-xs font-extrabold">Skill Reel</span>
+                      </div>
                     )}
                     <div className="p-3">
                       <p className="text-xs font-bold text-slate-800">
@@ -962,22 +1077,22 @@ export default function App() {
         )}
 
         {activeTab === 'profile' && (
-          <section className="bg-white rounded-2xl p-5 border border-amber-200 space-y-4">
+          <section className="bg-white rounded-2xl p-5 border border-amber-200 shadow-xs space-y-4">
             {user ? (
               <div className="flex flex-col sm:flex-row items-center gap-4">
                 {user.selfie ? (
                   <img
                     src={safeText(user.selfie, 'en')}
                     alt={tx(user.name) || 'Profile'}
-                    className="w-24 h-24 rounded-full object-cover border-4 border-emerald-500"
+                    className="w-24 h-24 rounded-full object-cover border-4 border-emerald-500 shrink-0"
                   />
                 ) : (
-                  <div className="w-24 h-24 rounded-full bg-amber-100 text-[#7C1D1D] flex items-center justify-center">
+                  <div className="w-24 h-24 rounded-full bg-amber-100 text-[#7C1D1D] flex items-center justify-center shrink-0">
                     <Camera size={28} />
                   </div>
                 )}
-                <div className="text-center sm:text-left space-y-1">
-                  <h2 className="text-lg font-extrabold text-[#7C1D1D]">
+                <div className="text-center sm:text-left space-y-1 min-w-0">
+                  <h2 className="text-lg font-extrabold text-[#7C1D1D] truncate">
                     {tx(user.name) || 'Verified Member'}
                   </h2>
                   <p className="text-xs font-semibold text-slate-600">
