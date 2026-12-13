@@ -53,6 +53,29 @@ function buildFlexibleIdFilter(rawId) {
   return filters.length > 0 ? { $or: filters } : null;
 }
 
+function wrapPcmAsWav(pcmBuffer, sampleRate = 24000, numChannels = 1, bitsPerSample = 16) {
+  const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
+  const blockAlign = (numChannels * bitsPerSample) / 8;
+  const dataSize = pcmBuffer.length;
+  const header = Buffer.alloc(44);
+
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + dataSize, 4);
+  header.write('WAVE', 8);
+  header.write('fmt ', 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(numChannels, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(byteRate, 28);
+  header.writeUInt16LE(blockAlign, 32);
+  header.writeUInt16LE(bitsPerSample, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(dataSize, 40);
+
+  return Buffer.concat([header, pcmBuffer]);
+}
+
 async function googleTranslateText(text, targetLang) {
   const clean = String(text || '').trim();
   if (!clean) return '';
@@ -700,6 +723,78 @@ app.delete('/api/reels/:id', async (req, res) => {
   if (!filter) return res.status(400).json({ error: 'Invalid reel ID' });
   await ReelModel.deleteMany(filter);
   res.json({ success: true });
+});
+
+app.get('/api/gemini-tts', async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim();
+    const tl = ['bn', 'hi', 'en'].includes(req.query.tl) ? req.query.tl : 'bn';
+    if (!q) return res.status(400).send('Missing text');
+
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return res.status(503).send('GEMINI_API_KEY missing');
+    }
+
+    const langLabel =
+      tl === 'bn'
+        ? 'clear, natural, slow-paced spoken Bengali (West Bengal)'
+        : tl === 'hi'
+        ? 'clear, natural, slow-paced spoken Hindi'
+        : 'clear, natural, slow-paced spoken Indian English';
+
+    const prompt = `Read the following text aloud in ${langLabel} so a worker can understand every word clearly. Speak naturally and distinctly without rushing:\n\n${q}`;
+
+    const ttsModels = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-flash'];
+
+    for (const modelName of ttsModels) {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: {
+                    voiceName: 'Kore'
+                  }
+                }
+              }
+            }
+          })
+        }
+      );
+
+      if (!response.ok) continue;
+
+      const data = await response.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const audioPart = parts.find((p) => p?.inlineData?.data);
+
+      if (audioPart?.inlineData?.data) {
+        const rawBuffer = Buffer.from(audioPart.inlineData.data, 'base64');
+        const mimeType = String(audioPart.inlineData.mimeType || '').toLowerCase();
+
+        if (mimeType.includes('wav')) {
+          res.setHeader('Content-Type', 'audio/wav');
+          return res.send(rawBuffer);
+        }
+
+        const wavBuffer = wrapPcmAsWav(rawBuffer, 24000, 1, 16);
+        res.setHeader('Content-Type', 'audio/wav');
+        return res.send(wavBuffer);
+      }
+    }
+
+    return res.status(502).send('Gemini audio generation unavailable');
+  } catch (err) {
+    console.error('GET /api/gemini-tts error:', err.message);
+    return res.status(500).send(err.message);
+  }
 });
 
 app.get('/api/tts', async (req, res) => {

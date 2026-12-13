@@ -342,6 +342,31 @@ const UI_TEXT = {
   }
 };
 
+function formatSpeechCaption(meta, targetLang = 'en') {
+  if (!meta) return '';
+  const activeCopy = UI_TEXT[targetLang] || UI_TEXT.en;
+  if (meta.mode === 'guide') {
+    return activeCopy.guideSpeechText;
+  }
+  if (meta.mode === 'empty') {
+    return activeCopy.noMatchSpeech(meta.query || 'jobs');
+  }
+  if (meta.mode === 'job' && meta.job) {
+    const titleStr = getLocalizedField(meta.job.title, targetLang) || 'Job';
+    const locStr = getLocalizedField(meta.job.location, targetLang) || '';
+    const wageStr = getLocalizedField(meta.job.wage, targetLang) || '';
+    const line = activeCopy.formatJobSpeech(
+      meta.index,
+      meta.total,
+      titleStr,
+      locStr,
+      wageStr
+    );
+    return `${activeCopy.speakingPrefix} (${meta.index}/${meta.total}): ${line}`;
+  }
+  return '';
+}
+
 function getInitialLang() {
   try {
     const saved = localStorage.getItem(LANG_STORAGE_KEY);
@@ -379,7 +404,7 @@ export default function App() {
   const [voiceActiveFilter, setVoiceActiveFilter] = useState('');
 
   const [voiceInput, setVoiceInput] = useState('');
-  const [aiReply, setAiReply] = useState('');
+  const [aiSpeechMeta, setAiSpeechMeta] = useState(null);
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const recognitionRef = useRef(null);
@@ -413,6 +438,7 @@ export default function App() {
 
   const t = UI_TEXT[lang] || UI_TEXT.en;
   const tx = (val) => getLocalizedField(val, lang);
+  const aiReply = formatSpeechCaption(aiSpeechMeta, lang);
 
   const notify = (msg) => {
     setErrorBanner('');
@@ -511,7 +537,7 @@ export default function App() {
           const utter = new SpeechSynthesisUtterance(clean);
           utter.lang =
             targetLang === 'bn' ? 'bn-IN' : targetLang === 'hi' ? 'hi-IN' : 'en-IN';
-          utter.rate = 0.95;
+          utter.rate = 0.92;
           utter.onend = completeOnce;
           utter.onerror = completeOnce;
           window.speechSynthesis.speak(utter);
@@ -521,22 +547,36 @@ export default function App() {
       completeOnce();
     };
 
-    const audio = new Audio(
+    const fallbackTtsAudio = new Audio(
       `${API_BASE_URL}/api/tts?tl=${targetLang}&q=${encodeURIComponent(clean)}`
     );
-    audioRef.current = audio;
+    fallbackTtsAudio.onended = completeOnce;
+    fallbackTtsAudio.onerror = tryBrowserSpeech;
 
-    audio.onended = completeOnce;
-    audio.onerror = tryBrowserSpeech;
+    const geminiAudio = new Audio(
+      `${API_BASE_URL}/api/gemini-tts?tl=${targetLang}&q=${encodeURIComponent(clean)}`
+    );
+    audioRef.current = geminiAudio;
 
-    audio.play().catch(tryBrowserSpeech);
+    geminiAudio.onended = completeOnce;
+    geminiAudio.onerror = () => {
+      if (speechSessionRef.current !== sessionId) return;
+      audioRef.current = fallbackTtsAudio;
+      fallbackTtsAudio.play().catch(tryBrowserSpeech);
+    };
+
+    geminiAudio.play().catch(() => {
+      if (speechSessionRef.current !== sessionId) return;
+      audioRef.current = fallbackTtsAudio;
+      fallbackTtsAudio.play().catch(tryBrowserSpeech);
+    });
   };
 
   const speakGuideMessage = (targetLang = lang) => {
     const activeCopy = UI_TEXT[targetLang] || UI_TEXT.en;
     stopAudio();
     const sessionId = speechSessionRef.current;
-    setAiReply(activeCopy.guideSpeechText);
+    setAiSpeechMeta({ mode: 'guide' });
     setIsSpeaking(true);
     speakSingleLine(activeCopy.guideSpeechText, targetLang, sessionId, () => {
       if (speechSessionRef.current === sessionId) setIsSpeaking(false);
@@ -549,25 +589,23 @@ export default function App() {
     const sessionId = speechSessionRef.current;
 
     if (!Array.isArray(matchingJobs) || matchingJobs.length === 0) {
-      const emptyMsg = activeCopy.noMatchSpeech(queryText || 'jobs');
-      setAiReply(emptyMsg);
+      const emptyMeta = { mode: 'empty', query: queryText || 'jobs' };
+      setAiSpeechMeta(emptyMeta);
       if (!autoStart) return;
       setIsSpeaking(true);
-      speakSingleLine(emptyMsg, targetLang, sessionId, () => {
+      speakSingleLine(formatSpeechCaption(emptyMeta, targetLang), targetLang, sessionId, () => {
         if (speechSessionRef.current === sessionId) setIsSpeaking(false);
       });
       return;
     }
 
-    const firstJob = matchingJobs[0];
-    const firstLine = activeCopy.formatJobSpeech(
-      1,
-      matchingJobs.length,
-      getLocalizedField(firstJob.title, targetLang) || 'Job',
-      getLocalizedField(firstJob.location, targetLang) || '',
-      getLocalizedField(firstJob.wage, targetLang) || ''
-    );
-    setAiReply(`${activeCopy.speakingPrefix} (1/${matchingJobs.length}): ${firstLine}`);
+    const firstMeta = {
+      mode: 'job',
+      index: 1,
+      total: matchingJobs.length,
+      job: matchingJobs[0]
+    };
+    setAiSpeechMeta(firstMeta);
 
     if (!autoStart) return;
 
@@ -591,7 +629,12 @@ export default function App() {
         wageStr
       );
 
-      setAiReply(`${activeCopy.speakingPrefix} (${index + 1}/${matchingJobs.length}): ${line}`);
+      setAiSpeechMeta({
+        mode: 'job',
+        index: index + 1,
+        total: matchingJobs.length,
+        job
+      });
 
       speakSingleLine(line, targetLang, sessionId, () => {
         if (speechSessionRef.current !== sessionId) return;
@@ -623,7 +666,7 @@ export default function App() {
       } catch {}
     }
 
-    if (aiReply && jobs.length > 0) {
+    if (aiSpeechMeta && jobs.length > 0) {
       speakJobsOneByOne(jobs, voiceInput || searchQuery || 'jobs', validLang, true);
     }
   };
@@ -708,7 +751,7 @@ export default function App() {
     setVoiceInput('');
     setVoiceActiveFilter('');
     setSelectedCity('ALL');
-    setAiReply('');
+    setAiSpeechMeta(null);
     setShowJobForm(false);
     setJobFormError('');
     setActiveTab('jobs');
@@ -1330,7 +1373,7 @@ export default function App() {
 
           {aiReply && (
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs font-semibold text-slate-800 flex items-start justify-between gap-2">
-              <span>{tx(aiReply)}</span>
+              <span>{aiReply}</span>
               <button
                 type="button"
                 onClick={() =>
