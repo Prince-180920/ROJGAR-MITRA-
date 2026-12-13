@@ -30,10 +30,15 @@ export function getActiveUserPhone() {
   return user?.phone ? String(user.phone).trim() : '';
 }
 
-function safeText(val, lang = 'en') {
-  if (!val) return '';
+function resolveLocalizedValue(val, lang = 'en') {
+  if (val === null || val === undefined) return '';
+  if (typeof val === 'string' || typeof val === 'number') return String(val);
   if (typeof val === 'object') {
-    return String(val[lang] || val.en || val.bn || val.hi || '');
+    const picked = val[lang] ?? val.en ?? val.bn ?? val.hi ?? '';
+    if (typeof picked === 'object') {
+      return resolveLocalizedValue(picked, lang);
+    }
+    return String(picked);
   }
   return String(val);
 }
@@ -103,7 +108,7 @@ const COPY = {
     titlePlaceholder: 'काम का नाम (जैसे: डिलीवरी पार्टनर / हेल्पर)',
     companyPlaceholder: 'कंपनी या मालिक का नाम',
     locationPlaceholder: 'इलाका (जैसे: सॉल्ट लेक, कोलकाता)',
-    wagePlaceholder: 'मजदूरी (जैसे: ₹650 / दिन)',
+    wagePlaceholder: 'मज़दूरी (जैसे: ₹650 / दिन)',
     phonePlaceholder: 'संपर्क फ़ोन नंबर',
     descPlaceholder: 'काम का विवरण लिखें...',
     submitPost: 'काम प्रकाशित करें',
@@ -158,7 +163,7 @@ export default function JobsTab({
   const c = COPY[lang] || COPY.en;
   const activeUser = user || getActiveUser();
 
-  const [localJobs, setLocalJobs] = useState(jobs);
+  const [localJobs, setLocalJobs] = useState(Array.isArray(jobs) ? jobs : []);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedJob, setSelectedJob] = useState(null);
   const [showPostModal, setShowPostModal] = useState(false);
@@ -182,10 +187,10 @@ export default function JobsTab({
 
   const [postForm, setPostForm] = useState({
     title: '',
-    company: safeText(activeUser?.name, lang),
-    location: safeText(activeUser?.location, lang),
+    company: resolveLocalizedValue(activeUser?.name, lang),
+    location: resolveLocalizedValue(activeUser?.location, lang),
     wage: '₹650 / day',
-    phone: safeText(activeUser?.phone, lang) || '+919830011223',
+    phone: resolveLocalizedValue(activeUser?.phone, lang) || '+919830011223',
     category: 'construction',
     description: ''
   });
@@ -212,10 +217,10 @@ export default function JobsTab({
     return () => stopAllSpeech();
   }, [lang]);
 
-  const getLocalized = (val) => safeText(val, lang);
+  const getLocalized = (val) => resolveLocalizedValue(val, lang);
 
   const formatWageForSpeech = (rawWage, targetLang) => {
-    let w = String(rawWage || '');
+    const w = String(rawWage || '');
     if (targetLang === 'bn') {
       return w
         .replace(/₹/g, '')
@@ -242,11 +247,12 @@ export default function JobsTab({
   };
 
   const speakText = (text, targetLang = lang) => {
-    if (!text) return;
+    const cleanText = resolveLocalizedValue(text, targetLang);
+    if (!cleanText) return;
     stopAllSpeech();
 
     const sessionId = speakSessionRef.current;
-    const chunks = text
+    const chunks = cleanText
       .split(/(?<=[।.?!])\s+/)
       .map((s) => s.trim())
       .filter(Boolean);
@@ -333,23 +339,23 @@ export default function JobsTab({
   };
 
   const filteredJobs = localJobs.filter((job) => {
-    const titleStr = JSON.stringify(job.title || '').toLowerCase();
-    const locStr = JSON.stringify(job.location || '').toLowerCase();
-    const catStr = String(job.category || '').toLowerCase();
+    const titleStr = resolveLocalizedValue(job?.title, lang).toLowerCase();
+    const locStr = resolveLocalizedValue(job?.location, lang).toLowerCase();
+    const catStr = resolveLocalizedValue(job?.category, lang).toLowerCase();
 
     const matchesCat =
       selectedCategory === 'all' ||
       catStr.includes(selectedCategory) ||
       titleStr.includes(selectedCategory);
 
-    const q = String(searchQuery || '').toLowerCase().trim();
+    const q = resolveLocalizedValue(searchQuery, lang).toLowerCase().trim();
     const matchesSearch = !q || titleStr.includes(q) || locStr.includes(q);
 
     return matchesCat && matchesSearch;
   });
 
   const isFiltered =
-    Boolean(String(searchQuery || '').trim()) || selectedCategory !== 'all';
+    Boolean(resolveLocalizedValue(searchQuery, lang).trim()) || selectedCategory !== 'all';
 
   const handleResetAllJobs = () => {
     stopAllSpeech();
@@ -366,23 +372,23 @@ export default function JobsTab({
 
   const handleApplyJob = async (job) => {
     if (!job || hasUserApplied(job)) return;
-    const jobId = job.id || job._id;
+    const jobId = resolveLocalizedValue(job.id || job._id, 'en');
     const applicant = {
-      name: safeText(activeUser?.name, lang) || 'Worker',
-      phone: activeUser?.phone || '',
-      skill: safeText(activeUser?.skill, lang) || 'General Worker',
+      name: resolveLocalizedValue(activeUser?.name, lang) || 'Worker',
+      phone: resolveLocalizedValue(activeUser?.phone, 'en') || '',
+      skill: resolveLocalizedValue(activeUser?.skill, lang) || 'General Worker',
       appliedAt: new Date().toLocaleDateString()
     };
 
     syncJobs((list) =>
       list.map((j) =>
-        String(j.id || j._id) === String(jobId)
+        String(resolveLocalizedValue(j.id || j._id, 'en')) === String(jobId)
           ? { ...j, appliedUsers: [...(j.appliedUsers || []), applicant] }
           : j
       )
     );
     setSelectedJob((prev) =>
-      prev && String(prev.id || prev._id) === String(jobId)
+      prev && String(resolveLocalizedValue(prev.id || prev._id, 'en')) === String(jobId)
         ? { ...prev, appliedUsers: [...(prev.appliedUsers || []), applicant] }
         : prev
     );
@@ -406,13 +412,16 @@ export default function JobsTab({
     const payload = {
       id: tempId,
       title: postForm.title.trim(),
-      company: String(postForm.company || '').trim() || safeText(activeUser?.name, lang) || 'Verified Employer',
+      company:
+        String(postForm.company || '').trim() ||
+        resolveLocalizedValue(activeUser?.name, lang) ||
+        'Verified Employer',
       location: postForm.location.trim(),
       wage: String(postForm.wage || '₹650 / day').trim(),
       phone: String(postForm.phone || activeUser?.phone || '').trim(),
       category: postForm.category || 'construction',
       description: String(postForm.description || '').trim(),
-      ownerPhone: activeUser?.phone || '',
+      ownerPhone: resolveLocalizedValue(activeUser?.phone, 'en') || '',
       appliedUsers: []
     };
 
@@ -420,10 +429,10 @@ export default function JobsTab({
     setShowPostModal(false);
     setPostForm({
       title: '',
-      company: safeText(activeUser?.name, lang),
-      location: safeText(activeUser?.location, lang),
+      company: resolveLocalizedValue(activeUser?.name, lang),
+      location: resolveLocalizedValue(activeUser?.location, lang),
       wage: '₹650 / day',
-      phone: safeText(activeUser?.phone, lang) || '+919830011223',
+      phone: resolveLocalizedValue(activeUser?.phone, lang) || '+919830011223',
       category: 'construction',
       description: ''
     });
@@ -459,26 +468,24 @@ export default function JobsTab({
       e.preventDefault();
       e.stopPropagation();
     }
-    const targetId = job.id ?? job._id;
+    const targetId = resolveLocalizedValue(job.id ?? job._id, 'en');
     if (!window.confirm(c.deleteConfirm)) return;
 
-    // 1. Instantly remove from UI & close modal if open
     syncJobs((prev) =>
       prev.filter(
         (j) =>
-          String(j.id ?? '') !== String(targetId) &&
-          String(j._id ?? '') !== String(targetId)
+          String(resolveLocalizedValue(j.id ?? '', 'en')) !== String(targetId) &&
+          String(resolveLocalizedValue(j._id ?? '', 'en')) !== String(targetId)
       )
     );
     if (
       selectedJob &&
-      (String(selectedJob.id ?? '') === String(targetId) ||
-        String(selectedJob._id ?? '') === String(targetId))
+      (String(resolveLocalizedValue(selectedJob.id ?? '', 'en')) === String(targetId) ||
+        String(resolveLocalizedValue(selectedJob._id ?? '', 'en')) === String(targetId))
     ) {
       setSelectedJob(null);
     }
 
-    // 2. Delete from backend MongoDB
     try {
       await fetch(`/api/jobs/${encodeURIComponent(targetId)}`, {
         method: 'DELETE'
@@ -503,11 +510,15 @@ export default function JobsTab({
             <span>{c.backAllJobs}</span>
           </button>
 
-          {searchQuery && searchQuery !== '__NO_MATCH__' && (
-            <span className="text-xs font-bold text-slate-600">
-              Filter: <strong className="text-[#7C1D1D]">{searchQuery}</strong>
-            </span>
-          )}
+          {resolveLocalizedValue(searchQuery, lang) &&
+            resolveLocalizedValue(searchQuery, lang) !== '__NO_MATCH__' && (
+              <span className="text-xs font-bold text-slate-600">
+                Filter:{' '}
+                <strong className="text-[#7C1D1D]">
+                  {resolveLocalizedValue(searchQuery, lang)}
+                </strong>
+              </span>
+            )}
         </div>
       )}
 
@@ -535,9 +546,10 @@ export default function JobsTab({
             onClick={() => {
               setPostForm((prev) => ({
                 ...prev,
-                company: prev.company || safeText(activeUser?.name, lang),
-                location: prev.location || safeText(activeUser?.location, lang),
-                phone: prev.phone || safeText(activeUser?.phone, lang)
+                company: prev.company || resolveLocalizedValue(activeUser?.name, lang),
+                location:
+                  prev.location || resolveLocalizedValue(activeUser?.location, lang),
+                phone: prev.phone || resolveLocalizedValue(activeUser?.phone, lang)
               }));
               setShowPostModal(true);
             }}
@@ -577,7 +589,11 @@ export default function JobsTab({
       <div className="relative">
         <input
           type="text"
-          value={searchQuery === '__NO_MATCH__' ? '' : searchQuery}
+          value={
+            resolveLocalizedValue(searchQuery, lang) === '__NO_MATCH__'
+              ? ''
+              : resolveLocalizedValue(searchQuery, lang)
+          }
           onChange={(e) => setSearchQuery && setSearchQuery(e.target.value)}
           placeholder={c.searchPlaceholder}
           className="w-full px-4 py-3 pr-10 rounded-2xl bg-white border border-amber-200 text-sm focus:outline-none focus:border-[#7C1D1D] shadow-2xs"
@@ -611,7 +627,7 @@ export default function JobsTab({
           </div>
         ) : (
           filteredJobs.map((job, idx) => {
-            const jobKey = job.id || job._id || idx;
+            const jobKey = resolveLocalizedValue(job.id || job._id, 'en') || idx;
             const isOwner =
               cleanPhone10 &&
               (String(job.ownerPhone || '').replace(/\D/g, '').slice(-10) === cleanPhone10 ||
@@ -790,7 +806,7 @@ export default function JobsTab({
 
               <div className="flex items-center gap-2.5 pt-1">
                 <a
-                  href={`tel:${selectedJob.phone || '+919830011223'}`}
+                  href={`tel:${resolveLocalizedValue(selectedJob.phone, 'en') || '+919830011223'}`}
                   className="py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5"
                 >
                   <Phone size={15} />
