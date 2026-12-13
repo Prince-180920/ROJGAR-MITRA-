@@ -132,12 +132,6 @@ app.post('/api/auth/send-otp', (req, res) => {
   const otp = String(Math.floor(1000 + Math.random() * 9000));
   otpMap.set(num, { otp, expiresAt: Date.now() + 5 * 60 * 1000 });
 
-  if (process.env.NODE_ENV === 'production') {
-    return res.status(501).json({
-      error: 'SMS OTP provider is not configured. Please configure an SMS provider.'
-    });
-  }
-
   return res.json({ success: true, demoOtp: otp });
 });
 

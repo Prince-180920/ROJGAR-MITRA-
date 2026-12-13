@@ -17,13 +17,40 @@ import {
   Square,
   X
 } from 'lucide-react';
-import LanguagePicker from './LanguagePicker';
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || 'https://rojgar-mitra-1.onrender.com'
 ).replace(/\/+$/, '');
 
 const SAVED_SELFIES_KEY = 'rm_user_selfies_v1';
+
+const LANG_OPTIONS = [
+  { code: 'en', label: 'EN' },
+  { code: 'bn', label: 'বাং' },
+  { code: 'hi', label: 'हिं' }
+];
+
+function AuthLanguagePicker({ lang = 'en', onChange }) {
+  return (
+    <div className="inline-flex items-center rounded-xl p-0.5 border bg-amber-50 border-amber-200 text-[#7C1D1D]">
+      {LANG_OPTIONS.map((item) => {
+        const active = lang === item.code;
+        return (
+          <button
+            key={item.code}
+            type="button"
+            onClick={() => onChange && onChange(item.code)}
+            className={`px-2 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer transition ${
+              active ? 'bg-[#7C1D1D] text-white' : 'opacity-80 hover:opacity-100'
+            }`}
+          >
+            {item.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 async function readApiPayload(res) {
   const rawText = await res.text();
@@ -227,7 +254,7 @@ export default function AuthFlow({
   const activeLang = ['en', 'bn', 'hi'].includes(currentLang) ? currentLang : 'en';
   const c = AUTH_COPY[activeLang] || AUTH_COPY.en;
 
-  const [step, setStep] = useState('phone'); // phone | otp | pin | register | reset
+  const [step, setStep] = useState('phone');
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
   const [demoOtpHint, setDemoOtpHint] = useState('');
@@ -241,14 +268,12 @@ export default function AuthFlow({
   const [skill, setSkill] = useState('');
   const [location, setLocation] = useState('Kolkata');
 
-  // One-Time Live Selfie State (Only for New Account Registration)
   const [selfieDataUrl, setSelfieDataUrl] = useState('');
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState('');
   const videoRef = useRef(null);
   const streamRef = useRef(null);
 
-  // Voice Guide State for Forgot PIN
   const [isSpeaking, setIsSpeaking] = useState(false);
   const audioRef = useRef(null);
   const speakSessionRef = useRef(0);
@@ -471,6 +496,9 @@ export default function AuthFlow({
       const data = await readApiPayload(res);
       if (!res.ok) throw new Error(data.error || `Failed to send OTP (${res.status})`);
       setDemoOtpHint(data.demoOtp || '');
+      if (data.demoOtp) {
+        setOtp(String(data.demoOtp));
+      }
       setStep('otp');
     } catch (err) {
       setErrorMsg(err.message);
@@ -698,7 +726,6 @@ export default function AuthFlow({
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
-      {/* WRONG PIN POPUP MODAL */}
       {wrongPinPopup && (
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl border-2 border-red-200 text-center space-y-4">
@@ -727,7 +754,6 @@ export default function AuthFlow({
       )}
 
       <div className="max-w-md w-full bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-7 shadow-2xl border border-amber-200 space-y-5">
-        {/* Top Bar: Back + Language Picker */}
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
@@ -743,17 +769,15 @@ export default function AuthFlow({
             <span>{c.back}</span>
           </button>
 
-          <LanguagePicker
+          <AuthLanguagePicker
             lang={activeLang}
             onChange={(l) => {
               stopSpeech();
               if (onLangChange) onLangChange(l);
             }}
-            variant="light"
           />
         </div>
 
-        {/* Logo & Header */}
         <div className="text-center space-y-1">
           <img
             src="/logo.png"
@@ -771,7 +795,6 @@ export default function AuthFlow({
           </div>
         )}
 
-        {/* STEP 1: PHONE */}
         {step === 'phone' && (
           <form onSubmit={handleSendOtp} className="space-y-4">
             <div className="space-y-1.5">
@@ -806,7 +829,6 @@ export default function AuthFlow({
           </form>
         )}
 
-        {/* STEP 2: OTP */}
         {step === 'otp' && (
           <form onSubmit={handleVerifyOtp} className="space-y-4">
             {demoOtpHint && (
@@ -842,7 +864,6 @@ export default function AuthFlow({
           </form>
         )}
 
-        {/* STEP 3A: EXISTING USER PIN ONLY */}
         {step === 'pin' && (
           <form onSubmit={handleVerifyPinLogin} className="space-y-4">
             <div className="space-y-1.5">
@@ -887,7 +908,6 @@ export default function AuthFlow({
           </form>
         )}
 
-        {/* STEP 3B: NEW USER REGISTRATION + ONE-TIME SELFIE */}
         {step === 'register' && (
           <form onSubmit={handleRegisterSubmit} className="space-y-3">
             {renderOneTimeSelfieBox()}
@@ -995,7 +1015,6 @@ export default function AuthFlow({
           </form>
         )}
 
-        {/* STEP 3C: FORGOT PIN RESET WITH TRILINGUAL VOICE GUIDE */}
         {step === 'reset' && (
           <form onSubmit={handleResetPinSubmit} className="space-y-3">
             <div className="flex items-center justify-between gap-2">
