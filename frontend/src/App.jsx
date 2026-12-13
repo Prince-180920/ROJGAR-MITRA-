@@ -31,6 +31,33 @@ const LANG_OPTIONS = [
   { code: 'hi', label: 'हिं' }
 ];
 
+function BrandLogo({ size = 40, className = '' }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (imgFailed) {
+    return (
+      <div
+        style={{ width: size, height: size }}
+        className={`rounded-xl bg-amber-400 text-[#4A0E0E] font-black flex items-center justify-center shrink-0 select-none ${className}`}
+      >
+        RM
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src="/logo.png"
+      alt="Rojgar Mitra"
+      width={size}
+      height={size}
+      onError={() => setImgFailed(true)}
+      className={`rounded-xl bg-white p-0.5 object-contain shrink-0 ${className}`}
+      style={{ width: size, height: size }}
+    />
+  );
+}
+
 function InlineLanguagePicker({ lang = 'en', onChange, variant = 'dark' }) {
   return (
     <div
@@ -435,8 +462,12 @@ export default function App() {
   };
 
   const handleDeleteJob = async (jobId) => {
+    if (!jobId) return;
     try {
       await fetch(`${API_BASE_URL}/api/jobs/${jobId}`, { method: 'DELETE' });
+      setJobs((prev) =>
+        prev.filter((j) => safeText(j._id || j.id, 'en') !== String(jobId))
+      );
       fetchAllData();
     } catch {}
   };
@@ -526,16 +557,16 @@ export default function App() {
     return matchesQuery && matchesCity;
   });
 
+  const userPhoneClean = String(tx(user?.phone) || '')
+    .replace(/\D/g, '')
+    .slice(-10);
+
   return (
-    <div className="min-h-screen bg-amber-50/50 text-slate-900 pb-20">
+    <div className="min-h-screen bg-amber-50/50 text-slate-900 pb-24">
       <header className="sticky top-0 z-30 bg-[#7C1D1D] text-white shadow-md">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <img
-              src="/logo.png"
-              alt={t.appName}
-              className="w-10 h-10 rounded-xl bg-white p-0.5 object-contain shrink-0"
-            />
+            <BrandLogo size={40} />
             <div className="truncate">
               <h1 className="font-extrabold text-base sm:text-lg leading-tight truncate">
                 {t.appName}
@@ -739,17 +770,28 @@ export default function App() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {filteredJobs.map((job, idx) => {
-                  const id = safeText(job._id || job.id, 'en') || idx;
+                  const jobId = safeText(job._id || job.id, 'en');
+                  const keyId = jobId || idx;
+                  const jobPhoneClean = String(tx(job.phone || job.postedByPhone) || '')
+                    .replace(/\D/g, '')
+                    .slice(-10);
+
                   const alreadyApplied =
                     Array.isArray(job.applicants) &&
-                    user?.phone &&
+                    userPhoneClean &&
                     job.applicants.some(
-                      (a) => safeText(a.phone, 'en') === safeText(user.phone, 'en')
+                      (a) =>
+                        String(tx(a.phone) || '').replace(/\D/g, '').slice(-10) ===
+                        userPhoneClean
                     );
+
+                  const canDelete =
+                    Boolean(jobId) &&
+                    (!userPhoneClean || !jobPhoneClean || userPhoneClean === jobPhoneClean);
 
                   return (
                     <div
-                      key={id}
+                      key={keyId}
                       className="bg-white rounded-2xl p-4 border border-amber-200 shadow-xs flex flex-col justify-between gap-3"
                     >
                       <div className="space-y-1">
@@ -775,7 +817,7 @@ export default function App() {
                       <div className="flex items-center justify-between gap-2 pt-2 border-t border-amber-100">
                         <button
                           type="button"
-                          onClick={() => handleApplyJob(safeText(job._id || job.id, 'en'))}
+                          onClick={() => handleApplyJob(jobId)}
                           disabled={alreadyApplied}
                           className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${
                             alreadyApplied
@@ -786,19 +828,17 @@ export default function App() {
                           {alreadyApplied ? t.appliedBadge : t.applyBtn}
                         </button>
 
-                        {user?.phone &&
-                          safeText(job.phone, 'en') === safeText(user.phone, 'en') && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleDeleteJob(safeText(job._id || job.id, 'en'))
-                              }
-                              className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
-                              title="Delete"
-                            >
-                              <Trash2 size={15} />
-                            </button>
-                          )}
+                        {canDelete && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteJob(jobId)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 cursor-pointer"
+                            title="Delete Job"
+                          >
+                            <Trash2 size={14} />
+                            <span>Delete</span>
+                          </button>
+                        )}
                       </div>
                     </div>
                   );
@@ -967,7 +1007,10 @@ export default function App() {
         )}
       </main>
 
-      <nav className="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-amber-200 shadow-lg">
+      <nav
+        aria-label="Bottom Navigation"
+        className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-amber-200 shadow-lg block"
+      >
         <div className="max-w-5xl mx-auto grid grid-cols-4">
           {[
             { id: 'jobs', label: t.tabJobs, Icon: Briefcase },
@@ -982,7 +1025,7 @@ export default function App() {
                 type="button"
                 onClick={() => setActiveTab(id)}
                 className={`py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-extrabold cursor-pointer ${
-                  active ? 'text-[#7C1D1D] bg-amber-50' : 'text-slate-500'
+                  active ? 'text-[#7C1D1D] bg-amber-50' : 'text-slate-600'
                 }`}
               >
                 <Icon size={18} />
