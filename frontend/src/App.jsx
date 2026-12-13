@@ -19,7 +19,10 @@ import {
   ArrowLeft,
   Phone,
   Coins,
-  AudioWaveform
+  AudioWaveform,
+  ImagePlus,
+  RefreshCw,
+  X
 } from 'lucide-react';
 import AuthFlow from './components/AuthFlow.jsx';
 import { API_BASE_URL } from './api/api';
@@ -114,6 +117,17 @@ const UI_TEXT = {
     searchPlaceholder: 'Type job or area...',
     allLocations: 'Kolkata (Kolkata & Howrah)',
     postJobBtn: 'Post Job',
+    jobPhotoLabel: 'Job Photo (Required)',
+    jobPhotoSub: 'Upload a photo of the work site, furniture, wiring, or task before posting.',
+    uploadPhotoBtn: 'Upload Photo',
+    takePhotoBtn: 'Take Photo',
+    capturePhotoBtn: 'Capture Photo',
+    retakePhotoBtn: 'Retake Photo',
+    photoRequiredErr: 'Please upload or capture a job photo before posting!',
+    jobTitlePlaceholder: 'Job Title (e.g. Carpenter)',
+    jobLocationPlaceholder: 'Location (e.g. Kolkata)',
+    jobWagePlaceholder: 'Wage (e.g. ₹500 - ₹700 / Day)',
+    jobDescPlaceholder: 'Short details',
     applyBtn: 'Apply Now',
     appliedBadge: 'Applied ✓',
     deleteBtn: 'Delete',
@@ -151,6 +165,17 @@ const UI_TEXT = {
     searchPlaceholder: 'কাজের নাম বা এলাকা লিখুন...',
     allLocations: 'কলকাতা (কলকাতা ও হাওড়া)',
     postJobBtn: 'চাকরি যোগ করুন',
+    jobPhotoLabel: 'কাজের ছবি (বাধ্যতামূলক)',
+    jobPhotoSub: 'কাজ পোস্ট করার আগে কাজের স্থান, আসবাব বা কাজের একটি ছবি আপলোড বা তুলুন।',
+    uploadPhotoBtn: 'ছবি আপলোড করুন',
+    takePhotoBtn: 'ছবি তুলুন',
+    capturePhotoBtn: 'ক্যাপচার করুন',
+    retakePhotoBtn: 'আবার তুলুন',
+    photoRequiredErr: 'কাজ পোস্ট করার আগে কাজের একটি ছবি আপলোড বা তুলুন!',
+    jobTitlePlaceholder: 'কাজের নাম (যেমন: কাঠমিস্ত্রি)',
+    jobLocationPlaceholder: 'এলাকা (যেমন: কলকাতা)',
+    jobWagePlaceholder: 'পারিশ্রমিক (যেমন: ₹500 - ₹700 / দিন)',
+    jobDescPlaceholder: 'কাজের সংক্ষিপ্ত বিবরণ',
     applyBtn: 'আবেদন করুন',
     appliedBadge: 'আবেদন করা হয়েছে ✓',
     deleteBtn: 'মুছে ফেলুন',
@@ -188,6 +213,17 @@ const UI_TEXT = {
     searchPlaceholder: 'काम या इलाका लिखें...',
     allLocations: 'कोलकाता (कोलकाता व हावड़ा)',
     postJobBtn: 'काम जोड़ें',
+    jobPhotoLabel: 'काम की फ़ोटो (अनिवार्य)',
+    jobPhotoSub: 'काम पोस्ट करने से पहले काम की जगह या काम की फ़ोटो अपलोड करें या लें।',
+    uploadPhotoBtn: 'फ़ोटो अपलोड करें',
+    takePhotoBtn: 'फ़ोटो लें',
+    capturePhotoBtn: 'फ़ोटो खींचें',
+    retakePhotoBtn: 'दोबारा लें',
+    photoRequiredErr: 'काम पोस्ट करने से पहले काम की फ़ोटो अपलोड करें या लें!',
+    jobTitlePlaceholder: 'काम का नाम (जैसे: बढ़ई)',
+    jobLocationPlaceholder: 'इलाका (जैसे: कोलकाता)',
+    jobWagePlaceholder: 'मज़दूरी (जैसे: ₹500 - ₹700 / दिन)',
+    jobDescPlaceholder: 'काम का संक्षिप्त विवरण',
     applyBtn: 'आवेदन करें',
     appliedBadge: 'आवेदन हो गया ✓',
     deleteBtn: 'हटाएं',
@@ -249,6 +285,12 @@ export default function App() {
   const [jobLocation, setJobLocation] = useState('Kolkata');
   const [jobWage, setJobWage] = useState('');
   const [jobDesc, setJobDesc] = useState('');
+  const [jobPhoto, setJobPhoto] = useState('');
+  const [jobFormError, setJobFormError] = useState('');
+  const [jobCameraOpen, setJobCameraOpen] = useState(false);
+  const jobVideoRef = useRef(null);
+  const jobStreamRef = useRef(null);
+  const jobFileInputRef = useRef(null);
 
   const [showToolForm, setShowToolForm] = useState(false);
   const [toolName, setToolName] = useState('');
@@ -270,6 +312,26 @@ export default function App() {
     setTimeout(() => {
       setStatusBanner((prev) => (prev === msg ? '' : prev));
     }, 3500);
+  };
+
+  const stopJobCamera = () => {
+    if (jobStreamRef.current) {
+      jobStreamRef.current.getTracks().forEach((track) => track.stop());
+      jobStreamRef.current = null;
+    }
+    setJobCameraOpen(false);
+  };
+
+  const openJobPostTab = () => {
+    setActiveTab('jobs');
+    setJobFormError('');
+    setShowJobForm((prev) => {
+      const next = !prev;
+      if (!next) {
+        stopJobCamera();
+      }
+      return next;
+    });
   };
 
   const handleLanguageChange = (newLang) => {
@@ -368,6 +430,7 @@ export default function App() {
     fetchAllData();
     return () => {
       stopAudio();
+      stopJobCamera();
       try {
         recognitionRef.current?.stop();
       } catch {}
@@ -391,6 +454,7 @@ export default function App() {
 
   const handleLogout = () => {
     stopAudio();
+    stopJobCamera();
     setUser(null);
     setShowAuth(true);
     try {
@@ -400,11 +464,13 @@ export default function App() {
 
   const handleHeaderBack = () => {
     stopAudio();
+    stopJobCamera();
     setSearchQuery('');
     setVoiceInput('');
     setSelectedCity('ALL');
     setAiReply('');
     setShowJobForm(false);
+    setJobFormError('');
     setActiveTab('jobs');
     notify(t.backBtn + ' ✓');
   };
@@ -469,17 +535,91 @@ export default function App() {
     }
   };
 
+  const processJobImageDataUrl = (rawDataUrl) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 640;
+      const ratio = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+      const w = Math.max(1, Math.round((img.width || 400) * ratio));
+      const h = Math.max(1, Math.round((img.height || 300) * ratio));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      setJobPhoto(canvas.toDataURL('image/jpeg', 0.8));
+      setJobFormError('');
+    };
+    img.src = rawDataUrl;
+  };
+
+  const handleJobPhotoFile = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      if (typeof ev.target?.result === 'string') {
+        processJobImageDataUrl(ev.target.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const startJobCamera = async () => {
+    setJobFormError('');
+    try {
+      stopJobCamera();
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false
+      });
+      jobStreamRef.current = stream;
+      setJobCameraOpen(true);
+      setTimeout(() => {
+        if (jobVideoRef.current) {
+          jobVideoRef.current.srcObject = stream;
+          jobVideoRef.current.play().catch(() => {});
+        }
+      }, 100);
+    } catch {
+      setJobCameraOpen(false);
+      jobFileInputRef.current?.click();
+    }
+  };
+
+  const captureJobCameraPhoto = () => {
+    const video = jobVideoRef.current;
+    if (!video) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 480;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, 640, 480);
+    setJobPhoto(canvas.toDataURL('image/jpeg', 0.82));
+    setJobFormError('');
+    stopJobCamera();
+  };
+
   const handleCreateJob = async (e) => {
     e.preventDefault();
     if (!jobTitle.trim()) return;
+    if (!jobPhoto) {
+      setJobFormError(t.photoRequiredErr);
+      return;
+    }
+    setJobFormError('');
+
     const newJobPayload = {
       title: jobTitle.trim(),
       location: jobLocation.trim() || 'Kolkata',
       wage: jobWage.trim() || '₹600 / Day',
       description: jobDesc.trim(),
+      photo: jobPhoto,
+      imageUrl: jobPhoto,
       postedBy: tx(user?.name) || 'Employer',
       phone: tx(user?.phone) || ''
     };
+
     try {
       const res = await fetch(`${API_BASE_URL}/api/jobs`, {
         method: 'POST',
@@ -488,16 +628,27 @@ export default function App() {
       });
       if (res.ok) {
         const created = await res.json().catch(() => null);
-        setJobs((prev) => [created?.job || created || newJobPayload, ...prev]);
+        const createdJob = created?.job || created || {};
+        setJobs((prev) => [
+          {
+            ...newJobPayload,
+            ...createdJob,
+            photo: createdJob.photo || createdJob.imageUrl || jobPhoto
+          },
+          ...prev
+        ]);
       } else {
         setJobs((prev) => [{ id: Date.now(), ...newJobPayload }, ...prev]);
       }
     } catch {
       setJobs((prev) => [{ id: Date.now(), ...newJobPayload }, ...prev]);
     }
+
+    stopJobCamera();
     setJobTitle('');
     setJobWage('');
     setJobDesc('');
+    setJobPhoto('');
     setShowJobForm(false);
     notify(t.postJobBtn + ' ✓');
   };
@@ -864,7 +1015,7 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => setShowJobForm((prev) => !prev)}
+                onClick={openJobPostTab}
                 className="px-5 py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 shadow-sm"
               >
                 <Plus size={16} />
@@ -875,41 +1026,165 @@ export default function App() {
             {showJobForm && (
               <form
                 onSubmit={handleCreateJob}
-                className="bg-white rounded-2xl p-4 border border-amber-300 shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-3"
+                className="bg-white rounded-2xl p-4 sm:p-5 border-2 border-amber-300 shadow-md space-y-4"
               >
-                <input
-                  type="text"
-                  required
-                  placeholder="Job Title (e.g. Carpenter)"
-                  value={jobTitle}
-                  onChange={(e) => setJobTitle(e.target.value)}
-                  className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
-                />
-                <input
-                  type="text"
-                  required
-                  placeholder="Location (e.g. Kolkata)"
-                  value={jobLocation}
-                  onChange={(e) => setJobLocation(e.target.value)}
-                  className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
-                />
-                <input
-                  type="text"
-                  placeholder="Wage (e.g. ₹500 - ₹700 / Day)"
-                  value={jobWage}
-                  onChange={(e) => setJobWage(e.target.value)}
-                  className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
-                />
-                <input
-                  type="text"
-                  placeholder="Short details"
-                  value={jobDesc}
-                  onChange={(e) => setJobDesc(e.target.value)}
-                  className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
-                />
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm sm:text-base font-black text-[#7C1D1D] inline-flex items-center gap-2">
+                    <Plus size={16} />
+                    <span>{t.postJobBtn}</span>
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      stopJobCamera();
+                      setShowJobForm(false);
+                      setJobFormError('');
+                    }}
+                    className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
+                    title="Close"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+
+                {jobFormError && (
+                  <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-3.5 py-2.5 text-xs font-extrabold">
+                    {jobFormError}
+                  </div>
+                )}
+
+                <div className="bg-amber-50/80 border-2 border-dashed border-amber-300 rounded-2xl p-4 space-y-3">
+                  <div className="space-y-0.5">
+                    <p className="text-xs sm:text-sm font-extrabold text-[#7C1D1D] inline-flex items-center gap-1.5">
+                      <ImagePlus size={16} />
+                      <span>{t.jobPhotoLabel}</span>
+                    </p>
+                    <p className="text-xs text-slate-600">{t.jobPhotoSub}</p>
+                  </div>
+
+                  <input
+                    ref={jobFileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleJobPhotoFile}
+                    className="hidden"
+                  />
+
+                  {jobPhoto ? (
+                    <div className="flex flex-col sm:flex-row items-center gap-4 bg-white p-3 rounded-xl border border-amber-200">
+                      <img
+                        src={jobPhoto}
+                        alt="Job preview"
+                        className="w-28 h-24 rounded-xl object-cover border border-amber-300 shrink-0"
+                      />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => jobFileInputRef.current?.click()}
+                          className="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-[#7C1D1D] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <ImagePlus size={14} />
+                          <span>{t.uploadPhotoBtn}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setJobPhoto('');
+                            startJobCamera();
+                          }}
+                          className="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 text-slate-800 border border-amber-300 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <RefreshCw size={14} />
+                          <span>{t.retakePhotoBtn}</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : jobCameraOpen ? (
+                    <div className="space-y-2.5 bg-white p-3 rounded-xl border border-amber-200">
+                      <video
+                        ref={jobVideoRef}
+                        autoPlay
+                        playsInline
+                        muted
+                        className="w-full max-h-56 rounded-xl object-cover bg-black"
+                      />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={captureJobCameraPhoto}
+                          className="px-4 py-2 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Camera size={14} />
+                          <span>{t.capturePhotoBtn}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={stopJobCamera}
+                          className="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer"
+                        >
+                          Close Camera
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => jobFileInputRef.current?.click()}
+                        className="px-4 py-2 rounded-xl bg-white hover:bg-amber-100 text-[#7C1D1D] border border-amber-300 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                      >
+                        <ImagePlus size={14} />
+                        <span>{t.uploadPhotoBtn}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={startJobCamera}
+                        className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#3B0808] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                      >
+                        <Camera size={14} />
+                        <span>{t.takePhotoBtn}</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    required
+                    placeholder={t.jobTitlePlaceholder}
+                    value={jobTitle}
+                    onChange={(e) => setJobTitle(e.target.value)}
+                    className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                  />
+                  <input
+                    type="text"
+                    required
+                    placeholder={t.jobLocationPlaceholder}
+                    value={jobLocation}
+                    onChange={(e) => setJobLocation(e.target.value)}
+                    className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                  />
+                  <input
+                    type="text"
+                    placeholder={t.jobWagePlaceholder}
+                    value={jobWage}
+                    onChange={(e) => setJobWage(e.target.value)}
+                    className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                  />
+                  <input
+                    type="text"
+                    placeholder={t.jobDescPlaceholder}
+                    value={jobDesc}
+                    onChange={(e) => setJobDesc(e.target.value)}
+                    className="border border-slate-300 rounded-xl px-3 py-2 text-sm"
+                  />
+                </div>
+
                 <button
                   type="submit"
-                  className="sm:col-span-2 py-2.5 rounded-xl bg-[#7C1D1D] text-white text-xs font-extrabold cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-[#7C1D1D] hover:bg-[#5C1212] text-white text-xs sm:text-sm font-extrabold cursor-pointer shadow-xs"
                 >
                   {t.postJobBtn}
                 </button>
@@ -930,6 +1205,7 @@ export default function App() {
                   const jobId = safeText(job._id || job.id, 'en');
                   const fallbackKey = `job-${idx}`;
                   const keyId = jobId || fallbackKey;
+                  const jobImageSrc = safeText(job.photo || job.imageUrl, 'en');
 
                   const alreadyApplied =
                     appliedJobIds.includes(String(keyId)) ||
@@ -947,10 +1223,18 @@ export default function App() {
                       className="bg-white rounded-2xl overflow-hidden border border-amber-200/90 shadow-xs flex flex-col justify-between"
                     >
                       <div>
-                        <div className="h-32 bg-gradient-to-br from-amber-100/90 via-amber-50 to-orange-100/70 flex items-center justify-center border-b border-amber-100">
-                          <div className="w-16 h-16 rounded-2xl bg-white/90 text-[#7C1D1D] flex items-center justify-center shadow-xs border border-amber-200">
-                            <Briefcase size={28} />
-                          </div>
+                        <div className="h-36 bg-gradient-to-br from-amber-100/90 via-amber-50 to-orange-100/70 flex items-center justify-center border-b border-amber-100 overflow-hidden">
+                          {jobImageSrc ? (
+                            <img
+                              src={jobImageSrc}
+                              alt={tx(job.title) || 'Job'}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-16 h-16 rounded-2xl bg-white/90 text-[#7C1D1D] flex items-center justify-center shadow-xs border border-amber-200">
+                              <Briefcase size={28} />
+                            </div>
+                          )}
                         </div>
 
                         <div className="p-4 space-y-1.5">
