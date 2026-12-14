@@ -836,15 +836,18 @@ export default function AuthFlow({
         </div>
 
         <div className="text-center space-y-1">
-          <img
-            src="/logo.png"
-            alt="Rojgar Mitra"
-            className="w-16 h-16 rounded-2xl object-contain mx-auto bg-white p-1 border border-amber-200 shadow-xs"
-          />
-          <h1 className="text-xl font-extrabold text-[#7C1D1D]">{c.title}</h1>
-          <p className="text-xs text-slate-500">{c.sub}</p>
-        </div>
-
+  <img
+    src="/auth-shield.png"
+    alt="Rojgar Mitra Verification"
+    onError={(e) => {
+      e.currentTarget.onerror = null;
+      e.currentTarget.src = '/logo.png';
+    }}
+    className="w-32 h-32 rounded-2xl object-contain mx-auto bg-amber-50/80 p-1.5 border border-amber-200 shadow-sm"
+  />
+  <h1 className="text-xl font-extrabold text-[#7C1D1D]">{c.title}</h1>
+  <p className="text-xs text-slate-500">{c.sub}</p>
+</div>
         {errorMsg && (
           <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-3.5 py-2.5 text-xs font-bold flex items-center gap-2">
             <AlertCircle size={15} className="shrink-0" />
