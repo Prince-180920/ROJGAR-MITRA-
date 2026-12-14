@@ -307,51 +307,69 @@ export default function AuthFlow({
   };
 
   const speakGuide = (text, targetLang = activeLang) => {
-    if (!text) return;
+    const cleanText = String(text || '').trim();
+    if (!cleanText) return;
     stopSpeech();
 
     const sessionId = speakSessionRef.current;
-    const chunks = text
-      .split(/(?<=[।.?!])\s+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    if (chunks.length === 0) return;
-    setIsSpeaking(true);
-
-    const playChunk = (index) => {
-      if (speakSessionRef.current !== sessionId || index >= chunks.length) {
-        if (speakSessionRef.current === sessionId) setIsSpeaking(false);
-        return;
-      }
-
-      const chunk = chunks[index].slice(0, 180);
-      const url = `${API_BASE_URL}/api/tts?tl=${targetLang}&q=${encodeURIComponent(chunk)}`;
-      const audio = new Audio(url);
-      audioRef.current = audio;
-
-      audio.onended = () => playChunk(index + 1);
-      audio.onerror = () => {
-        if (speakSessionRef.current !== sessionId) return;
-        try {
-          const utter = new SpeechSynthesisUtterance(chunk);
-          utter.lang =
-            targetLang === 'bn' ? 'bn-IN' : targetLang === 'hi' ? 'hi-IN' : 'en-IN';
-          utter.rate = 0.95;
-          utter.onend = () => playChunk(index + 1);
-          utter.onerror = () => setIsSpeaking(false);
-          window.speechSynthesis?.speak(utter);
-        } catch {
-          setIsSpeaking(false);
-        }
-      };
-
-      audio.play().catch(() => {
-        if (speakSessionRef.current === sessionId) setIsSpeaking(false);
-      });
+    const langCode = ['en', 'bn', 'hi'].includes(targetLang) ? targetLang : 'en';
+    const localeMap = {
+      bn: 'bn-IN',
+      hi: 'hi-IN',
+      en: 'en-IN'
     };
 
-    playChunk(0);
+    setIsSpeaking(true);
+
+    const speakWithBrowser = () => {
+      if (speakSessionRef.current !== sessionId) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(cleanText);
+          utter.lang = localeMap[langCode] || 'en-IN';
+          utter.rate = 0.92;
+
+          const voices = window.speechSynthesis.getVoices?.() || [];
+          const matched = voices.find((v) =>
+            String(v.lang || '').toLowerCase().startsWith(langCode)
+          );
+          if (matched) {
+            utter.voice = matched;
+          }
+
+          utter.onend = () => {
+            if (speakSessionRef.current === sessionId) setIsSpeaking(false);
+          };
+          utter.onerror = () => {
+            if (speakSessionRef.current === sessionId) setIsSpeaking(false);
+          };
+
+          window.speechSynthesis.speak(utter);
+          return;
+        }
+      } catch {}
+
+      if (speakSessionRef.current === sessionId) {
+        setIsSpeaking(false);
+      }
+    };
+
+    const chunk = cleanText.slice(0, 180);
+    const ttsUrl = `${API_BASE_URL}/api/tts?tl=${langCode}&q=${encodeURIComponent(chunk)}`;
+    const audio = new Audio(ttsUrl);
+    audioRef.current = audio;
+
+    audio.onended = () => {
+      if (speakSessionRef.current === sessionId) setIsSpeaking(false);
+    };
+    audio.onerror = () => {
+      speakWithBrowser();
+    };
+
+    audio.play().catch(() => {
+      speakWithBrowser();
+    });
   };
 
   const stopCamera = () => {
