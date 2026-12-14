@@ -382,6 +382,62 @@ export default function AuthFlow({
       stopCamera();
     }
   }, [step, selfieDataUrl]);
+  // 👇 এই ফাংশনটি প্রতিটি ধাপে (phone, otp, pin, register, reset) কী করতে হবে তা মুখে বলে শোনায়
+  const speakStepSuggestion = (targetStep = step, targetLang = activeLang) => {
+    const stepSpeeches = {
+      phone: {
+        en: 'Rojgar Mitra Verification. Enter your 10-digit mobile number and tap Send OTP. Security uses OTP, PIN, and one-time live selfie.',
+        bn: 'রোজগার মিত্র ভেরিফিকেশন। আপনার ১০ সংখ্যার মোবাইল নম্বর লিখে OTP পাঠান বাটনে চাপুন। সুরক্ষার জন্য OTP, PIN ও একবারের লাইভ সেলফি লাগবে।',
+        hi: 'रोज़गार मित्र वेरिफिकेशन। अपना 10 अंकों का मोबाइल नंबर डालें और OTP भेजें दबाएं। सुरक्षा के लिए OTP, PIN और लाइव सेल्फी जरूरी है।'
+      },
+      otp: {
+        en: 'Enter the 4-digit OTP and tap Verify OTP to continue.',
+        bn: '৪ সংখ্যার OTP লিখে OTP যাচাই করুন বাটনে চাপুন।',
+        hi: '4 अंकों का OTP डालें और OTP सत्यापित करें बटन दबाएं।'
+      },
+      pin: {
+        en: 'Enter your 4-digit secret PIN and tap Verify PIN and Login. If you forgot your PIN, tap Forgot PIN.',
+        bn: 'আপনার ৪ সংখ্যার গোপন PIN লিখে লগইন করুন। PIN ভুলে গেলে Forgot PIN চাপুন।',
+        hi: 'अपना 4 अंकों का गुप्त PIN डालें और लॉगिन करें। PIN भूल गए हों तो Forgot PIN दबाएं।'
+      },
+      register: {
+        en: 'Create your verified profile. Capture a clear live selfie, fill your name, skill, area, secret PIN, and security answer, then tap Register.',
+        bn: 'নতুন প্রোফাইল তৈরি করতে আগে পরিষ্কার সেলফি তুলুন, নাম, দক্ষতা, এলাকা, নতুন PIN ও সিকিউরিটি প্রশ্নের উত্তর লিখে রেজিস্টার করুন।',
+        hi: 'नई प्रोफ़ाइल बनाने के लिए पहले साफ़ सेल्फी लें, नाम, कौशल, इलाका, नया PIN और सुरक्षा उत्तर भरकर रजिस्टर करें।'
+      },
+      reset: {
+        en: c.buildResetSpeech(localizedResetQuestion),
+        bn: c.buildResetSpeech(localizedResetQuestion),
+        hi: c.buildResetSpeech(localizedResetQuestion)
+      }
+    };
+
+    const msg =
+      stepSpeeches[targetStep]?.[targetLang] ||
+      stepSpeeches[targetStep]?.en ||
+      '';
+    if (msg) {
+      speakGuide(msg, targetLang);
+    }
+  };
+
+  // 👇 ধাপ বা ভাষা বদলালে অটো ভয়েস সাজেশন চালু করবে (ব্রাউজার আটকালে প্রথম টাচেই বলবে)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      speakStepSuggestion(step, activeLang);
+    }, 400);
+
+    const handleFirstTap = () => {
+      speakStepSuggestion(step, activeLang);
+      window.removeEventListener('pointerdown', handleFirstTap);
+    };
+    window.addEventListener('pointerdown', handleFirstTap, { once: true });
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pointerdown', handleFirstTap);
+    };
+  }, [step, activeLang]);
 
   const startCamera = async () => {
     setCameraError('');
@@ -795,7 +851,42 @@ export default function AuthFlow({
             <span>{errorMsg}</span>
           </div>
         )}
+{/* 👇 স্ক্রিনে কী করতে হবে তার সাজেশন বার ও ভয়েস বাটন */}
+  <div className="bg-amber-50 border border-amber-300 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+    <p className="text-xs font-extrabold text-[#7C1D1D] truncate">
+      {step === 'phone'
+        ? activeLang === 'bn'
+          ? 'সাজেশন: ১০ সংখ্যার নম্বর লিখে OTP পাঠান চাপুন'
+          : activeLang === 'hi'
+          ? 'सुझाव: 10 अंकों का नंबर लिखकर OTP भेजें दबाएं'
+          : 'Suggestion: Enter 10-digit mobile number & tap Send OTP'
+        : step === 'otp'
+        ? activeLang === 'bn'
+          ? 'সাজেশন: ৪ সংখ্যার OTP লিখে যাচাই করুন'
+          : activeLang === 'hi'
+          ? 'सुझाव: 4 अंकों का OTP डालकर सत्यापित करें'
+          : 'Suggestion: Enter 4-digit OTP & verify'
+        : step === 'pin'
+        ? activeLang === 'bn'
+          ? 'সাজেশন: ৪ সংখ্যার PIN দিয়ে লগইন করুন'
+          : activeLang === 'hi'
+          ? 'सुझाव: 4 अंकों का PIN डालकर लॉगिन करें'
+          : 'Suggestion: Enter your 4-digit PIN to login'
+        : activeLang === 'bn'
+        ? 'সাজেশন: সেলফি ও তথ্য দিয়ে প্রোফাইল সম্পূর্ণ করুন'
+        : activeLang === 'hi'
+        ? 'सुझाव: सेल्फी और विवरण भरकर आगे बढ़ें'
+        : 'Suggestion: Complete selfie & profile details'}
+    </p>
 
+    <button
+      type="button"
+      onClick={() => (isSpeaking ? stopSpeech() : speakStepSuggestion(step, activeLang))}
+      className="px-3 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#3B0808] text-xs font-black shrink-0 cursor-pointer"
+    >
+      {isSpeaking ? c.stopGuide : c.listenGuide}
+    </button>
+  </div>
         {step === 'phone' && (
           <form onSubmit={handleSendOtp} className="space-y-4">
             <div className="space-y-1.5">
