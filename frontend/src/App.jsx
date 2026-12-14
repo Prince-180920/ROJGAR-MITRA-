@@ -960,6 +960,35 @@ export default function App() {
   const [user, setUser] = useState(getInitialUser);
   const [showAuth, setShowAuth] = useState(() => !getInitialUser());
   const [showLanding, setShowLanding] = useState(true);
+  // 👇 ল্যান্ডিং পেজের কথা মুখে বলার ফাংশন (en / bn / hi)
+  const speakLandingIntro = (targetLang = lang) => {
+    const introByLang = {
+      en: 'Welcome to Rojgar Mitra. Earn by sharing skills, services and equipment. Nearby jobs, proof of skill and tool sharing all in one place. Choose your language and tap Get Started.',
+      bn: 'রোজগার মিত্রে আপনাকে স্বাগতম। দক্ষতা, পরিষেবা ও যন্ত্রপাতি শেয়ার করে আয় করুন। কাছাকাছি কাজের খোঁজ, দক্ষতার প্রমাণ আর যন্ত্রের জোগান সব এক জায়গায়। আপনার ভাষা বেছে নিয়ে শুরু করুন চাপুন।',
+      hi: 'रोज़गार मित्र में आपका स्वागत है। कौशल, सेवाएं और औज़ार साझा करके कमाएं। नज़दीकी काम, कौशल का प्रमाण और औज़ार सब एक ही जगह। अपनी भाषा चुनें और शुरू करें दबाएं।'
+    };
+    speakDetailInVoice(introByLang[targetLang] || introByLang.en, targetLang);
+  };
+
+  // 👇 First Page খুললেই যেন নিজে থেকে মুখে বলে শোনায় (আর ব্রাউজার আটকালে প্রথম ক্লিকেই বলবে)
+  useEffect(() => {
+    if (!showLanding) return;
+
+    const timer = setTimeout(() => {
+      speakLandingIntro(lang);
+    }, 450);
+
+    const handleFirstTap = () => {
+      speakLandingIntro(lang);
+      window.removeEventListener('pointerdown', handleFirstTap);
+    };
+    window.addEventListener('pointerdown', handleFirstTap, { once: true });
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pointerdown', handleFirstTap);
+    };
+  }, [showLanding]);
   const [activeTab, setActiveTab] = useState('jobs');
   const [tabHistory, setTabHistory] = useState([]);
   const [jobScopeFilter, setJobScopeFilter] = useState('ALL');
@@ -2380,167 +2409,212 @@ export default function App() {
       sendAlert(jobLocation || 'Kolkata');
     }
   };
-if (showLanding) {if (showLanding) {
-  const landingCopy = {
-    en: {
-      title: 'Rojgar Mitra',
-      subTag: 'ROJGAR MITRA • Trusted Jobs, Tools & Voice Support',
-      headline: 'Earn by sharing skills, services & equipment',
-      subline: 'Nearby jobs, proof of skill & tool sharing — all in one place',
-      enSub: 'Earn by sharing skills, services & equipment • All your employment needs in one place',
-      chooseLang: 'Choose Language | আপনার ভাষা বেছে নিন',
-      getStarted: 'Get Started →',
-      alreadyAccount: 'Already have an account?',
-      loginLink: 'Log In',
-      trustBadge: '✓ Voice & Audio Assisted App',
-      trustSub: 'ভয়েস ও কাজের বিশ্বস্ত অ্যাপ'
-    },
-    bn: {
-      title: 'রোজগার মিত্র',
-      subTag: 'ROJGAR MITRA • Trusted Jobs, Tools & Voice Support',
-      headline: 'দক্ষতা, পরিষেবা ও যন্ত্রপাতি শেয়ার করে আয় করুন',
-      subline: 'কাছাকাছি কাজের খোঁজ, দক্ষতার প্রমাণ আর যন্ত্রের জোগান — সব এক জায়গায়',
-      enSub: 'Earn by sharing skills, services & equipment • All your employment needs in one place',
-      chooseLang: 'আপনার ভাষা বেছে নিন | Choose Language',
-      getStarted: 'শুরু করুন (Get Started) →',
-      alreadyAccount: 'আগে থেকেই অ্যাকাউন্ট আছে?',
-      loginLink: 'লগ ইন করুন',
-      trustBadge: '✓ ভয়েস ও কাজের বিশ্বস্ত অ্যাপ',
-      trustSub: 'Voice & Audio Assisted App'
-    },
-    hi: {
-      title: 'रोज़गार मित्र',
-      subTag: 'ROJGAR MITRA • Trusted Jobs, Tools & Voice Support',
-      headline: 'कौशल, सेवाएं और औज़ार साझा करके कमाएं',
-      subline: 'नज़दीकी काम, कौशल का प्रमाण और औज़ार — सब एक ही जगह',
-      enSub: 'Earn by sharing skills, services & equipment • All your employment needs in one place',
-      chooseLang: 'अपनी भाषा चुनें | Choose Language',
-      getStarted: 'शुरू करें (Get Started) →',
-      alreadyAccount: 'पहले से खाता है?',
-      loginLink: 'लॉग इन करें',
-      trustBadge: '✓ वॉइस व ऑडियो सहायता ऐप',
-      trustSub: 'Voice & Audio Assisted App'
-    }
-  }[lang] || {};
+if (showLanding) {
+    const landingCopy = {
+      en: {
+        title: 'Rojgar Mitra',
+        subTag: 'ROJGAR MITRA • Trusted Jobs, Tools & Voice Support',
+        headline: 'Earn by sharing skills, services & equipment',
+        subline: 'Nearby jobs, proof of skill & tool sharing — all in one place',
+        enSub: 'Earn by sharing skills, services & equipment • All your employment needs in one place',
+        chooseLang: 'Choose Language | আপনার ভাষা বেছে নিন',
+        voiceBar: 'Listen on Voice: Welcome to Rojgar Mitra...',
+        getStarted: 'Get Started →',
+        alreadyAccount: 'Already have an account?',
+        loginLink: 'Log In',
+        trustBadge: '✓ Voice & Audio Assisted App',
+        trustSub: 'ভয়েস ও কাজের বিশ্বস্ত অ্যাপ'
+      },
+      bn: {
+        title: 'রোজগার মিত্র',
+        subTag: 'ROJGAR MITRA • Trusted Jobs, Tools & Voice Support',
+        headline: 'দক্ষতা, পরিষেবা ও যন্ত্রপাতি শেয়ার করে আয় করুন',
+        subline: 'কাছাকাছি কাজের খোঁজ, দক্ষতার প্রমাণ আর যন্ত্রের জোগান — সব এক জায়গায়',
+        enSub: 'Earn by sharing skills, services & equipment • All your employment needs in one place',
+        chooseLang: 'আপনার ভাষা বেছে নিন | Choose Language',
+        voiceBar: 'ভয়েসে শুনুন: রোজগার মিত্রে আপনাকে স্বাগতম...',
+        getStarted: 'শুরু করুন (Get Started) →',
+        alreadyAccount: 'আগে থেকেই অ্যাকাউন্ট আছে?',
+        loginLink: 'লগ ইন করুন',
+        trustBadge: '✓ ভয়েস ও কাজের বিশ্বস্ত অ্যাপ',
+        trustSub: 'Voice & Audio Assisted App'
+      },
+      hi: {
+        title: 'रोज़गार मित्र',
+        subTag: 'ROJGAR MITRA • Trusted Jobs, Tools & Voice Support',
+        headline: 'कौशल, सेवाएं और औज़ार साझा करके कमाएं',
+        subline: 'नज़दीकी काम, कौशल का प्रमाण और औज़ार — सब एक ही जगह',
+        enSub: 'Earn by sharing skills, services & equipment • All your employment needs in one place',
+        chooseLang: 'अपनी भाषा चुनें | Choose Language',
+        voiceBar: 'वॉइस में सुनें: रोज़गार मित्र में स्वागत है...',
+        getStarted: 'शुरू करें (Get Started) →',
+        alreadyAccount: 'पहले से खाता है?',
+        loginLink: 'लॉग इन करें',
+        trustBadge: '✓ वॉइस व ऑडियो सहायता ऐप',
+        trustSub: 'Voice & Audio Assisted App'
+      }
+    }[lang] || {};
 
-  return (
-    <div
-      className="min-h-screen w-full flex flex-col justify-between items-center px-4 py-6 text-white relative overflow-hidden"
-      style={{
-        backgroundColor: '#5C110A',
-        backgroundImage:
-          'linear-gradient(180deg, rgba(232,123,24,0.86) 0%, rgba(196,86,16,0.88) 42%, rgba(92,17,10,0.96) 72%, rgba(56,9,5,0.99) 100%), url("/landing-bg.png")',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center'
-      }}
-    >
-      <div className="max-w-md w-full mx-auto flex flex-col items-center text-center space-y-4 my-auto">
-        <div className="w-24 h-24 rounded-full bg-[#6E170F] border-4 border-amber-300 shadow-xl flex items-center justify-center">
-          <BrandLogo size={76} />
-        </div>
-
-        <div className="space-y-1">
-          <h1
-            className="text-3xl sm:text-4xl font-black tracking-tight text-white"
-            style={{ textShadow: '0 3px 12px rgba(0,0,0,0.45)' }}
-          >
-            {landingCopy.title}
-          </h1>
-          <p className="text-[11px] sm:text-xs font-bold text-amber-100 tracking-wide">
-            {landingCopy.subTag}
-          </p>
-        </div>
-
-        <div className="space-y-1.5 px-2">
-          <h2 className="text-base sm:text-lg font-extrabold text-white leading-snug">
-            {landingCopy.headline}
-          </h2>
-          <p className="text-xs sm:text-sm font-semibold text-amber-100/95">
-            {landingCopy.subline}
-          </p>
-          <p className="text-[11px] text-amber-200/90">
-            {landingCopy.enSub}
-          </p>
-        </div>
-
-        <div className="w-full pt-2 space-y-3">
-          <p className="text-xs font-extrabold text-amber-100">
-            {landingCopy.chooseLang}
-          </p>
-
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              onClick={() => handleLanguageChange('en')}
-              className={`py-2.5 px-2 rounded-full text-xs font-black cursor-pointer transition border ${
-                lang === 'en'
-                  ? 'bg-gradient-to-r from-amber-500 to-amber-300 text-[#3B0808] border-amber-200 shadow-md'
-                  : 'bg-[#5A1812]/80 text-white border-amber-200/30 hover:bg-[#6E1E17]'
-              }`}
-            >
-              {lang === 'en' ? '✓ English' : 'A English'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleLanguageChange('hi')}
-              className={`py-2.5 px-2 rounded-full text-xs font-black cursor-pointer transition border ${
-                lang === 'hi'
-                  ? 'bg-gradient-to-r from-amber-500 to-amber-300 text-[#3B0808] border-amber-200 shadow-md'
-                  : 'bg-[#5A1812]/80 text-white border-amber-200/30 hover:bg-[#6E1E17]'
-              }`}
-            >
-              {lang === 'hi' ? '✓ हिन्दी' : 'अ हिन्दी'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleLanguageChange('bn')}
-              className={`py-2.5 px-2 rounded-full text-xs font-black cursor-pointer transition border ${
-                lang === 'bn'
-                  ? 'bg-gradient-to-r from-amber-500 to-amber-300 text-[#3B0808] border-amber-200 shadow-md'
-                  : 'bg-[#5A1812]/80 text-white border-amber-200/30 hover:bg-[#6E1E17]'
-              }`}
-            >
-              {lang === 'bn' ? '✓ বাংলা' : 'বাংলা'}
-            </button>
+    return (
+      <div
+        className="min-h-screen w-full flex flex-col justify-between items-center px-4 py-6 text-white relative overflow-hidden"
+        style={{
+          backgroundColor: '#5C110A',
+          backgroundImage:
+            'linear-gradient(180deg, rgba(232,123,24,0.86) 0%, rgba(196,86,16,0.88) 42%, rgba(92,17,10,0.96) 72%, rgba(56,9,5,0.99) 100%), url("/landing-bg.png")',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center'
+        }}
+      >
+        <div className="max-w-md w-full mx-auto flex flex-col items-center text-center space-y-4 my-auto">
+          <div className="w-24 h-24 rounded-full bg-[#6E170F] border-4 border-amber-300 shadow-xl flex items-center justify-center">
+            <BrandLogo size={76} />
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowLanding(false)}
-            className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#E68A00] via-[#F5B82E] to-[#FFCA3A] hover:from-[#D47D00] hover:to-[#F0B429] text-[#2A1003] text-sm sm:text-base font-black cursor-pointer shadow-lg border border-amber-200/70 transition"
-          >
-            {landingCopy.getStarted}
-          </button>
+          <div className="space-y-1">
+            <h1
+              className="text-3xl sm:text-4xl font-black tracking-tight text-white"
+              style={{ textShadow: '0 3px 12px rgba(0,0,0,0.45)' }}
+            >
+              {landingCopy.title}
+            </h1>
+            <p className="text-[11px] sm:text-xs font-bold text-amber-100 tracking-wide">
+              {landingCopy.subTag}
+            </p>
+          </div>
 
-          <p className="text-xs text-amber-100/90 pt-1">
-            {landingCopy.alreadyAccount}{' '}
+          <div className="space-y-1.5 px-2">
+            <h2 className="text-base sm:text-lg font-extrabold text-white leading-snug">
+              {landingCopy.headline}
+            </h2>
+            <p className="text-xs sm:text-sm font-semibold text-amber-100/95">
+              {landingCopy.subline}
+            </p>
+            <p className="text-[11px] text-amber-200/90">
+              {landingCopy.enSub}
+            </p>
+          </div>
+
+          {/* 👇 অন্য পেজের মতো ভয়েস প্লেয়ার বার (Play / Stop) */}
+          <div className="w-full bg-[#4A110C]/90 border border-amber-300/45 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-md">
+            <div className="flex items-center gap-2 min-w-0">
+              <Volume2 size={16} className="text-amber-300 shrink-0" />
+              <span className="text-xs font-extrabold text-amber-100 truncate">
+                {landingCopy.voiceBar}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => speakLandingIntro(lang)}
+                className="w-7 h-7 rounded-full bg-amber-400 text-[#3B0808] inline-flex items-center justify-center cursor-pointer"
+                title="Play"
+              >
+                <Play size={13} className="fill-current" />
+              </button>
+              <button
+                type="button"
+                onClick={stopAudio}
+                className="w-7 h-7 rounded-full bg-white/15 text-white inline-flex items-center justify-center cursor-pointer"
+                title="Stop"
+              >
+                <Square size={12} />
+              </button>
+            </div>
+          </div>
+
+          <div className="w-full pt-1 space-y-3">
+            <p className="text-xs font-extrabold text-amber-100">
+              {landingCopy.chooseLang}
+            </p>
+
+            {/* 👇 ভাষা বদলালেই সাথে সাথে নতুন ভাষায় মুখে বলে শোনাবে */}
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  handleLanguageChange('en');
+                  setTimeout(() => speakLandingIntro('en'), 100);
+                }}
+                className={`py-2.5 px-2 rounded-full text-xs font-black cursor-pointer transition border ${
+                  lang === 'en'
+                    ? 'bg-gradient-to-r from-amber-500 to-amber-300 text-[#3B0808] border-amber-200 shadow-md'
+                    : 'bg-[#5A1812]/80 text-white border-amber-200/30 hover:bg-[#6E1E17]'
+                }`}
+              >
+                {lang === 'en' ? '✓ English' : 'A English'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  handleLanguageChange('hi');
+                  setTimeout(() => speakLandingIntro('hi'), 100);
+                }}
+                className={`py-2.5 px-2 rounded-full text-xs font-black cursor-pointer transition border ${
+                  lang === 'hi'
+                    ? 'bg-gradient-to-r from-amber-500 to-amber-300 text-[#3B0808] border-amber-200 shadow-md'
+                    : 'bg-[#5A1812]/80 text-white border-amber-200/30 hover:bg-[#6E1E17]'
+                }`}
+              >
+                {lang === 'hi' ? '✓ हिन्दी' : 'अ हिन्दी'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  handleLanguageChange('bn');
+                  setTimeout(() => speakLandingIntro('bn'), 100);
+                }}
+                className={`py-2.5 px-2 rounded-full text-xs font-black cursor-pointer transition border ${
+                  lang === 'bn'
+                    ? 'bg-gradient-to-r from-amber-500 to-amber-300 text-[#3B0808] border-amber-200 shadow-md'
+                    : 'bg-[#5A1812]/80 text-white border-amber-200/30 hover:bg-[#6E1E17]'
+                }`}
+              >
+                {lang === 'bn' ? '✓ বাংলা' : 'বাংলা'}
+              </button>
+            </div>
+
             <button
               type="button"
               onClick={() => {
+                stopAudio();
                 setShowLanding(false);
-                setShowAuth(true);
               }}
-              className="font-extrabold text-amber-300 underline underline-offset-4 cursor-pointer"
+              className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#E68A00] via-[#F5B82E] to-[#FFCA3A] hover:from-[#D47D00] hover:to-[#F0B429] text-[#2A1003] text-sm sm:text-base font-black cursor-pointer shadow-lg border border-amber-200/70 transition"
             >
-              {landingCopy.loginLink}
+              {landingCopy.getStarted}
             </button>
-          </p>
-        </div>
 
-        <div className="mt-2 px-4 py-2 rounded-2xl bg-[#4A110C]/85 border border-amber-200/20 text-center">
-          <p className="text-xs font-extrabold text-amber-100">
-            {landingCopy.trustBadge}
-          </p>
-          <p className="text-[10px] text-amber-200/80">
-            {landingCopy.trustSub}
-          </p>
+            <p className="text-xs text-amber-100/90 pt-1">
+              {landingCopy.alreadyAccount}{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  stopAudio();
+                  setShowLanding(false);
+                  setShowAuth(true);
+                }}
+                className="font-extrabold text-amber-300 underline underline-offset-4 cursor-pointer"
+              >
+                {landingCopy.loginLink}
+              </button>
+            </p>
+          </div>
+
+          <div className="mt-2 px-4 py-2 rounded-2xl bg-[#4A110C]/85 border border-amber-200/20 text-center">
+            <p className="text-xs font-extrabold text-amber-100">
+              {landingCopy.trustBadge}
+            </p>
+            <p className="text-[10px] text-amber-200/80">
+              {landingCopy.trustSub}
+            </p>
+          </div>
         </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
   }
   if (showAuth) {
     return (
