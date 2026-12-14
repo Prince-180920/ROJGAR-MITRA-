@@ -2418,6 +2418,7 @@ if (showLanding) {
         subline: 'Nearby jobs, proof of skill & tool sharing — all in one place',
         enSub: 'Earn by sharing skills, services & equipment • All your employment needs in one place',
         chooseLang: 'Choose Language | আপনার ভাষা বেছে নিন',
+        listenBtn: 'Listen on Voice',
         voiceBar: 'Listen on Voice: Welcome to Rojgar Mitra...',
         getStarted: 'Get Started →',
         alreadyAccount: 'Already have an account?',
@@ -2432,6 +2433,7 @@ if (showLanding) {
         subline: 'কাছাকাছি কাজের খোঁজ, দক্ষতার প্রমাণ আর যন্ত্রের জোগান — সব এক জায়গায়',
         enSub: 'Earn by sharing skills, services & equipment • All your employment needs in one place',
         chooseLang: 'আপনার ভাষা বেছে নিন | Choose Language',
+        listenBtn: 'শুনে বুঝুন',
         voiceBar: 'ভয়েসে শুনুন: রোজগার মিত্রে আপনাকে স্বাগতম...',
         getStarted: 'শুরু করুন (Get Started) →',
         alreadyAccount: 'আগে থেকেই অ্যাকাউন্ট আছে?',
@@ -2446,6 +2448,7 @@ if (showLanding) {
         subline: 'नज़दीकी काम, कौशल का प्रमाण और औज़ार — सब एक ही जगह',
         enSub: 'Earn by sharing skills, services & equipment • All your employment needs in one place',
         chooseLang: 'अपनी भाषा चुनें | Choose Language',
+        listenBtn: 'आवाज़ में सुनें',
         voiceBar: 'वॉइस में सुनें: रोज़गार मित्र में स्वागत है...',
         getStarted: 'शुरू करें (Get Started) →',
         alreadyAccount: 'पहले से खाता है?',
@@ -2495,7 +2498,17 @@ if (showLanding) {
             </p>
           </div>
 
-          {/* 👇 অন্য পেজের মতো ভয়েস প্লেয়ার বার (Play / Stop) */}
+          {/* মুখে বলার বাটন (চাপলে বর্তমান ভাষায় কথা বলবে বা থামবে) */}
+          <button
+            type="button"
+            onClick={() => (isSpeaking ? stopAudio() : speakLandingIntro(lang))}
+            className="px-4 py-2 rounded-full bg-[#4A110C]/90 hover:bg-[#5E1610] text-amber-200 border border-amber-300/50 text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-md transition"
+          >
+            <Volume2 size={15} className="text-amber-300" />
+            <span>{isSpeaking ? t.stopVoice : landingCopy.listenBtn}</span>
+          </button>
+
+          {/* ভয়েস প্লেয়ার বার (Play / Stop) */}
           <div className="w-full bg-[#4A110C]/90 border border-amber-300/45 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-md">
             <div className="flex items-center gap-2 min-w-0">
               <Volume2 size={16} className="text-amber-300 shrink-0" />
@@ -2528,7 +2541,6 @@ if (showLanding) {
               {landingCopy.chooseLang}
             </p>
 
-            {/* 👇 ভাষা বদলালেই সাথে সাথে নতুন ভাষায় মুখে বলে শোনাবে */}
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
@@ -2614,7 +2626,6 @@ if (showLanding) {
         </div>
       </div>
     );
-  }
   }
   if (showAuth) {
     return (
