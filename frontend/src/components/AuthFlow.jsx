@@ -849,12 +849,7 @@ export default function AuthFlow({
   <p className="text-xs text-slate-500">{c.sub}</p>
 </div>
         {errorMsg && (
-          <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-3.5 py-2.5 text-xs font-bold flex items-center gap-2">
-            <AlertCircle size={15} className="shrink-0" />
-            <span>{errorMsg}</span>
-          </div>
-        )}
-{/* 👇 স্ক্রিনে কী করতে হবে তার সাজেশন বার ও ভয়েস বাটন */}
+          {/* 👇 ২ নম্বর কোড: সাজেশন বার + Play / Stop বাটন (ভাষা বদলালে লেখাও সাথে সাথে বদলাবে) */}
   <div className="bg-amber-50 border border-amber-300 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
     <p className="text-xs font-extrabold text-[#7C1D1D] truncate">
       {step === 'phone'
@@ -882,13 +877,27 @@ export default function AuthFlow({
         : 'Suggestion: Complete selfie & profile details'}
     </p>
 
-    <button
-      type="button"
-      onClick={() => (isSpeaking ? stopSpeech() : speakStepSuggestion(step, activeLang))}
-      className="px-3 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#3B0808] text-xs font-black shrink-0 cursor-pointer"
-    >
-      {isSpeaking ? c.stopGuide : c.listenGuide}
-    </button>
+    <div className="flex items-center gap-1.5 shrink-0">
+      <button
+        type="button"
+        onClick={() => speakStepSuggestion(step, activeLang)}
+        className="px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#3B0808] text-xs font-black inline-flex items-center gap-1 cursor-pointer shrink-0"
+      >
+        <span>
+          {activeLang === 'bn' ? 'Play' : activeLang === 'hi' ? 'Play' : 'Play'}
+        </span>
+      </button>
+
+      <button
+        type="button"
+        onClick={stopSpeech}
+        className="px-2.5 py-1 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black inline-flex items-center gap-1 cursor-pointer shrink-0"
+      >
+        <span>
+          {activeLang === 'bn' ? 'Stop' : activeLang === 'hi' ? 'Stop' : 'Stop'}
+        </span>
+      </button>
+    </div>
   </div>
         {step === 'phone' && (
           <form onSubmit={handleSendOtp} className="space-y-4">
