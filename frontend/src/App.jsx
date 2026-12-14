@@ -2508,30 +2508,34 @@ if (showLanding) {
             <span>{isSpeaking ? t.stopVoice : landingCopy.listenBtn}</span>
           </button>
 
-          {/* ভয়েস প্লেয়ার বার (Play / Stop) */}
-          <div className="w-full bg-[#4A110C]/90 border border-amber-300/45 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-md">
-            <div className="flex items-center gap-2 min-w-0">
+         {/* 👇 Play ও Stop বাটন যাতে সবসময় পরিষ্কার দেখা যায় */}
+          <div className="w-full bg-[#4A110C]/95 border border-amber-300/60 rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2 shadow-md">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
               <Volume2 size={16} className="text-amber-300 shrink-0" />
               <span className="text-xs font-extrabold text-amber-100 truncate">
                 {landingCopy.voiceBar}
               </span>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => speakLandingIntro(lang)}
-                className="w-7 h-7 rounded-full bg-amber-400 text-[#3B0808] inline-flex items-center justify-center cursor-pointer"
+                className="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#3B0808] text-xs font-black inline-flex items-center gap-1 cursor-pointer shrink-0"
                 title="Play"
               >
                 <Play size={13} className="fill-current" />
+                <span>Play</span>
               </button>
+
               <button
                 type="button"
                 onClick={stopAudio}
-                className="w-7 h-7 rounded-full bg-white/15 text-white inline-flex items-center justify-center cursor-pointer"
+                className="px-2.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black inline-flex items-center gap-1 cursor-pointer shrink-0"
                 title="Stop"
               >
                 <Square size={12} />
+                <span>Stop</span>
               </button>
             </div>
           </div>
