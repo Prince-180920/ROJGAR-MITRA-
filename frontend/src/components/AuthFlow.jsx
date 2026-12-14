@@ -898,7 +898,7 @@ export default function AuthFlow({
         </span>
       </button>
     </div>
-  </div>
+  
         {step === 'phone' && (
           <form onSubmit={handleSendOtp} className="space-y-4">
             <div className="space-y-1.5">
