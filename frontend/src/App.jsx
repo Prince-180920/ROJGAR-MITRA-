@@ -2409,8 +2409,9 @@ export default function App() {
       sendAlert(jobLocation || 'Kolkata');
     }
   };
-if (showLanding) {
-    const landingCopy = {
+
+  if (showLanding) {
+    const landingTexts = {
       en: {
         title: 'Rojgar Mitra',
         subTag: 'ROJGAR MITRA • Trusted Jobs, Tools & Voice Support',
@@ -2418,8 +2419,9 @@ if (showLanding) {
         subline: 'Nearby jobs, proof of skill & tool sharing — all in one place',
         enSub: 'Earn by sharing skills, services & equipment • All your employment needs in one place',
         chooseLang: 'Choose Language | আপনার ভাষা বেছে নিন',
-        listenBtn: 'Listen on Voice',
         voiceBar: 'Listen on Voice: Welcome to Rojgar Mitra...',
+        playBtn: 'Play',
+        stopBtn: 'Stop',
         getStarted: 'Get Started →',
         alreadyAccount: 'Already have an account?',
         loginLink: 'Log In',
@@ -2433,8 +2435,9 @@ if (showLanding) {
         subline: 'কাছাকাছি কাজের খোঁজ, দক্ষতার প্রমাণ আর যন্ত্রের জোগান — সব এক জায়গায়',
         enSub: 'Earn by sharing skills, services & equipment • All your employment needs in one place',
         chooseLang: 'আপনার ভাষা বেছে নিন | Choose Language',
-        listenBtn: 'শুনে বুঝুন',
         voiceBar: 'ভয়েসে শুনুন: রোজগার মিত্রে আপনাকে স্বাগতম...',
+        playBtn: 'চালান',
+        stopBtn: 'বন্ধ করুন',
         getStarted: 'শুরু করুন (Get Started) →',
         alreadyAccount: 'আগে থেকেই অ্যাকাউন্ট আছে?',
         loginLink: 'লগ ইন করুন',
@@ -2448,15 +2451,18 @@ if (showLanding) {
         subline: 'नज़दीकी काम, कौशल का प्रमाण और औज़ार — सब एक ही जगह',
         enSub: 'Earn by sharing skills, services & equipment • All your employment needs in one place',
         chooseLang: 'अपनी भाषा चुनें | Choose Language',
-        listenBtn: 'आवाज़ में सुनें',
         voiceBar: 'वॉइस में सुनें: रोज़गार मित्र में स्वागत है...',
+        playBtn: 'चलाएं',
+        stopBtn: 'रोकें',
         getStarted: 'शुरू करें (Get Started) →',
         alreadyAccount: 'पहले से खाता है?',
         loginLink: 'लॉग इन करें',
         trustBadge: '✓ वॉइस व ऑडियो सहायता ऐप',
         trustSub: 'Voice & Audio Assisted App'
       }
-    }[lang] || {};
+    };
+
+    const landingCopy = landingTexts[lang] || landingTexts.en;
 
     return (
       <div
@@ -2498,17 +2504,7 @@ if (showLanding) {
             </p>
           </div>
 
-          {/* মুখে বলার বাটন (চাপলে বর্তমান ভাষায় কথা বলবে বা থামবে) */}
-          <button
-            type="button"
-            onClick={() => (isSpeaking ? stopAudio() : speakLandingIntro(lang))}
-            className="px-4 py-2 rounded-full bg-[#4A110C]/90 hover:bg-[#5E1610] text-amber-200 border border-amber-300/50 text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-md transition"
-          >
-            <Volume2 size={15} className="text-amber-300" />
-            <span>{isSpeaking ? t.stopVoice : landingCopy.listenBtn}</span>
-          </button>
-
-         {/* 👇 Play ও Stop বাটন যাতে সবসময় পরিষ্কার দেখা যায় */}
+          {/* 👇 Play ও Stop বাটনের লেখাও বর্তমান ভাষা অনুযায়ী বদলাবে */}
           <div className="w-full bg-[#4A110C]/95 border border-amber-300/60 rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2 shadow-md">
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <Volume2 size={16} className="text-amber-300 shrink-0" />
@@ -2522,20 +2518,18 @@ if (showLanding) {
                 type="button"
                 onClick={() => speakLandingIntro(lang)}
                 className="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#3B0808] text-xs font-black inline-flex items-center gap-1 cursor-pointer shrink-0"
-                title="Play"
               >
                 <Play size={13} className="fill-current" />
-                <span>Play</span>
+                <span>{landingCopy.playBtn}</span>
               </button>
 
               <button
                 type="button"
                 onClick={stopAudio}
                 className="px-2.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black inline-flex items-center gap-1 cursor-pointer shrink-0"
-                title="Stop"
               >
                 <Square size={12} />
-                <span>Stop</span>
+                <span>{landingCopy.stopBtn}</span>
               </button>
             </div>
           </div>
@@ -2545,6 +2539,7 @@ if (showLanding) {
               {landingCopy.chooseLang}
             </p>
 
+            {/* 👇 ভাষা বাটন (English / हिन्दी / বাংলা) */}
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
@@ -2592,6 +2587,7 @@ if (showLanding) {
               </button>
             </div>
 
+            {/* 👇 Get Started ও Log In বাটনের লেখাও ভাষা অনুযায়ী বদলাবে */}
             <button
               type="button"
               onClick={() => {
